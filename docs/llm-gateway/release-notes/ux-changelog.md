@@ -10,6 +10,14 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Pass-through endpoints (2026-11-30)
+
+- **New: Pass-through endpoint provider.** Create an app with the **Pass-through endpoint** tile to send calls to your own public `https://` APIs (OCR, speech, in-house models) through `/passthrough` with a Quilr key
+- **Routes**: a **Path prefix**, **Target URL**, allowed **Methods**, optional **Fields to scan** for data risks, and an optional cost per route
+- **Headers**: forward caller headers, rename them, or add the upstream API's own key as an encrypted **Upstream header**
+- Every call gets the app's access rules, rate limits and a log entry
+- Details: [Pass-through endpoints](../apps-and-providers/passthrough-endpoints)
+
 ## Prompt versions (2026-11-27)
 
 - **New: versions for Global Prompt Store prompts.** Every save is a numbered version (v1, v2, ...) with its author, time and an optional **Change note**; saving unchanged text creates no version
