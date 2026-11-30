@@ -3,7 +3,7 @@ sidebar_position: 8
 sidebar_label: "Claims forwarding"
 sidebar_custom_props:
   icon: Fingerprint
-description: "Forward gateway-generated, versioned user identity to trusted non-OAuth MCP servers in the reserved X-User-Claims header for direct MCP and OneMCP traffic."
+description: "Forward gateway-generated, versioned user identity and Smart Groups to trusted MCP servers in the reserved X-User-Claims header for direct MCP and OneMCP traffic."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -11,7 +11,7 @@ import TabItem from '@theme/TabItem';
 
 # Claims forwarding
 
-Updated on 3 November 2026.
+Updated on 30 November 2026.
 
 Forward the caller's identity to a trusted MCP server. The gateway adds the signed-in person's identity to every request it forwards, so the server can apply its own per-user permissions, filtering or audit trail.
 
@@ -28,11 +28,13 @@ Choose the instructions for the mode that governs your MCP Gateway. See [Switchi
   action="General"
 />
 
-Turn on **Forward user claims** ("Send a trusted X-User-Claims header to this MCP"). Click **Save settings** in the footer.
+Turn on **Forward user claims**. Click **Save settings** in the footer.
 
 ![General section of a server's settings with the Backend card showing Name, Slug, Upstream server, Auth type, Available tools and Created](/img/mcp-gateway/ui/settings-general.png)
 
-The setting is off by default. It is shown for servers that sign in with an upstream API key or no authentication. It is not shown for OAuth or OAuth passthrough servers, which already receive each person's own token, or for local packages.
+The setting is off by default. It is shown for servers that sign in with an upstream API key, no authentication, or OAuth that the gateway manages. It is not shown for OAuth passthrough servers or local packages.
+
+On an OAuth server, turn it on only for MCPs Quilr hosts that need to know who is calling, such as [Box (folder rules)](../quilr-provided-mcps/box). Never turn it on for a third-party server.
 
 </TabItem>
 <TabItem value="policy" label="Policy Engine">
@@ -72,6 +74,7 @@ X-User-Claims: {"v":1,"iss":"quilr-gateway","email":"user@example.com","preferre
 | `oid` | When available | The person's object ID from your identity provider. |
 | `tid` | When available | Your identity provider's tenant ID. |
 | `name` | When available | The person's display name. |
+| `smart_groups` | When the person is in any | The person's Smart Groups, in lowercase. Up to 50 names of up to 120 characters each. |
 
 Claims with no value are left out. New claims may be added later, so check `v` and ignore unused claims.
 
