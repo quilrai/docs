@@ -4,8 +4,8 @@ sidebar_label: "Provider support matrix"
 sidebar_custom_props:
   badge: new
   icon: Handshake
-description: "Supported LLM providers (OpenAI, Anthropic, Azure, Bedrock, Vertex AI, xAI, Mistral, Cerebras, Groq, Perplexity, TypeSafe, DeepSeek, Oracle OCI, Sarvam, Copilot Studio) and their capability matrix with credentials per provider (incl. Oracle OCI auth modes, rerank, embeddings, Realtime, Assistants), including Oracle gateway sign-in, provider-native models through OpenAI-compatible endpoints, and the Sarvam speech and text APIs, and decision models (Microsoft-Decision-1 on Azure AI Foundry and TypeSafe Jev) through the OpenAI Decisions and System One APIs, and the Mistral and xAI vendor routes (/mistral/v1/ocr, /mistral/v1/fim/completions, /xai/v1/responses, /xai/v1/images, videos and batches), and Groq (Chat Completions, native Responses, Whisper speech to text and translation, Orpheus text to speech), and Perplexity (Agent API on the Responses route, pplx-decider decision models, pplx-embed embeddings)."
-aliases: [mistral, mistral ai, xai, grok, codestral, voxtral, grok imagine, typesafe, jev, system one, perplexity, sonar, agent api, pplx-decider, pplx-embed]
+description: "Supported LLM providers (OpenAI, Anthropic, Azure, Bedrock, Vertex AI, xAI, Mistral, Cerebras, Groq, Perplexity, TypeSafe, DeepSeek, Oracle OCI, Sarvam, Copilot Studio) and their capability matrix with credentials per provider (incl. Oracle OCI auth modes, rerank, embeddings, Realtime, Assistants), including Oracle gateway sign-in, provider-native models through OpenAI-compatible endpoints, and the Sarvam speech and text APIs, and decision models (Microsoft-Decision-1 on Azure AI Foundry and TypeSafe Jev) through the OpenAI Decisions and System One APIs, and the Mistral and xAI vendor routes (/mistral/v1/ocr, /mistral/v1/fim/completions, /xai/v1/responses, /xai/v1/images, videos and batches), and Groq (Chat Completions, native Responses, Whisper speech to text and translation, Orpheus text to speech), and Perplexity (Agent API on the Responses route, the Orchestrator on Chat Completions, Responses and Anthropic Messages, pplx-decider decision models, pplx-embed embeddings)."
+aliases: [mistral, mistral ai, xai, grok, codestral, voxtral, grok imagine, typesafe, jev, system one, perplexity, sonar, agent api, perplexity orchestrator, perplexity_orchestrator, perplexity/auto, pplx-decider, pplx-embed]
 ---
 
 # Provider Support
@@ -46,6 +46,7 @@ One row per provider type. The type is what you select in the console and what y
 | `cerebras` | Cerebras | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `groq` | Groq | ✓ | ↻ | ✓ | - | - | - | - | ✓ | ✓ |
 | `perplexity` | Perplexity (Agent API) | ↻ | ↻ | ✓ | - | - | ✓ | - | - | ✓ |
+| `perplexity_orchestrator` | Perplexity (Orchestrator) | ✓ | ↻ | ✓ | - | - | - | - | - | ✓ |
 | `cohere` | Cohere | ✓ | ↻ | ↻ | - | - | ✓ | ✓ | ✓ | ✓ |
 | `typesafe` | TypeSafe (decision models only) | - | - | - | - | - | - | - | - | ✓ |
 | `oracle` | Oracle OCI Generative AI | ✓ | Soon | Soon | - | - | - | - | - | Manual |
@@ -62,7 +63,7 @@ One row per provider type. The type is what you select in the console and what y
 
 - **Gemini generateContent and Bedrock Converse / InvokeModel** clients reach the same conversational providers. The [format explorer](../api-reference/any-to-any-formats#format-explorer) shows how each client format reaches each provider, model by model.
 - **Chat** on `vertex_ai` and the `anthropic_messages*` types uses the built-in adapters described in [Chat Completions adapters](../api-reference/any-to-any-formats#chat-completions-adapters).
-- **Speech** on `mistral` is transcription only. xAI and Mistral also serve the extra APIs in [xAI and Mistral](#xai-and-mistral). Cerebras is described in [Cerebras](#cerebras), Groq in [Groq](#groq), Perplexity in [Perplexity](#perplexity), Cohere in [Cohere](#cohere), and ElevenLabs in [ElevenLabs](#elevenlabs). **Speech** on `cohere` is transcription only.
+- **Speech** on `mistral` is transcription only. xAI and Mistral also serve the extra APIs in [xAI and Mistral](#xai-and-mistral). Cerebras is described in [Cerebras](#cerebras), Groq in [Groq](#groq), Perplexity and its Orchestrator in [Perplexity](#perplexity), Cohere in [Cohere](#cohere), and ElevenLabs in [ElevenLabs](#elevenlabs). **Speech** on `cohere` is transcription only.
 - `bedrock` also serves native Bedrock Runtime calls from boto3. `vertex_ai` also serves the native Vertex AI routes.
 - **Speech** is text-to-speech and speech-to-text. Sarvam also serves translation, transliteration and language detection.
 - **Manual**: enter Oracle model IDs yourself.
@@ -109,6 +110,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | `cerebras` | API key | API key | - (the endpoint is fixed: `https://api.cerebras.ai/v1`) | Console, API |
 | `groq` | API key | API key | - (the endpoint is fixed: `https://api.groq.com/openai/v1`) | Console, API |
 | `perplexity` | API key | API key | - (the endpoint is fixed: `https://api.perplexity.ai`) | Console, API |
+| `perplexity_orchestrator` | API key (the same Perplexity key) | API key | - (the endpoint is fixed: `https://api.perplexity.ai/orchestrator/v1`) | Console, API |
 | `cohere` | API key | API key | - (the endpoint is fixed: `https://api.cohere.com`) | Console, API |
 | `elevenlabs` | API key | API key | Base URL (`base_url`): an ElevenLabs regional or data-residency host only (default `https://api.elevenlabs.io`) | Console (API key), API |
 | `typesafe` | API key | API key | - (the endpoint is fixed: `https://api.typesafe.ai/v1`) | Console, API |
@@ -183,7 +185,7 @@ Converse and Claude-body InvokeModel requests can also reach providers that are 
 
 ## Embeddings
 
-`/openai_compatible/v1/embeddings` takes the OpenAI embeddings shape for `openai`, `azureopenai`, `mistral` (for example `mistral-embed`), `perplexity` (`pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`; see [Perplexity embeddings](#perplexity-embeddings)), `cohere` (`embed-v4.0`, `embed-v5.0-pro`, the v3 models; see [Cohere](#cohere)), `general` and `bedrock_embeddings` (Titan and Cohere Embed on Bedrock).
+`/openai_compatible/v1/embeddings` takes the OpenAI embeddings shape for `openai`, `azureopenai`, `mistral` (for example `mistral-embed`), `perplexity` (`pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`, `pplx-embed-v2-context-0.6b`, `pplx-embed-v2-context-9b`; see [Perplexity embeddings](#perplexity-embeddings)), `cohere` (`embed-v4.0`, `embed-v5.0-pro`, the v3 models; see [Cohere](#cohere)), `general` and `bedrock_embeddings` (Titan and Cohere Embed on Bedrock).
 
 ## Rerank
 
@@ -241,7 +243,7 @@ Chat models (`sarvam-105b`, `sarvam-105b-conversations`, and the beta `glm5.2`, 
 
 ## Responses API
 
-`/openai_responses/v1/responses` is a native passthrough for `openai`, `openai_responses`, `azureopenai`, `openai_responses_azure`, `xai_responses`, `oracle_responses`, `bedrock`, `groq`, `perplexity` (its Agent API) and `general` endpoints that serve `/responses`; `xai` switches to xAI's Responses endpoint with the same key. Create, retrieve, cancel, delete and list input items are supported; Groq's Responses API is stateless and Perplexity's Agent API serves no stored-response routes, so `groq` and `perplexity` serve create only. Azure-style paths work too: `/openai_responses/openai/deployments/{deployment}/responses`. The deployment goes in `body.model`.
+`/openai_responses/v1/responses` is a native passthrough for `openai`, `openai_responses`, `azureopenai`, `openai_responses_azure`, `xai_responses`, `oracle_responses`, `bedrock`, `groq`, `perplexity` (its Agent API), `perplexity_orchestrator` and `general` endpoints that serve `/responses`; `xai` switches to xAI's Responses endpoint with the same key. Create, retrieve, cancel, delete and list input items are supported; Groq's Responses API and Perplexity's Orchestrator are stateless and Perplexity's Agent API serves no stored-response routes, so `groq`, `perplexity` and `perplexity_orchestrator` serve create only. Azure-style paths work too: `/openai_responses/openai/deployments/{deployment}/responses`. The deployment goes in `body.model`.
 
 Guardrails scan `input_text` parts and `instructions` on the request, and `output_text` on non-streaming responses. On native providers, `previous_response_id` and built-in tools pass through.
 
@@ -504,16 +506,19 @@ curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/audio/speech \
 | Provider type | Console tile and API | What one key serves |
 |---------------|----------------------|---------------------|
 | `perplexity` | **Perplexity** › Agent API, Decisions and Embeddings | Perplexity's Agent API, which runs OpenAI, Anthropic, Google, xAI and Perplexity models (including `perplexity/sonar`) with built-in web search, its `pplx-decider` [decision models](#perplexity-decisions) and its `pplx-embed` [embedding models](#perplexity-embeddings). |
+| `perplexity_orchestrator` | **Perplexity** › Orchestrator | Perplexity's Orchestrator, which serves Anthropic, OpenAI, Google, xAI and open-weight models (and `perplexity/auto`) without web search, natively on Chat Completions, Responses and Anthropic Messages. See [Perplexity Orchestrator](#perplexity-orchestrator). |
+
+The same `vendor/model` ids (such as `openai/gpt-6-luna`) exist on both. Choose `perplexity` for answers grounded in Perplexity's web search, and `perplexity_orchestrator` to call the model alone in your app's own format.
 
 Perplexity's older Sonar chat completions (`/chat/completions` with `sonar`, `sonar-pro`, `sonar-reasoning-pro`, `sonar-deep-research`) are closed to new Perplexity accounts ("Sonar is now the Agent API"), so the gateway serves every Perplexity model on the Agent API. Perplexity recommends `perplexity/sonar` or another Agent API model in their place.
 
 ### Add the provider
 
 1. Open **Settings > Models > Models** and click **Add your own models** (the same picker appears when you create or edit an app).
-2. Search for `perplexity` and select the **Perplexity** tile ("Web-grounded answers · Direct API").
+2. Search for `perplexity` and select the **Perplexity** tile ("Web-grounded answers & Orchestrator · Direct API"), then **Agent API, Decisions and Embeddings**.
 3. Keep or edit the **Provider label**, paste the **API key**, click **Check key and list models**, then select the models and save. See [Providers and Models](./providers-and-models#add-a-provider).
 
-Perplexity lists its Agent API models from `/v1/models` (for example `openai/gpt-6-luna`, `anthropic/claude-sonnet-5-5`, `perplexity/sonar`); the gateway adds the decision models `pplx-decider-latest`, `pplx-decider-flash-latest`, `pplx-decider-v1.2` and `pplx-decider-flash-v1.2` and the embedding models `pplx-embed-v1-0.6b` and `pplx-embed-v1-4b`. Model validation sends one small request per model: a Responses call with no tools, a one-question decision request, or a one-word embedding. Enable every model you call.
+Perplexity lists its Agent API models from `/v1/models` (for example `openai/gpt-6-luna`, `anthropic/claude-sonnet-5-5`, `perplexity/sonar`); the gateway adds the decision models `pplx-decider-latest`, `pplx-decider-flash-latest`, `pplx-decider-v1.3`, `pplx-decider-flash-v1.3`, `pplx-decider-v1.2` and `pplx-decider-flash-v1.2` and the embedding models `pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`, `pplx-embed-v2-context-0.6b` and `pplx-embed-v2-context-9b`. Model validation sends one small request per model: a Responses call with no tools, a one-question decision request, or a one-word embedding. Enable every model you call.
 
 | API | Path | Perplexity | Example model |
 |-----|------|:----------:|---------------|
@@ -523,7 +528,7 @@ Perplexity lists its Agent API models from `/v1/models` (for example `openai/gpt
 | Decisions | `/openai_compatible/v1/decisions`, `/typesafe/v1/systemone`, `/perplexity/v1/decisions` | ✓ | `pplx-decider-latest` |
 | Embeddings (OpenAI-style unit floats) | `/openai_compatible/v1/embeddings` | ✓ | `pplx-embed-v1-0.6b` |
 | Embeddings (Perplexity's int8 or binary) | `/perplexity/v1/embeddings` | ✓ | `pplx-embed-v1-4b` |
-| Contextualized embeddings, Search API, Orchestrator API, images, files, batches | - | - (not routed to Perplexity) | - |
+| Contextualized embeddings v1 (`/v1/contextualizedembeddings`), Search API, images, files, batches | - | - (not routed to Perplexity) | - |
 
 ### Perplexity examples
 
@@ -549,7 +554,7 @@ curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/chat/completions \
 | Web search and tools | Perplexity's own tools (`web_search`, `fetch_url`, `finance_search`, ...) pass through on Responses requests. Responses can carry a `search_results` output item beside the answer; clients of other formats receive the answer text. |
 | Other formats | Chat Completions, Anthropic Messages, Gemini and Bedrock clients are translated to the Agent API, including streaming and multi-turn tool calls. |
 | Billing | Tokens at each model's rate (Perplexity passes other vendors' models through at their list price; the catalog prices Perplexity's own ids). Cache writes the Agent API reports are billed at the model's cache-write rate. Web search and URL fetch calls are counted from Perplexity's `tool_calls_details`: Perplexity's own model ids are priced at $2.50 and $0.50 per 1,000 calls; other vendors' ids (`openai/...`, `anthropic/...`) use that vendor's catalog rate, which you can override per provider with your own model costs. |
-| Not covered | Perplexity's Sonar chat completions (closed to new accounts), contextualized embeddings, Search API and Orchestrator API (limited preview). |
+| Not covered | Perplexity's Sonar chat completions (closed to new accounts), contextualized embeddings v1 (`/v1/contextualizedembeddings`) and the Search API. The Orchestrator is its own provider type: see [Perplexity Orchestrator](#perplexity-orchestrator). |
 
 ### Perplexity embeddings {#perplexity-embeddings}
 
@@ -563,11 +568,56 @@ Perplexity's embedding models return quantized vectors only (`base64_int8` or `b
 
 `dimensions` is passed to Perplexity (128 up to the model's size: 1024 for `pplx-embed-v1-0.6b`, 2560 for `pplx-embed-v1-4b`). A request takes up to 512 non-empty texts. Int8 vectors are quantized, so floats decoded from them are close to, not identical with, full-precision embeddings. Input tokens are billed at $0.004 (0.6b) or $0.03 (4b) per 1M.
 
+The v2 contextualized models `pplx-embed-v2-context-0.6b` and `pplx-embed-v2-context-9b` use the same routes and need `input_type`: `query` for search queries or `document` for the texts you index (Perplexity answers `400` without it). With the OpenAI SDK, send it in `extra_body`. Text input is billed at $0.02 (0.6b) or $0.12 (9b) per 1M tokens.
+
 ```bash
 curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/embeddings \
   -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
   -d '{"model": "pplx-embed-v1-0.6b", "input": ["What is retrieval-augmented generation?"]}'
 ```
+
+### Perplexity Orchestrator {#perplexity-orchestrator}
+
+`perplexity_orchestrator` calls Perplexity's Orchestrator at `https://api.perplexity.ai/orchestrator/v1` with the same Perplexity API key. The base URL is fixed by QuilrAI. The Orchestrator serves Anthropic, OpenAI, Google, xAI and open-weight models (`anthropic/claude-sonnet-5-5`, `openai/gpt-6-luna`, `google/gemini-3.5-flash-lite`, `xai/grok-4.7`, `perplexity/glm-5.3`, ...) in all three formats, and `perplexity/auto` picks a model for each request. It has no web search: use `perplexity` (the Agent API) for web-grounded answers.
+
+#### Add the provider
+
+1. Open **Settings > Models > Models** and click **Add your own models**.
+2. Search for `perplexity`, select the **Perplexity** tile, then **Orchestrator**.
+3. Keep or edit the **Provider label**, paste the **API key**, click **Check key and list models**, then select the models and save.
+
+The list comes from the Orchestrator's `/models`, which shows only the models your Perplexity usage tier can call, plus `perplexity/auto`. Usage tiers rise with the credits bought on the Perplexity account: tier 0 covers the Gemini Flash, xAI and `perplexity/` open-weight models, tier 1 adds the OpenAI and most Anthropic models and `perplexity/auto`'s default routing, and tier 2 adds the Claude Opus 5 and Fable models. Model validation reads each model's free model card, then sends a 3-token chat request, so a model your organization cannot call (zero data retention or model settings on the Perplexity account) fails validation. When Perplexity rate-limits that request, the model card's answer stands.
+
+| API | Path | Orchestrator | Example model |
+|-----|------|:------------:|---------------|
+| Chat Completions | `/openai_compatible/v1/chat/completions` | ✓ | `google/gemini-3.5-flash-lite` |
+| Responses (create only) | `/openai_responses/v1/responses` | ✓ | `xai/grok-4.7` |
+| Anthropic Messages | `/anthropic_messages/v1/messages` | ✓ (endpoint switch to `/messages`, same key) | `anthropic/claude-sonnet-5-5` |
+| Bedrock InvokeModel (Claude body) | `/bedrock-runtime/model/{modelId}/invoke` | ✓ (endpoint switch to `/messages`) | `anthropic/claude-haiku-5-5` |
+| Bedrock Converse | `/bedrock-runtime/model/{modelId}/converse` | Translated to Chat Completions | - |
+| Embeddings, decisions, speech, images | - | - (not served by the Orchestrator) | - |
+
+```bash
+# Chat Completions
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/chat/completions \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "google/gemini-3.5-flash-lite", "messages": [{"role": "user", "content": "Say hello."}], "max_tokens": 256}'
+
+# Anthropic Messages (any Orchestrator model, Claude or not)
+curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
+  -H "x-api-key: <Quilr key>" -H "anthropic-version: 2023-06-01" -H "Content-Type: application/json" \
+  -d '{"model": "xai/grok-4.7", "max_tokens": 256, "messages": [{"role": "user", "content": "Say hello."}]}'
+```
+
+| Topic | Perplexity Orchestrator |
+|-------|-------------------------|
+| Formats | Each client format is sent to the Orchestrator in its own format, with streaming and tool calls. Bedrock Converse clients are translated to Chat Completions. Gemini clients cannot name these models: the `vendor/model` id does not fit the Gemini request path. |
+| Stateless | `previous_response_id`, `store: true` and `background: true` return Perplexity's `400`, and retrieve, cancel, delete and list input items return `400` (`operation_not_supported`). Send the whole conversation with each request. |
+| `perplexity/auto` | Perplexity picks one model per request (optionally with your `routing` object) and reports it in the response's `model`. Its default routing uses OpenAI models, which need usage tier 1. |
+| Parameters | Perplexity rejects some OpenAI fields with `400` (for example `seed`, `logit_bias`, `n` above 1, `web_search_options`, `audio`), and `thinking` is accepted on Anthropic Messages only. Hosted web search tools are served only when the app turns on [web search by the gateway](../cost-and-traffic/gateway-functions#web-search-by-the-gateway). |
+| Prompt caching | Chat and Responses send `prompt_cache_key`, and Claude models take `prompt_cache_options` (`ttl` `30m`, or `1h` on Anthropic models) or `cache_control` on Messages. |
+| Billing | Tokens at the served model's rate, cache reads at the cache-read rate, and cache writes at the model's write rate (one-hour writes requested with `prompt_cache_options.ttl: "1h"` at the one-hour rate). `perplexity/auto` is billed at the model that answered. `service_tier` `flex` (0.5x) and `priority` (2x) apply on OpenAI models. |
+| Errors | A model above your usage tier returns `402`; a model your organization's zero-data-retention or model settings block returns `403`; a rate limit returns `429` with `retry-after`. |
 
 ## Cohere
 
@@ -775,7 +825,7 @@ Decision models answer typed questions about text or JSON with probabilities ins
 |----------|---------------|--------|---------------|
 | Microsoft-Decision-1 on Azure AI Foundry | `azureopenai` | Your Microsoft-Decision-1 deployment | The deployment name |
 | TypeSafe | `typesafe` | Jev: `jev-latest`, `jev-preview`, `jev-1.14.0`, `jev-1.13.0` | A Jev model id or alias |
-| Perplexity | `perplexity` | `pplx-decider-latest`, `pplx-decider-flash-latest`, `pplx-decider-v1.2`, `pplx-decider-flash-v1.2` | A decider id or alias (the `perplexity/` prefix also works) |
+| Perplexity | `perplexity` | `pplx-decider-latest`, `pplx-decider-flash-latest`, `pplx-decider-v1.3`, `pplx-decider-flash-v1.3`, `pplx-decider-v1.2`, `pplx-decider-flash-v1.2` (the aliases select v1.3) | A decider id or alias (the `perplexity/` prefix also works) |
 
 Call any of them in either format:
 

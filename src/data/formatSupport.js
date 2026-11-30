@@ -107,6 +107,10 @@ const GROQ_RULES =
   'reasoning effort is fitted to low to high; reasoning comes back in the client’s format and earlier reasoning is sent back in Groq’s reasoning field.';
 const XAI_RULES = 'logit_bias is dropped; reasoning effort is fitted to what the Grok model accepts.';
 const PERPLEXITY_AGENT = 'Perplexity Agent API (Responses)';
+const ORCH_STATELESS =
+  '✗ Stateless: previous_response_id, store and background return an error, and so do retrieve, cancel, delete and input items';
+const ORCH_GEMINI =
+  'Orchestrator model ids carry a vendor prefix (google/..., openai/...) that does not fit the Gemini request path; call these models from another format.';
 const COHERE_RULES = 'reasoning effort other than none is sent as high, the only other value Cohere accepts.';
 const MANTLE_SOON = 'Claude models served only through Bedrock Mantle (such as Claude Mythos) are coming soon.';
 
@@ -138,6 +142,7 @@ export default {
     { id: 'cerebras', label: 'Cerebras', group: 'More providers' },
     { id: 'groq', label: 'Groq', group: 'More providers' },
     { id: 'perplexity', label: 'Perplexity', group: 'More providers' },
+    { id: 'perplexity_orchestrator', label: 'Perplexity Orchestrator', group: 'More providers' },
     { id: 'cohere', label: 'Cohere', group: 'More providers' },
     { id: 'deepseek', label: 'DeepSeek', group: 'More providers' },
     { id: 'oracle', label: 'Oracle OCI (Chat)', group: 'More providers' },
@@ -485,6 +490,14 @@ export default {
       gemini: tr(PERPLEXITY_AGENT),
       converse: trConverse(PERPLEXITY_AGENT),
       invoke: trInvoke(PERPLEXITY_AGENT),
+    },
+    perplexity_orchestrator: {
+      chat: native('Perplexity Orchestrator Chat Completions', '✓ Every Orchestrator model, including perplexity/auto'),
+      responses: native('Perplexity Orchestrator Responses', ORCH_STATELESS),
+      messages: sw('Perplexity Orchestrator Messages', '✓ The same Perplexity key serves Messages, for Claude and non-Claude models'),
+      gemini: { mode: 'none', wire: 'Perplexity Orchestrator Chat Completions', notes: [ORCH_GEMINI] },
+      converse: trConverse('Perplexity Orchestrator Chat Completions'),
+      invoke: swInvoke('Perplexity Orchestrator Messages'),
     },
     deepseek: {
       chat: native('DeepSeek Chat Completions'),

@@ -95,7 +95,7 @@ This applies to every client format and provider on an adapter or translated pai
 
 When a request is translated, each parameter is mapped to the target API's field, or dropped when the target has no equivalent. A dropped parameter is removed and the request still runs. Columns are the API the request is sent to (the explorer's wire line shows it for each pair):
 
-- **Chat Completions targets:** OpenAI, Azure OpenAI, Gemini API, xAI, Mistral, Cerebras, Groq, Cohere, DeepSeek, custom OpenAI-compatible, Bedrock OpenAI models, Vertex AI Model Garden.
+- **Chat Completions targets:** OpenAI, Azure OpenAI, Gemini API, xAI, Mistral, Cerebras, Groq, Cohere, Perplexity Orchestrator, DeepSeek, custom OpenAI-compatible, Bedrock OpenAI models, Vertex AI Model Garden.
 - **Responses targets:** OpenAI and Azure OpenAI Responses-type keys and Responses-only models, xAI Responses, the Perplexity Agent API.
 - **Anthropic targets:** Anthropic, Azure AI Foundry Anthropic, Claude on Bedrock InvokeModel.
 - **Gemini targets:** Gemini models on Vertex AI.
@@ -133,6 +133,7 @@ Per-model rules, applied only to translated requests:
 - **Cerebras:** reasoning effort is fitted to `low` to `high`. Reasoning returned by the model reaches the client as its own reasoning format, and earlier reasoning in a multi-turn conversation is sent back in Cerebras' `reasoning` field; an assistant `refusal` is sent as the message text.
 - **Groq:** the same rules as Cerebras, with Groq's `reasoning` field. Groq is translated to Chat Completions only; its native Responses API serves Responses clients directly.
 - **Perplexity:** every client format other than Responses is translated to the Agent API (Responses); Responses clients reach it natively.
+- **Perplexity Orchestrator:** Chat Completions and Responses are native, Anthropic Messages and Bedrock InvokeModel switch to its `/messages` endpoint with the same key, and Bedrock Converse is translated to Chat Completions. Perplexity rejects some fields itself (for example `seed`, `logit_bias`, `n` above 1).
 
 ### Chat Completions adapters {#chat-completions-adapters}
 

@@ -10,6 +10,15 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Perplexity Orchestrator (2026-11-30)
+
+- **New: Perplexity Orchestrator.** New provider type `perplexity_orchestrator`, a second option on the **Perplexity** tile (**Orchestrator**), with the same Perplexity API key and a fixed endpoint (`https://api.perplexity.ai/orchestrator/v1`)
+- Anthropic, OpenAI, Google, xAI and open-weight models, and `perplexity/auto`, without web search: Chat Completions and Responses are sent natively, and Anthropic Messages and Bedrock InvokeModel go to its `/messages` endpoint
+- **Check key and list models** shows the models your Perplexity usage tier can call; validation also catches models your organization's settings block
+- Billed at the served model's rate, including one-hour cache writes and `flex` / `priority` service tiers on OpenAI models
+- Perplexity Agent API: the `pplx-decider-v1.3` and `pplx-decider-flash-v1.3` decision models (the aliases now select them) and the `pplx-embed-v2-context-0.6b` / `-9b` embedding models (send `input_type`)
+- Details: [Perplexity Orchestrator](../apps-and-providers/provider-support#perplexity-orchestrator)
+
 ## Pass-through endpoints (2026-11-30)
 
 - **New: Pass-through endpoint provider.** Create an app with the **Pass-through endpoint** tile to send calls to your own public `https://` APIs (OCR, speech, in-house models) through `/passthrough` with a Quilr key
