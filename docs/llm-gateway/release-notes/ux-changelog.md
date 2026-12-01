@@ -10,6 +10,46 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Pass-through endpoints (2026-11-30)
+
+- **New: Pass-through endpoint provider.** Create an app with the **Pass-through endpoint** tile to send calls to your own public `https://` APIs (OCR, speech, in-house models) through `/passthrough` with a Quilr key
+- **Routes**: a **Path prefix**, **Target URL**, allowed **Methods**, optional **Fields to scan** for data risks, and an optional cost per route
+- **Headers**: forward caller headers, rename them, or add the upstream API's own key as an encrypted **Upstream header**
+- Every call gets the app's access rules, rate limits and a log entry
+- Details: [Pass-through endpoints](../apps-and-providers/passthrough-endpoints)
+
+## Prompt versions (2026-11-27)
+
+- **New: versions for Global Prompt Store prompts.** Every save is a numbered version (v1, v2, ...) with its author, time and an optional **Change note**; saving unchanged text creates no version
+- **Labels**: `production` is what plain references get, `latest` is the newest version, and your own labels (such as `staging`) point at any version. The prompt list shows them as tags
+- **Drafts**: clear **Publish to production** when editing to save a version without changing production
+- **History** on each prompt: view and **Compare with** any version, **Promote to production** (also how you roll back), **Set label…** and **Remove label**
+- **Requests can select a version**: `quilrai-prompt-store-<id>@v2`, `@latest` or `@<label>`. Plain references keep getting production, and an unknown label or version is a 400
+- App prompts are not versioned
+- Details: [Versions and labels](../cost-and-traffic/prompt-store#versions-and-labels) and [Select a version](../cost-and-traffic/prompt-store#select-a-version)
+## Central Alerts (2026-11-27)
+
+- **New: LLM Gateway > Alerts.** Set up alerts once for the whole organization: **Channels** (Slack, webhook, email), **Rules** (10 alert types, each covering all apps, picked apps or apps with tags), **Coverage** (which apps are watched) and **Activity** (every alert and its result per channel)
+- **Channels**: **Send test**, a signing secret shown once, and **Rotate signing secret**
+- **Enable / Disable** for each rule and channel, from its table or its panel, with a confirm prompt
+- **Import**: move the old per-app alerts, budget alert destinations and gateway health emails into Alerts; the old screens then become read-only
+- **App settings**: **Settings > Alerts** shows the rules that cover the app (for example **Alerts · 11 rules**) and links to **Manage in Alerts**
+- **Summaries**: when a rule finds more than 10 alerts at once, one message lists the first 20 by name with counts (for example **2 new, 10 still in breach**); recoveries get their own summary
+- **Emails** show each alert's facts as plain rows with units (for example **Failure rate: 30% (30 of 100 calls)**)
+- **Rule status**: **Check failed** when a check could not run, and **Firing · not enough traffic to re-check** while an open alert waits for enough calls
+- **Activity** names each app and key, provider and model, or endpoint, and shows critical alerts (including expired keys) in red
+- One-time warnings (key expiry, spend, forecast) wait while all of a rule's channels are off, and are sent once one is on again
+- Details: [Alerts](../monitor/alerts)
+
+## Key expiry warnings (2026-11-23)
+
+- **New: key expiry warnings.** Quilr keys with an expiry are flagged at 120, 90, 60 and 30 days before they expire
+- **LLM Gateway page**: a banner names how many keys expire within 120 days and the soonest, amber and then red at 30 days or less, with **Review all**
+- **API Keys section**: **Expires in *N* days** on each key, and a count of keys expiring within 120 days
+- **Needs attention**: the expiring-keys count now looks 120 days ahead (was 30)
+- **Alerts**: to get a message at each warning point, add an **API key expiry** rule in LLM Gateway › Alerts (email, Slack or webhook)
+- Details: [Key expiry warnings](../apps-and-providers/applications-and-keys#key-expiry-warnings) and [Alerts](../monitor/alerts#api-key-expiry)
+
 ## Gateway functions (2026-11-22)
 
 - **New: gateway functions.** Run your own Python scripts, or a remote MCP server's tools, inside gateway requests. A function can run **Before the model is called** (add context, rewrite the latest message, answer or block), as one of the **Tools the model can call**, **On the model's answer** (rewrite, block or ask the model again) or **After the request** (record or export). Nothing runs unless you attach a function

@@ -19,9 +19,12 @@ Connect to the QuilrAI gateway with your existing SDK. Change the base URL and t
 
 | Region | Base URL |
 |--------|----------|
+| **USA** (preferred) | `https://guardrails.us.quilr.ai` |
+| **India** (preferred) | `https://guardrails.in.quilr.ai` |
+| **Europe** (preferred) | `https://guardrails.eu.quilr.ai` |
 | **Global** | `https://guardrails.quilr.ai` |
-| **USA (US Central West)** | `https://guardrails-usa-1.quilr.ai` |
-| **USA (US East)** | `https://guardrails-usa-2.quilr.ai` |
+| **USA 1 (US East)** | `https://guardrails-usa-1.quilr.ai` |
+| **USA 2 (US East)** | `https://guardrails-usa-2.quilr.ai` |
 | **India 1** | `https://guardrails-india-1.quilr.ai` |
 | **India 2** | `https://guardrails-india-2.quilr.ai` |
 | **Japan** | `https://guardrails-jp-1.quilr.ai` |

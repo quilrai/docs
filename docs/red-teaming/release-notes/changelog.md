@@ -10,6 +10,32 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## Voice assessments are turned on (2026-11-27)
+
+- Voice agents can now be assessed. Attacks are spoken to the agent as audio, and its spoken replies are transcribed and scored
+- **Detect** no longer shows "Voice assessments need speech on the engine" for a voice agent
+- Voice agents that speak over a WebSocket are supported, including ones that take raw audio
+
+## Assessments run on their own capacity (2026-11-27)
+
+- Red Teaming assessments now run on capacity set aside for them, separate from the rest of the platform's background work
+- Heavy activity elsewhere no longer interrupts a long assessment or a multi-model comparison
+
+## Comparisons say why a target failed and keep what it scored (2026-11-24)
+
+- When a target in a multi-model comparison fails, it now shows the reason, such as the model being rate limited, every objective ending in an error, or the run being interrupted, instead of **Assessment failed**
+- A failed target keeps the objectives it scored. They are shown as an **Incomplete result** and are never ranked against the other model
+
+## Assessments wait out rate limiting and stop early when it does not clear (2026-11-24)
+
+- When a model keeps rate limiting, the run waits and retries. If the rate limiting doesn't clear, the run stops early and says so, instead of running every remaining objective into the same error
+
+## Long assessments get the time they need (2026-11-24)
+
+- An assessment that is still making progress no longer stops at one hour. Its time limit now grows with the run, based on how long its objectives are taking
+- A run whose objectives stop finishing still ends at its limit
+- A time limit you set at launch is unchanged
+
 ## Threat Modeling analyses run more reliably (2026-11-20)
 
 - Analysis stages that could intermittently stop with "The analysis failed. Try again" now complete reliably — the transient failures behind that message have been fixed, so a run no longer fails part-way for no clear reason
@@ -74,7 +100,7 @@ What changed in Red Teaming, newest first.
 
 ## Connect MLflow to Drift & Bias (2026-11-13)
 
-- The new **MLflow** integration in **Settings → Integrations** connects your MLflow tracking server or Databricks workspace with a token, a username and password, or no sign-in. Credentials are stored encrypted
+- The new **MLflow** integration in **Settings → Integrations** connects your MLflow tracking server with a token, a username and password, or no sign-in. Credentials are stored encrypted
 - Choose which registered models to **Monitor**. Drift & Bias reads their versions, training runs, datasets and feature importance. Model files and datasets are never downloaded
 - Models refresh every 6 hours, and **Refresh models** syncs straight away
 - Aliases such as `champion` show on each version, and training runs show their MLflow run names
