@@ -114,19 +114,29 @@ Exact steps:
 2. Replace the contents with the policy below
 3. Click **Next**, name it `quilr-gateway-bedrock-invoke`, then click **Create policy**
 
-Minimum for chat:
+Use this policy for on-demand foundation-model chat and **Get available models** in the QuilrAI console:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "AllowBedrockModelInvocation",
       "Effect": "Allow",
       "Action": [
         "bedrock:InvokeModel",
         "bedrock:InvokeModelWithResponseStream"
       ],
       "Resource": "arn:aws:bedrock:*::foundation-model/*"
+    },
+    {
+      "Sid": "AllowBedrockModelDiscovery",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:ListFoundationModels",
+        "bedrock:ListInferenceProfiles"
+      ],
+      "Resource": "*"
     }
   ]
 }
@@ -134,13 +144,36 @@ Minimum for chat:
 
 The same `bedrock:InvokeModel` action also covers OpenAI-compatible chat through Bedrock `Converse`, boto3 Runtime `converse` / `invoke_model`, Titan embeddings, and Cohere / Amazon rerank models, so one role can serve all Bedrock provider types.
 
+**Get available models** needs both listing actions: `bedrock:ListFoundationModels` discovers foundation models, and `bedrock:ListInferenceProfiles` discovers inference profiles such as cross-region Claude models. Keep these actions in a separate statement with `"Resource": "*"`; the invocation statement's `foundation-model/*` restriction does not cover listing. See the [AWS permissions reference](https://docs.aws.amazon.com/service-authorization/latest/reference/list_bedrock.html).
+
+If you already created the role using an invocation-only policy, add the `AllowBedrockModelDiscovery` statement to that role's permissions policy. Use the same role you enter as `aws_role_arn`; no trust-policy or ExternalId change is needed.
+
+The console also sends a small inference request to validate each discovered model and returns only models that pass. Keep `bedrock:InvokeModel` allowed for the models you want to use; listing permissions alone do not make them usable.
+
 :::note Non-foundation-model resources
-The `arn:aws:bedrock:*::foundation-model/*` resource only covers on-demand foundation models. If you use any of the following, add their ARNs to the `Resource` array:
+The `arn:aws:bedrock:*::foundation-model/*` resource only covers on-demand foundation models. If you use any of the following, change the invocation statement's `Resource` to an array containing that foundation-model ARN pattern and the additional ARNs:
 
 - **Inference profiles** (required for cross-region inference on newer Claude models): `arn:aws:bedrock:*:<YOUR-ACCOUNT-ID>:inference-profile/*`
+- **Application inference profiles**: `arn:aws:bedrock:*:<YOUR-ACCOUNT-ID>:application-inference-profile/*`
 - **Provisioned Throughput**: `arn:aws:bedrock:*:<YOUR-ACCOUNT-ID>:provisioned-model/*`
 - **Custom models**: `arn:aws:bedrock:*:<YOUR-ACCOUNT-ID>:custom-model/*`
 :::
+
+For inference-profile validation and inference, also append this statement to the policy's `Statement` array, replacing `<YOUR-ACCOUNT-ID>` with your AWS account ID:
+
+```json
+{
+  "Sid": "AllowBedrockInferenceProfileRead",
+  "Effect": "Allow",
+  "Action": "bedrock:GetInferenceProfile",
+  "Resource": [
+    "arn:aws:bedrock:*:<YOUR-ACCOUNT-ID>:inference-profile/*",
+    "arn:aws:bedrock:*:<YOUR-ACCOUNT-ID>:application-inference-profile/*"
+  ]
+}
+```
+
+You can scope these ARN patterns to the specific profiles and models you allow. For cross-region profiles, retain invocation access to the underlying foundation model in every destination region. The foundation-model ARN pattern in the example already covers all regions. See [AWS inference permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-prereq.html) and [inference-profile requirements](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html).
 
 Then copy the role ARN from the role's **Summary** panel - the copy icon sits next to the ARN at the top of the page.
 
@@ -197,7 +230,7 @@ These belong to the static-key path and will be rejected:
 
 ### 5. Verify before going live
 
-Save the provider, then send a test request through an app that uses it. If the role, ExternalId, and permissions are correct, the request succeeds; otherwise the error surfaces directly in the console and maps to the [troubleshooting table below](#assume-role-troubleshooting).
+Click **Get available models** and confirm that the models you need pass validation. Select them, save the provider, then send a test request through an app that uses it. If the role, ExternalId, and permissions are correct, the request succeeds; otherwise the error surfaces directly in the console and maps to the [troubleshooting table below](#assume-role-troubleshooting).
 
 #### Optional: local CLI check
 
@@ -246,6 +279,8 @@ If the first call succeeds, the trust policy is missing the ExternalId condition
 | `sts:AssumeRole failed: The requested DurationSeconds exceeds the MaxSessionDuration set for this role` | Lower `aws_session_duration_seconds` or raise the role's `MaxSessionDuration` in the AWS console. |
 | `aws_session_duration_seconds must be between 900 and 43200` | AWS limits. Use an integer in that range. |
 | `aws_role_session_name must be 2-64 characters matching [\w+=,.@-]` | Stick to alphanumerics, `_`, `+`, `=`, `,`, `.`, `@`, `-`. |
+| **Get available models** returns no models or an incomplete list | Check `bedrock:ListFoundationModels` and `bedrock:ListInferenceProfiles` on `"Resource": "*"` in the role's permissions policy. Missing listing permissions can omit candidates; failed inference validation can also remove models from the final list. |
+| An inference-profile model fails validation with `AccessDeniedException` | Allow `bedrock:GetInferenceProfile` and `bedrock:InvokeModel` on the profile, plus `bedrock:InvokeModel` on its underlying foundation models in all destination regions. See step 3. |
 | `AccessDeniedException` on `InvokeModel` | The role's permissions policy (step 3) doesn't allow the Bedrock action or the specific model. |
 
 ### AWS references
