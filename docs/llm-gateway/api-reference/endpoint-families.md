@@ -56,7 +56,7 @@ Cerebras serves `completions` only. Its files and batches APIs are a private pre
 
 Groq is not in any endpoint family yet: its files and batches are not routed, and Groq has no legacy `/completions`. See [Groq](../apps-and-providers/provider-support#groq).
 
-Perplexity is not in any endpoint family: its embeddings are served on the embeddings route, and its Search and Orchestrator APIs are not routed. See [Perplexity](../apps-and-providers/provider-support#perplexity).
+Perplexity is not in any endpoint family: its embeddings are served on the embeddings route, its Orchestrator is the `perplexity_orchestrator` provider type on the conversational routes, and its Search API is not routed. See [Perplexity](../apps-and-providers/provider-support#perplexity).
 
 Cohere's parse, tokenize, batch, embed-job and dataset APIs are served on its own [Cohere routes](../apps-and-providers/provider-support#cohere-routes) by the same engine: parse counts as OCR, tokenize as its own `tokenize` family, batches and embed jobs as batches, and datasets as files, so the same switches, limits and policy rules apply.
 
