@@ -21,10 +21,18 @@ Alerts has two building blocks:
 
 The page also has a **Coverage** tab (which apps have no alerts) and an **Activity** tab (every alert and its result per channel).
 
+![Alerts page with the summary strip (Rules, Firing, Coverage, Channels, Deliveries), the Rules, Coverage, Channels and Activity tabs, and three rules with what each covers, where it sends, its status and an Enable switch](/img/llm-gateway/ui/alerts-rules.png)
+
 ## Get started
 
 1. Open **LLM Gateway > Alerts > Channels** and add a channel. Select **Send test** to check it.
+
+   ![Channels tab listing Slack, email and signed webhook channels, each with where it sends (URLs masked), how many rules use it, its status and an Enable switch](/img/llm-gateway/ui/alerts-channels.png)
+
 2. Open **Rules** and add a rule. Pick a type, the scope and one or more channels.
+
+   ![New rule panel for a Failure rate rule with its defaults: above 10% over the last 15 min, at least 20 requests, repeat every 10 min, and a plain-language summary at the top](/img/llm-gateway/ui/alerts-new-rule.png)
+
 3. Open **Coverage** to see which apps still have no alerts.
 
 To open Alerts you need LLM Gateway read access for the whole organization; to change it you need LLM Gateway update access for the whole organization. See [Permissions](#permissions).
@@ -217,6 +225,8 @@ A channel that keeps failing shows as **Failing**, with the last error. Quilr ne
 |------|--------------|
 | **Send test** | Sends a test alert to one channel now. You can send 5 tests per channel in 10 minutes. |
 | **Activity** tab | Lists each alert with the result for each channel: pending, sent, retrying, failed, suppressed, or email unavailable. |
+
+![Activity tab with Rule and Type filters, and alerts marked Warning, Breach or Recovered, each with its rule and the result for each channel](/img/llm-gateway/ui/alerts-activity.png)
 
 Webhook URLs and signing secrets are encrypted. After you save, they are never shown again. To change a URL, enter it again. To get a new signing secret, rotate it. If you turn on **Sign each alert** on an existing webhook, the new secret is shown once when you save.
 
