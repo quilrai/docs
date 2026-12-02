@@ -81,6 +81,8 @@ Deploy to a small group first, confirm the checks in [Confirm a healthy rollout]
 
 The table lists each **Workstation**, **User**, **Operating system**, **Agent version**, **Status**, and **Last registered** time (the last time the agent checked in). Use **Search** and the status and version filters to find a device.
 
+When device certificates are on, a **Certificate** column shows each device's certificate status, and you can revoke or archive certificates from the toolbar. See [Manage device certificates](../device-certificates/manage-device-certificates).
+
 ## Reconcile assigned and reporting devices
 
 The **Workstations** count shows devices whose agent has checked in, not devices you assigned the package to. To find gaps:

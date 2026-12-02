@@ -30,6 +30,10 @@ Turning the agent off tenant-wide is also the fastest way to stop it everywhere 
 The **Endpoint Agent** switch is not **Pause enforcement**. Turning the agent off stops all monitoring, detection and enforcement on devices. To stop Policy Engine rules from blocking while the agent keeps monitoring and recording findings, use **Pause enforcement** in the Policy Engine. See [Turn on, turn off and pause](../policy-engine/turn-on-off-and-pause#pause-and-resume-enforcement).
 :::
 
+## Device certificates
+
+The **Device certificates** and **Deploy to devices** cards give each device its own certificate authority for inspecting AI traffic, and create the setup files your MDM pushes so devices can enroll. See [Turn on device certificates](../device-certificates/turn-on-device-certificates) and [Deploy to devices](../device-certificates/deploy-to-devices).
+
 ## Persona creation
 
 Persona creation links activity on a workstation to a person, so findings and inventory show who did what.

@@ -1,0 +1,10 @@
+{
+  "label": "Device certificates",
+  "position": 2.2,
+  "collapsible": true,
+  "collapsed": false,
+  "link": null,
+  "customProps": {
+    "icon": "ShieldCheck"
+  }
+}
