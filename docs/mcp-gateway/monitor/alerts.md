@@ -23,6 +23,8 @@ Alerts has two building blocks:
 
 The page also has an **Activity** tab that lists every alert and its result for each channel.
 
+![MCP Gateway Alerts with summary tiles and the Rules tab listing four rules, what each covers, its channels and status](/img/mcp-gateway/ui/alerts-rules.png)
+
 MCP Gateway alerts work the same way as [LLM Gateway alerts](../../llm-gateway/monitor/alerts), with the same webhook format. The two gateways do not share channels or rules, so set them up on each page.
 
 ## Get started
@@ -30,6 +32,8 @@ MCP Gateway alerts work the same way as [LLM Gateway alerts](../../llm-gateway/m
 1. Open **Settings > AI Gateway > MCP Gateway > Alerts > Channels** and select **New channel**. Select **Send test** to check it.
 2. Open **Rules** and select **New rule**. Pick what to watch, the servers and one or more channels.
 3. Open **Activity** to see the alerts that were sent.
+
+![Channels tab with a Slack, a signed webhook and an email channel, each with its status and Enable switch](/img/mcp-gateway/ui/alerts-channels.png)
 
 The tiles at the top show the number of rules, how many are **Firing**, **Servers healthy**, channels, and **Alerts sent** in the last 7 days.
 
@@ -60,6 +64,8 @@ A server changes between healthy and unhealthy only when two checks in a row agr
 ## Alert types
 
 Each type has defaults, so you can save a rule without changing anything except its servers and channels.
+
+![New rule panel for a Server health rule with its settings, All servers selected and one channel ticked](/img/mcp-gateway/ui/alerts-new-rule.png)
 
 ### Server health
 
@@ -152,6 +158,8 @@ Slack channels need an incoming webhook URL on `hooks.slack.com`. Webhook channe
 Webhook URLs and signing secrets are encrypted. After you save, a URL is shown only as its host. To change a URL, enter it again.
 
 **Activity** keeps alerts for 400 days.
+
+![Activity tab listing breach, warning and recovered alerts with the rule and the result for each channel](/img/mcp-gateway/ui/alerts-activity.png)
 
 :::note Email
 If email is not set up for your deployment, email deliveries show **Email unavailable**. Use Slack or a webhook instead.
