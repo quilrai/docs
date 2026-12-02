@@ -1,10 +1,15 @@
 QUILR ADMIN CONSOLE (v2): MCP GATEWAY GUIDE FOR BROWSING AGENTS
-Updated on 18 November 2026.
+Updated on 2 December 2026.
 Labels below are the exact on-screen text. ">" means "then click".
 
 WHERE
 - Page: sidebar Settings > AI Gateway > MCP Gateway  (URL /settings/mcp-gateway)
-- Page tabs: Servers (default) | Management API   /settings/mcp-gateway/management-api
+- Page tabs: Servers (default) | Alerts   /settings/mcp-gateway/alerts | Management API   /settings/mcp-gateway/management-api
+- Alerts tab (needs MCP configuration read): sub-tabs Rules | Channels | Activity. Channels > New channel
+  (Kind: Email, Webhook or Slack; Send test). Rules > New rule (What to watch: Server health, Tool call failures,
+  New tools waiting, Tool changes; Which servers: All servers or Picked servers; channels). Each row has an Enable switch.
+  Server cards show a "Health check" line (Reachable / Not reachable / Not answering / Sign-in failing /
+  Answering with errors / Connector offline / Can't be checked).
 - Command palette: type "MCP Gateway", "Add MCP", "MCP library", "MCP Gateway health"
 - Siblings in AI Gateway group: Workflow Agents, LLM Gateway, MCP Gateway, Models, Skills Library
 
