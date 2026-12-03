@@ -9,7 +9,7 @@ aliases: [Box, Box MCP, Box folder rules, X-Box-Folder-Rules]
 
 # Box (folder rules)
 
-Updated on 30 November 2026.
+Updated on 3 December 2026.
 
 <div className="mcp-product-hero compact"><span className="mcp-product-kicker">CONTENT ACCESS</span><h2>Box for AI apps, limited to the folders you choose.</h2><p>Ten tools for search, reading, Box AI, uploads and folders, with folder rules per Smart Group.</p></div>
 
@@ -96,9 +96,9 @@ See [Claims forwarding](../protect/claims-forwarding) for what the server receiv
 
 ### 5. Connect and check
 
-1. In **General**, under **Connect OAuth to discover tools**, click **Connect to fetch capabilities**.
+1. In **General**, under **Connect now to load this server's tools**, click **Connect**. The server card shows the same prompt until someone connects.
 2. Sign in to Box and click **Grant Access to Box**.
-3. Confirm the server shows **Serving** with **10** tools.
+3. Back in QuilrAI, the server shows **Loading tools…** for a few seconds, then **Serving** with **10** tools.
 4. From an AI app, ask it to run `box_get_restrictions`. It should show your Box account, `"mode": "unrestricted"` and `"smart_groups_received": true`.
 
 ## Write folder rules
@@ -145,13 +145,10 @@ Group names match the **Smart Groups** names in the console, ignoring upper and 
 ### Change rules
 
 1. On the server, open **General > Upstream authentication > Custom headers & query parameters** and click **Edit custom values**.
-2. Select everything in the `X-Box-Folder-Rules` value, delete it, then paste the new rules.
-3. Enter the `X-Quilr-Gateway-Key` value again.
-4. Click **Save custom values**, then **Save settings**.
+2. Enter the new rules as the `X-Box-Folder-Rules` value. Leave `X-Quilr-Gateway-Key` as it is; it keeps its saved value.
+3. Click **Save custom values**, then **Save settings**.
 
-:::warning Enter both values every time
-Saving replaces every custom header, and saved values can't be shown. Enter the gateway key again each time, or calls are refused. Clear the rules field before you paste, because typing adds to what is already there.
-:::
+Saved values are hidden, so paste the complete rules each time, not only the part that changed.
 
 The new rules apply to the next call. Nobody needs to reconnect.
 
@@ -161,9 +158,9 @@ The new rules apply to the next call. Nobody needs to reconnect.
 |------------------|--------------|-----|
 | `redirect_uri_mismatch` on the Box page | The Box app is not a **User** app, or its redirect URI doesn't match | Create a **User** app and use the exact callback URL from QuilrAI. |
 | `invalid_scope` / "Unsupported scope was requested" | Box AI is not turned on for the app | Turn on **Manage AI**, or set OAuth scopes to `root_readwrite` (step 3). |
-| Server shows **0** tools | No administrator has connected yet | Click **Connect to fetch capabilities** and sign in to Box. |
+| Server shows **0** tools | No administrator has connected yet | Click **Connect** and sign in to Box. The server shows **Loading tools…** for a few seconds, then 10 tools. |
 | Every tool says the folder rules are invalid | `X-Box-Folder-Rules` is not valid JSON | Clear the value and paste the rules again. All tools stay blocked until it is fixed. |
-| Calls are refused after a rules change | The gateway key was not entered again | Enter `X-Quilr-Gateway-Key` and save again. |
+| Calls are refused after a rules change | `X-Quilr-Gateway-Key` was removed or changed | Enter the gateway key from Quilr support and save again. |
 | `smart_groups_received` is `false` | **Forward user claims** is off or not saved | Turn it on and click **Save settings**. |
 | A group rule doesn't apply | The group name doesn't match, or the person isn't in the group | Check the name in **Smart Groups**. |
 
