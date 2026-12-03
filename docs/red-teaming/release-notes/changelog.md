@@ -10,6 +10,13 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## Test chat agents that run on Socket.IO (2026-12-01)
+
+- A new **Socket.io** option sits next to WebSocket endpoint. Use it for a chatbot that runs on Socket.IO, and set its namespace, the event to send messages on, and the events it replies on
+- **Detect** recognises Socket.IO chatbots and fills these in by sending a short test message. Add the namespace as the URL's path, for example `wss://chat.example.com/liveConversations`
+- If the chatbot keeps one conversation per id in the URL, paste the URL you copied from the browser. Detect swaps the id for a fresh one on every connection, so attacks never share a conversation
+- Socket.IO assessments can be scheduled like any other agent
+
 ## Voice assessments are turned on (2026-11-27)
 
 - Voice agents can now be assessed. Attacks are spoken to the agent as audio, and its spoken replies are transcribed and scored
