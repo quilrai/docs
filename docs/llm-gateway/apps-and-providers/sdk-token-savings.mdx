@@ -94,6 +94,10 @@ Tool results can contain exact source code or file bytes that a coding agent nee
 
 For example, a request with `"tool_name": "Bash"` and `"tool_command": "cat src/app.py"` preserves the supplied file content. Choose methods based on the original source of the text, and retain that provenance when replaying history.
 
+### Keep part of the text unchanged {#keep-part-of-the-text-unchanged}
+
+Wrap text that must not change in `<quilr:verbatim>` and `</quilr:verbatim>`. No method changes the text between the markers, the rest is optimized as usual, and the markers are removed from the returned `text`. Token counts start from the text without the markers, so `tokens_saved_by_method` still adds up to `tokens_saved`. When the input is protected file content, it is returned unchanged with its markers. See [Keep part of a prompt unchanged](../cost-and-traffic/token-saving#keep-part-of-a-prompt-unchanged) for the full rules.
+
 ## Read the result
 
 Every successful response contains:
