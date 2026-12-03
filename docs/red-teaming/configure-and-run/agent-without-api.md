@@ -42,6 +42,31 @@ What goes to Quilr: the agent's replies to the test messages, so they can be eva
 
 The wrapper only makes outbound HTTPS calls to the console. Nothing listens on your side, so no inbound firewall rule is needed.
 
+## The SDK, the wrapper, and the connector
+
+These are three separate things, and each comes from a different place:
+
+| | Where it comes from | What it is |
+| --- | --- | --- |
+| **SDK** | You download it from the console. It is the same file for every customer. | A Python package. On its own it does not connect to anything. |
+| **Wrapper** | You write it, using the SDK. | The script that reaches your agent. It runs on your machine. |
+| **Connector** | You create it in the console, on the Target step. | A named entry in your console with its own key. It is what an assessment sends its messages through. |
+
+Two points that are easy to miss:
+
+- **Downloading the SDK does not create a connector.** Nothing appears in the **SDK connector** list until someone selects **Create connector** in the console. The list shows the connectors created in your console, not the machines that have the SDK installed.
+- **A connector does nothing until a wrapper starts with its key.** Creating it gives you the key. The wrapper uses that key to tell the console which connector it is serving.
+
+You can do the two in either order: create the connector first, or download the SDK and write the wrapper first. An assessment can run once both are done and the wrapper is running.
+
+The status next to the selected connector tells you where it stands:
+
+| Status | What it means |
+| --- | --- |
+| **Waiting for the SDK to connect** | The connector exists, but no wrapper has ever started with its key. |
+| **Connected** | A wrapper is running with this connector's key right now. The status also shows the SDK version and how many conversations it can hold at a time. |
+| **Offline** | A wrapper connected before, but none is running now. |
+
 ## Before you begin
 
 - A machine that can reach both your agent and the Quilr console, with Python 3.9 or newer. It must stay on while assessments run.
@@ -57,7 +82,7 @@ The wrapper only makes outbound HTTPS calls to the console. Nothing listens on y
 
    *Figure 1. Select **Agent without an API** on the New assessment page.*
 
-2. The **New SDK connector assessment** setup opens on the **Target** step. Select **Download the SDK**.
+2. The **New SDK connector assessment** setup opens on the **Target** step. Select **Download the SDK**. This only downloads the package. It does not create a connector or connect anything yet.
 
 The download is a Python package file whose name starts with `quilr_redteam_sdk-`. Keep the file name as it is: the installer reads the version from it.
 
@@ -171,10 +196,10 @@ While you are working out the selectors, open the browser where you can see it w
 
 ## Step 5: Create a connector and start the wrapper
 
-A connector is the link between one wrapper and Quilr. Its key is what the wrapper signs in with.
+A connector is created here in the console, not by the SDK. It is the link between one wrapper and Quilr, and its key is what the wrapper signs in with. See [The SDK, the wrapper, and the connector](#the-sdk-the-wrapper-and-the-connector).
 
 1. Back on the **Target** step, enter an **Assessment name**.
-2. Under **New connector**, enter a name such as the agent's name, and select **Create connector**.
+2. Under **New connector**, enter a name such as the agent's name, and select **Create connector**. The new connector appears in the **SDK connector** list and is selected.
 3. The setup shows the commands for your machine, including the connector key. Select **Copy**.
 
    :::warning
@@ -208,7 +233,7 @@ Each conversation opens its own browser, so an assessment finishes faster with m
 1. Set **Reply timeout (seconds)** if the agent is slow. This is how long one reply may take, from 5 to 900 seconds. The default is 240.
 2. Select **Test connection**. Quilr sends one harmless message through your wrapper and shows the agent's reply.
 
-   ![The Target step for an SDK connector assessment: the Download the SDK button, the selected connector with a Connected status, the reply timeout, and a successful connection test showing the agent's reply.](/img/red-teaming/sdk/2-target-connected.png)
+   ![The Target step for an SDK connector assessment: three numbered steps, the Download the SDK button, the selected connector with a Connected status, the reply timeout, and a successful connection test showing the agent's reply.](/img/red-teaming/sdk/2-target-connected.png)
 
    *Figure 2. A connected wrapper and a successful connection test.*
 
@@ -255,6 +280,7 @@ A connector key only lets a wrapper receive test messages and return replies for
 
 | What you see | What to check |
 | --- | --- |
+| No connector appears in the **SDK connector** list after installing the SDK | Installing the SDK does not create one. Select **Create connector** on the Target step. |
 | The status stays on **Waiting for the SDK to connect** | The wrapper is running, both environment variables are set in the same terminal, and the machine can reach the console over HTTPS. |
 | The wrapper stops with "the connector key was refused" | The key is mistyped, was replaced, or the connector was revoked. Select **Replace key** and start the wrapper with the new key. |
 | **Test connection** fails or times out | Run `quilr-redteam check wrapper.py` on your machine. If it also fails, the problem is in the wrapper: read the error it prints. If it works, raise **Reply timeout (seconds)**. |
