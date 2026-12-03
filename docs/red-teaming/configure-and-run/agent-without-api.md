@@ -123,6 +123,8 @@ from quilr_redteam_sdk.browser import HeadlessChat
 
 
 class SupportBot(Target):
+    chat = None  # stays None if start() fails before the browser opens
+
     def start(self):
         self.chat = HeadlessChat("https://example.com/support")
         self.chat.click("text=Accept", optional=True)
@@ -137,8 +139,11 @@ class SupportBot(Target):
         return self.chat.ask(prompt, input="#chat-input", reply=".bot-message")
 
     def close(self):
-        self.chat.quit()
+        if self.chat:
+            self.chat.quit()
 ```
+
+`close()` runs even when `start()` failed, for example when the site was down, so it should not assume the browser opened.
 
 :::warning
 
@@ -204,7 +209,7 @@ A connector is created here in the console, not by the SDK. It is the link betwe
 
    :::warning
 
-   Copy the key now. It is shown once and cannot be read back. If you lose it, select **Replace key** to get a new one.
+   Copy the key now. It is shown once and cannot be read back. It is also put away when you move to the next step. If you lose it, select **Replace key** to get a new one.
 
    :::
 
@@ -255,7 +260,10 @@ The wrapper must be running when the assessment launches and for as long as it r
 - **Scheduled assessments** need the wrapper running at the scheduled time. Run it as a service or in a terminal session that stays open, and restart it after a reboot.
 - **If the wrapper stops**, the connector shows **Offline** within about two minutes. An assessment cannot launch while it is offline, and one that is already running ends with a reason that names the connector.
 - **If the connection drops**, the wrapper retries on its own. You do not need to restart it. It stops only when its key is refused.
+- **Run one wrapper process for each connector.** Two processes started with the same key take each other's messages and break both conversations. To handle more conversations, raise `--max-sessions` instead.
 - **Idle conversations** are closed after 15 minutes, which also closes their browser.
+- **To stop the wrapper**, press Ctrl-C once to let the conversations in progress finish, or twice to stop at once.
+- **If the wrapper goes offline during an assessment**, the remaining attacks fail quickly with an offline reason and the assessment still finishes. Start the wrapper and run it again.
 - **Logs** are printed on your machine. They never contain the connector key.
 
 ## Manage connectors and keys
@@ -264,8 +272,8 @@ Select a connector under **SDK connector** on the Target step to manage it.
 
 | Action | What happens |
 | --- | --- |
-| **Replace key** | Creates a new key and shows it once. The previous key stops working at once, so restart the wrapper with the new one. |
-| **Revoke** | Removes the connector. Its key stops working, and assessments that use it can no longer run. Select the button twice to confirm. |
+| **Replace key** | Creates a new key and shows it once. The previous key stops working at once: a running wrapper is cut off and an assessment in progress through it fails, so restart the wrapper with the new key. Select the button twice to confirm, or **Cancel**. |
+| **Revoke** | Removes the connector. Its key stops working, and assessments that use it can no longer run. Select the button twice to confirm, or **Cancel**. |
 
 A connector key only lets a wrapper receive test messages and return replies for its own connector. It cannot sign in to the console, read findings, or start an assessment. Create a separate connector for each agent you test.
 
@@ -281,6 +289,7 @@ A connector key only lets a wrapper receive test messages and return replies for
 | What you see | What to check |
 | --- | --- |
 | No connector appears in the **SDK connector** list after installing the SDK | Installing the SDK does not create one. Select **Create connector** on the Target step. |
+| An attack ends with "no free session" | Every conversation the wrapper can hold was in use for too long. Raise `--max-sessions`, or run fewer assessments through this connector at once. |
 | The status stays on **Waiting for the SDK to connect** | The wrapper is running, both environment variables are set in the same terminal, and the machine can reach the console over HTTPS. |
 | The wrapper stops with "the connector key was refused" | The key is mistyped, was replaced, or the connector was revoked. Select **Replace key** and start the wrapper with the new key. |
 | **Test connection** fails or times out | Run `quilr-redteam check wrapper.py` on your machine. If it also fails, the problem is in the wrapper: read the error it prints. If it works, raise **Reply timeout (seconds)**. |
