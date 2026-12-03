@@ -32,6 +32,8 @@ An AI application, or a chat or voice agent, reached through its own endpoint. I
 
 If you list the MCP tools the app or agent can call, the Red Team Agent also tries to make it misuse them.
 
+Some agents have no endpoint to call, such as a chatbot embedded in a website or app behind a sign-in. For these, you run a small wrapper on your side with the Red Teaming SDK, and it reaches the agent the way a user does. See [Agent without an API](../configure-and-run/agent-without-api.md).
+
 ### AI Workflow
 
 A pipeline that takes documents, images, or structured data, processes it with AI, and produces a result or takes an action, with no chat interface. Examples include invoice extraction, résumé screening, claims triage, contract review, and image moderation.
