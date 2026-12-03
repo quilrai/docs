@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 
 # Token saving
 
-Updated on 3 November 2026.
+Updated on 2 December 2026.
 
 Reduce tokens sent to the provider with request compression and tool-output cleanup. The Policy Engine can also reuse an eligible cached response. Your application keeps using its existing API.
 
@@ -84,6 +84,32 @@ Response caching is separate from compression and from a provider's prompt cache
 A transform only applies when it reduces token usage. Savings appear as **Tokens saved** in the app's Analytics tab and per request in **Activity > Requests**, and tenant-wide in [Costs and savings](../../console/observe/costs-and-savings).
 
 Turn on only the methods that match your traffic. A retrieval app that sends JSON search results and Markdown snippets can enable Smart JSON compression and Markdown to text without enabling every transform.
+
+## Keep part of a prompt unchanged {#keep-part-of-a-prompt-unchanged}
+
+Some text must reach the model exactly as written, such as a code sample, a JSON example the model must copy, or a template with significant spacing. Wrap it in `<quilr:verbatim>` and `</quilr:verbatim>`. Token saving never changes text between the markers, and the rest of the prompt is still compressed.
+
+```text
+Summarize the ticket below. Reply using exactly this format:
+
+<quilr:verbatim>
+## Summary
+**Status:** {"state": "open", "priority": 2}
+</quilr:verbatim>
+
+Ticket: ...
+```
+
+The gateway removes the markers before the request goes to the provider, so the model sees only the text inside them. This applies on every request to Chat Completions, Anthropic Messages, Responses and Gemini, even when token saving is off for the app.
+
+- Use markers in system, user and assistant message text. Tool results that contain file contents are always sent unchanged, markers included, because a file may contain the marker text itself.
+- Markers do not nest. The first `</quilr:verbatim>` ends a block, and a block with no closing marker runs to the end of that message.
+- The markers apply only to token saving. Data protection, guardrails and other controls still read and act on the protected text.
+- Size thresholds apply to each part outside the markers, so a short part between two protected blocks may be left as written.
+- The result depends only on the text, so provider prompt caching keeps working when you resend the same history.
+- Native Bedrock Runtime requests (Converse and InvokeModel), embeddings and passthrough routes do not process markers.
+
+[Standalone SDK token savings](../apps-and-providers/sdk-token-savings#keep-part-of-the-text-unchanged) supports the same markers.
 
 ## Shared with the MCP Gateway {#shared-with-the-mcp-gateway}
 
