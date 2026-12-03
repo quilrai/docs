@@ -17,6 +17,12 @@ What changed in Red Teaming, newest first.
 - If the chatbot keeps one conversation per id in the URL, paste the URL you copied from the browser. Detect swaps the id for a fresh one on every connection, so attacks never share a conversation
 - Socket.IO assessments can be scheduled like any other agent
 
+## A step-by-step page for connecting an ML model (2026-12-01)
+
+- **Add model** on the Drift & Bias **ML models** tab now opens a full page instead of a drawer
+- Six numbered steps take you from getting your gateway address and API key to running your first check. Each step has a copyable example in Python or cURL and the answer to expect
+- The page says what Performance, Fairness, Explanations and Lineage each need, how to connect a model you already track in MLflow, and what to do about the errors a first attempt usually hits
+
 ## Voice assessments are turned on (2026-11-27)
 
 - Voice agents can now be assessed. Attacks are spoken to the agent as audio, and its spoken replies are transcribed and scored
@@ -27,6 +33,11 @@ What changed in Red Teaming, newest first.
 
 - Red Teaming assessments now run on capacity set aside for them, separate from the rest of the platform's background work
 - Heavy activity elsewhere no longer interrupts a long assessment or a multi-model comparison
+
+## MCP scans recognise servers behind a browser sign-in (2026-11-25)
+
+- When a live MCP server sends you to a login page, the server check now opens **Sign-in** and offers a session cookie copied from a signed-in browser, or a token in the Authorization header. Before, the check never finished on these servers
+- The check before a scan now works reliably. Before, it could stop with an error for every server
 
 ## Comparisons say why a target failed and keep what it scored (2026-11-24)
 
@@ -61,6 +72,16 @@ What changed in Red Teaming, newest first.
 - Four destructive families are each off until you turn them on and acknowledge them: arbitrary file write, cross-tenant modification, command injection and a bounded resource-exhaustion check. Each one runs only against a target you attest you own
 - Give the scan a **second identity** — another tenant's headers — to let it **Confirm** cross-tenant modification by acting as one identity and checking the other can reach the result. The broken-object-access (BOLA) check stays **Suspected** without it. Credentials are encrypted, used for the scan, and never written to scan history or reports
 - The report gains an **Active testing** section summarising every probe the scan ran and how the server responded
+
+## MCP scans can run through your own MCP gateway (2026-11-19)
+
+- The scan form has a **User-Agent** field, filled in for the scanner. If a gateway token was issued to one client, such as Postman, set it to that client's name
+- When the server URL is your own MCP gateway, an **mcpuser** field appears, filled in with your email, so the scan runs as a gateway user. It is never sent to any other server
+
+## MCP scans say why a live scan failed (2026-11-18)
+
+- When a live MCP scan fails, the report now gives the reason instead of "dynamic scan failed": no MCP endpoint at that URL, the server refused the credentials, the server redirected the scan, the URL answered with a web page, the server timed out, or it couldn't be reached
+- The reason names the HTTP status or the kind of failure, never the server's own response text
 
 ## Threat Modeling links a model to more kinds of Inventory assets (2026-11-17)
 
