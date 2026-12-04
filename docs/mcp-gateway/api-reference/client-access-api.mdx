@@ -47,9 +47,9 @@ The response reports `rotation.connections_dropped`. MCPs without a gateway OAut
 
 ## MCP API tokens {#tokens}
 
-An MCP API token lets a client that cannot sign users in (a CI job, a server-side agent) call one MCP. It is bound to one MCP and one agent: requests must come from a client whose User-Agent matches that agent, and name the end user in the `mcpuser` header so access rules, DLP and audit apply to that user. A token issued with an `identity` may omit `mcpuser`: the call then runs as that AI agent identity, and access rules, DLP and audit apply to it. MCPs that use OAuth answer `409 oauth_mcp_uses_sign_in`.
+An MCP API token lets a client that cannot sign users in (a CI job, a server-side agent) call one MCP. It is bound to one MCP and one agent: requests must come from a client whose User-Agent matches that agent, and name the end user in the `mcpuser` header so access rules, DLP and audit apply to that user. A request without `mcpuser` runs as the token's agent: the agent keyword is the user that access rules, DLP and audit apply to. MCPs that use OAuth answer `409 oauth_mcp_uses_sign_in`.
 
-`POST /mcps/{mcp_id}/tokens` with `{"name", "agent"}` issues a token. Add an optional `"identity"` (2 to 64 letters, digits, `.`, `_`, `:` or `-`; not an email) for an AI agent that has no email; token reads return it as `identity`, or `null`. It is a create: send an `Idempotency-Key` (see [idempotency and recovery](./management-api#idempotency)). The secret is in `token.secret` in that response only; a retry with the same key returns the same token. `GET /mcps/{mcp_id}/tokens` lists tokens without secrets and `DELETE /mcps/{mcp_id}/tokens/{token_id}` revokes one. These are the same tokens the console shows for the MCP.
+`POST /mcps/{mcp_id}/tokens` with `{"name", "agent"}` issues a token. It is a create: send an `Idempotency-Key` (see [idempotency and recovery](./management-api#idempotency)). The secret is in `token.secret` in that response only; a retry with the same key returns the same token. `GET /mcps/{mcp_id}/tokens` lists tokens without secrets and `DELETE /mcps/{mcp_id}/tokens/{token_id}` revokes one. These are the same tokens the console shows for the MCP.
 
 ## Agents {#agents}
 

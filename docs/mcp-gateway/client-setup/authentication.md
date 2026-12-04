@@ -133,7 +133,7 @@ mcpuser: employee@customer.example
 
 The email must be valid and its domain must be allowed for the persisted Quilr company. Additional configured company-domain aliases may also be accepted. New API tokens require a selected agent; the actual request User-Agent must match that binding. Resolve the correct agent configuration rather than spoofing a User-Agent to evade a restriction.
 
-A token created with an agent identity may omit `mcpuser`: the call then runs as that AI agent identity instead of a person. See [Tokens for AI agents](../servers-and-connections/api-tokens#agent-identity).
+An AI agent with no email may omit `mcpuser`: the call then runs as the agent the token was created for, instead of a person. See [Tokens for AI agents](../servers-and-connections/api-tokens#agent-identity).
 
 The token holder supplies `mcpuser`; this is delegated attribution, not proof that the named person completed an interactive login. Distribute tokens only to trusted clients that control that identity value appropriately. The gateway still applies user/server/tool policy and upstream credential rules.
 
