@@ -117,5 +117,6 @@ Allowing a connection does not allow its tools. Configure **Invocation & Discove
 
 - [Allowed Agents](../servers-and-connections/allowed-agents) - register custom agents and set servers per agent.
 - [Group and user rules](./group-and-user-rules) - override settings for a smart group or a single user.
+- [Network access](./network-access) - limit which networks can reach your servers.
 - [Claims forwarding](./claims-forwarding) - pass the signed-in user's identity to the server.
 - [Policy Engine overview](../../console/govern/policy-engine) - how cards, stages and priorities work.

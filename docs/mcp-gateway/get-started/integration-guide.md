@@ -53,6 +53,7 @@ mcpuser: user@company.com
 - Each token is scoped to a specific agent
 - The `mcpuser` header supplies trusted caller attribution for per-user tracking; it is not proof that the named user completed SSO
 - The `mcpuser` email must belong to an allowed company domain
+- An AI agent with no email can use a token created with an agent identity and leave `mcpuser` out. See [Tokens for AI agents](../servers-and-connections/api-tokens#agent-identity)
 
 #### Gateway OAuth Proxy Tokens
 
