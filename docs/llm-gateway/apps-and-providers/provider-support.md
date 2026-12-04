@@ -982,7 +982,7 @@ Guardrails are not yet applied to live Realtime events. Session logging (handsha
 
 ## Gemini Live API
 
-The Gemini Live API (real-time voice, video and text over a WebSocket, Google's `BidiGenerateContent`) is a passthrough served by `vertex_ai_live` (Vertex AI: the same credentials and region as `vertex_ai`) and `gemini_live` (a Gemini API key). Point the google-genai SDK at the gateway:
+The Gemini Live API (real-time voice, video and text over a WebSocket, Google's `BidiGenerateContent`) is a passthrough served by `vertex_ai_live` (Vertex AI credentials and a regional location, see below) and `gemini_live` (a Gemini API key). Point the google-genai SDK at the gateway:
 
 ```python
 from google import genai
@@ -1001,10 +1001,13 @@ async with client.aio.live.connect(
 ```
 
 - The SDK in Gemini API mode (`genai.Client(api_key="<Quilr key>", http_options=...)`) and the JS SDK (`?key=`) work the same way. A Vertex client with no project, location or API key ("API gateway proxy" mode) sets `base_url` to `wss://<base>/vertex_ai/live` and sends the Quilr key in `http_options.headers`.
-- A `vertex_ai_live` provider needs a service account (or ADC, or an express-mode key) and a regional location such as `us-central1`: Google's Live API refuses Vertex API keys, and the `global` location does not serve the Live models.
+- A `vertex_ai_live` provider needs a service account (or ADC, or an express-mode key) and a regional location such as `us-central1`: Google's Live API refuses Vertex API keys, and the `global` location does not serve the Live models. Through the API, set `auth_type` explicitly (`service_account`, `adc` or `express`): an omitted `auth_type` means `api_key`, which is refused. The console creates and edits service-account providers only; manage ADC and express-mode providers through the API.
+- An app with several Live providers that serve the same model keeps a reconnecting client on the same provider when the client sends a conversation id (`x-conversation-id` header), as for OpenAI Realtime. Without one, each new session may go to any of them.
 - `setup.model` picks the model among the app's Live models. The gateway replaces the caller's project and location with the provider's.
-- Refusals arrive the way the Live API reports errors: the socket closes with code 1007 (invalid request), 1008 (credential, access, policy or limit) or 1011 (gateway or upstream error), and the reason `<code>: <message>`. The SDKs raise it as `APIError`.
-- Each turn's `usageMetadata` is priced from the model catalog (text and audio rates) and charged when the session ends.
+- Refusals arrive the way the Live API reports errors: the socket closes with code 1007 (invalid request), 1008 (credential, access, policy or limit) or 1011 (gateway or upstream error), and the reason `<code>: <message>`. How the SDK hands it to your code:
+  - **Python** (`google-genai`): `client.aio.live.connect()` and `session.receive()` raise `google.genai.errors.APIError`; `e.code` is the close code and `e.message` the reason.
+  - **JavaScript** (`@google/genai`): a refusal before setup completes rejects `ai.live.connect()` with a plain `Error` (`Live connection closed before setup completed (code <code>): <reason>`), and `callbacks.onclose` receives the close event. After setup, a close arrives only through `callbacks.onclose(event)`: read `event.code` and `event.reason` there.
+- Each turn's `usageMetadata` is priced from the model catalog (text, audio and image/video input rates) and charged when the session ends.
 
 :::note Guardrails coverage
 Guardrails are not yet applied to live Gemini Live messages, as for OpenAI Realtime. Session logging (status, message counts, usage) still runs.

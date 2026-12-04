@@ -3455,7 +3455,7 @@
   "paths": {
     "/vertex_ai/live": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, routing groups, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_bare",
         "parameters": [
           {
@@ -3567,7 +3567,6 @@
         "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
         "x-quilr-gateway-features": [
           "model_access",
-          "group_routing",
           "limits"
         ],
         "x-quilr-websocket": true
@@ -3575,7 +3574,7 @@
     },
     "/vertex_ai/ws/google.ai.generativelanguage.v1.GenerativeService.BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, routing groups, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_gemini_api_v1",
         "parameters": [
           {
@@ -3687,7 +3686,6 @@
         "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
         "x-quilr-gateway-features": [
           "model_access",
-          "group_routing",
           "limits"
         ],
         "x-quilr-websocket": true
@@ -3695,7 +3693,7 @@
     },
     "/vertex_ai/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, routing groups, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_gemini_api_v1alpha",
         "parameters": [
           {
@@ -3807,7 +3805,6 @@
         "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
         "x-quilr-gateway-features": [
           "model_access",
-          "group_routing",
           "limits"
         ],
         "x-quilr-websocket": true
@@ -3815,7 +3812,7 @@
     },
     "/vertex_ai/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, routing groups, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_gemini_api_v1beta",
         "parameters": [
           {
@@ -3927,7 +3924,6 @@
         "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
         "x-quilr-gateway-features": [
           "model_access",
-          "group_routing",
           "limits"
         ],
         "x-quilr-websocket": true
@@ -3935,7 +3931,7 @@
     },
     "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, routing groups, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect",
         "parameters": [
           {
@@ -4046,7 +4042,6 @@
         ],
         "x-quilr-gateway-features": [
           "model_access",
-          "group_routing",
           "limits"
         ],
         "x-quilr-websocket": true
@@ -4054,7 +4049,7 @@
     },
     "/vertex_ai/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, routing groups, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_vertex_v1beta1",
         "parameters": [
           {
@@ -4166,7 +4161,6 @@
         "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
         "x-quilr-gateway-features": [
           "model_access",
-          "group_routing",
           "limits"
         ],
         "x-quilr-websocket": true
