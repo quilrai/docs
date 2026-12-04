@@ -38,6 +38,8 @@ One row per provider type. The type is what you select in the console and what y
 | `bedrock_embeddings` | AWS Bedrock | - | - | - | - | - | ✓ | - | - | ✓ |
 | `bedrock_rerank` | AWS Bedrock | - | - | - | - | - | - | ✓ | - | ✓ |
 | `vertex_ai` | Google Vertex AI | ↻ | ↻ | ↻ | - | - | - | - | - | ✓ |
+| `vertex_ai_live` | Google Vertex AI (Gemini Live API) | - | - | - | - | ✓ | - | - | - | ✓ |
+| `gemini_live` | Google Gemini API (Gemini Live API) | - | - | - | - | ✓ | - | - | - | ✓ |
 | `gemini_chatcompletions` | Google Gemini API (OpenAI-compatible) | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `deepseek` | DeepSeek | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `xai` | xAI | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
@@ -89,6 +91,7 @@ Combine a [regional base URL](../get-started/integration-guide#region) with a pa
 | Responses | `/openai_responses/v1/responses` | `Authorization: Bearer <Quilr key>` |
 | Assistants | `/openai_assistants/` | `Authorization: Bearer <Quilr key>` |
 | Realtime | `wss://<base>/openai_realtime/v1/realtime` | `Authorization: Bearer <Quilr key>` |
+| Gemini Live | `https://<base>/vertex_ai` as the google-genai `base_url` (the SDK opens `wss://<base>/vertex_ai/ws/...BidiGenerateContent`) | `x-goog-api-key: <Quilr key>` (the SDK's `api_key`) or `Authorization: Bearer <Quilr key>` |
 | Bedrock Runtime (boto3) | `/bedrock-runtime/model/{model_id}/converse` and related operations | AWS SigV4 with the Quilr key |
 | Vertex AI | `/vertex_ai/` | `Authorization: Bearer <Quilr key>` |
 | Rerank | `/rerank/v2/rerank`, `/rerank/v1/rerank`, `/rerank/rerank` | `Authorization: Bearer <Quilr key>` |
@@ -106,6 +109,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | `openai`, `anthropic_messages`, `sarvam` | API key | API key (`api_key`) | - | Console, API |
 | `openai_responses`, `openai_assistants`, `openai_realtime` | API key | API key | Base URL (`base_url`, default OpenAI) | Console, API |
 | `anthropic`, `gemini_chatcompletions`, `deepseek` | API key | API key | - | Console, API |
+| `gemini_live` | API key | API key (a Gemini API key) | - (the endpoint is fixed: `generativelanguage.googleapis.com`) | Console, API |
 | `xai`, `xai_responses`, `mistral` | API key | API key | - (the endpoint is fixed: `https://api.x.ai/v1` or `https://api.mistral.ai/v1`) | Console, API |
 | `cerebras` | API key | API key | - (the endpoint is fixed: `https://api.cerebras.ai/v1`) | Console, API |
 | `groq` | API key | API key | - (the endpoint is fixed: `https://api.groq.com/openai/v1`) | Console, API |
@@ -125,6 +129,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | same | Service account (`service_account`) | Service account JSON (`service_account_json`) | GCP project ID (the consoles require it; the API falls back to the JSON's `project_id`), GCP region | Console, API |
 | same | Express (`express`) | API key (Gemini API key; calls `generativelanguage.googleapis.com`, no project or region) | - | Management API only |
 | same | Application Default Credentials (`adc`) | GCP project ID. Uses the gateway's own Google identity. | GCP region | Management API only |
+| `vertex_ai_live` | Service account (`service_account`; the console's only option), Application Default Credentials (`adc`) or Express (`express`), with the same fields as `vertex_ai`. API key with a project (`api_key`) is refused: Google's Live API does not accept it. | As for `vertex_ai` | GCP region (`gcp_region`, default `us-central1`): a regional location; `global` does not serve the Live models | Console, API |
 | `oracle`, `oracle_responses` | API key (`api_key`, default) | API key | - | Console, API |
 | same | Gateway user principal (`gateway_user_principal`) | No secret. See [Oracle OCI - Gateway Sign-In Setup](./oracle-oci). | - | Console, API |
 | same | User principal (`user_principal`) | Tenancy OCID (`oci_tenancy_id`), User OCID (`oci_user_id`), Key fingerprint (`oci_fingerprint`), Private key (`oci_private_key`) | Private key passphrase (`oci_private_key_passphrase`) | Console, API |
@@ -975,6 +980,36 @@ The Quilr key is accepted, in priority order, as an `Authorization: Bearer` head
 Guardrails are not yet applied to live Realtime events. Session logging (handshake status, byte counts, usage) still runs.
 :::
 
+## Gemini Live API
+
+The Gemini Live API (real-time voice, video and text over a WebSocket, Google's `BidiGenerateContent`) is a passthrough served by `vertex_ai_live` (Vertex AI: the same credentials and region as `vertex_ai`) and `gemini_live` (a Gemini API key). Point the google-genai SDK at the gateway:
+
+```python
+from google import genai
+from google.genai import types
+
+client = genai.Client(
+    vertexai=True,
+    api_key="<Quilr key>",
+    http_options=types.HttpOptions(base_url="https://<base>/vertex_ai"),
+)
+async with client.aio.live.connect(
+    model="gemini-live-2.5-flash-native-audio",
+    config={"response_modalities": ["AUDIO"]},
+) as session:
+    ...
+```
+
+- The SDK in Gemini API mode (`genai.Client(api_key="<Quilr key>", http_options=...)`) and the JS SDK (`?key=`) work the same way. A Vertex client with no project, location or API key ("API gateway proxy" mode) sets `base_url` to `wss://<base>/vertex_ai/live` and sends the Quilr key in `http_options.headers`.
+- A `vertex_ai_live` provider needs a service account (or ADC, or an express-mode key) and a regional location such as `us-central1`: Google's Live API refuses Vertex API keys, and the `global` location does not serve the Live models.
+- `setup.model` picks the model among the app's Live models. The gateway replaces the caller's project and location with the provider's.
+- Refusals arrive the way the Live API reports errors: the socket closes with code 1007 (invalid request), 1008 (credential, access, policy or limit) or 1011 (gateway or upstream error), and the reason `<code>: <message>`. The SDKs raise it as `APIError`.
+- Each turn's `usageMetadata` is priced from the model catalog (text and audio rates) and charged when the session ends.
+
+:::note Guardrails coverage
+Guardrails are not yet applied to live Gemini Live messages, as for OpenAI Realtime. Session logging (status, message counts, usage) still runs.
+:::
+
 ## Selecting a Provider on Multi-Provider Apps
 
 When an app has several providers that can serve a request, choose one by provider type or label. Without a selector, the gateway uses the one enabled provider that has the requested model; if several have it, one is selected at random.
@@ -984,6 +1019,7 @@ When an app has several providers that can serve a request, choose one by provid
 | Chat Completions, Anthropic Messages, Vertex AI, Embeddings, Rerank, Responses, Decision models | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Sarvam native (multipart routes: as a form field) | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Realtime | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
+| Gemini Live | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
 
 For apps linked to [platform providers](./providers-and-models), the label is the platform provider's label.
 
