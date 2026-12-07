@@ -1000,6 +1000,7 @@ async with client.aio.live.connect(
     ...
 ```
 
+- Do not set `project` or `location` on the client: with them the SDK fetches its own Google access token and sends it as `Authorization`, which the gateway refuses (the gateway supplies the provider's project and location).
 - The SDK in Gemini API mode (`genai.Client(api_key="<Quilr key>", http_options=...)`) and the JS SDK (`?key=`) work the same way. A Vertex client with no project, location or API key ("API gateway proxy" mode) sets `base_url` to `wss://<base>/vertex_ai/live` and sends the Quilr key in `http_options.headers`.
 - A `vertex_ai_live` provider needs a service account (or ADC, or an express-mode key) and, except in express mode, a regional location such as `us-central1`, or the `us` / `eu` multi-region (Google keeps processing inside the US or the EU and serves it from `aiplatform.us.rep.googleapis.com` / `aiplatform.eu.rep.googleapis.com`): Google's Live API refuses Vertex API keys, and the `global` location does not serve the Live models. Express mode ignores `gcp_region` and connects to the global host `aiplatform.googleapis.com`. Through the API, set `auth_type` explicitly (`service_account`, `adc` or `express`): an omitted `auth_type` means `api_key`, which is refused. The console creates and edits service-account providers only; manage ADC and express-mode providers through the API (saving the app in the console keeps their stored settings).
 - An app with several Live providers that serve the same model keeps a reconnecting client on the same provider when the client sends a conversation id (`x-conversation-id` header), as for OpenAI Realtime. Without one, each new session may go to any of them.
@@ -1023,6 +1024,8 @@ When an app has several providers that can serve a request, choose one by provid
 | Sarvam native (multipart routes: as a form field) | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Realtime | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
 | Gemini Live | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
+
+On Gemini Live, a label (`X-Provider-Label`, or the `provider` / `provider_label` query parameter) wins over a provider type (`X-Provider-Name`) when both are sent.
 
 For apps linked to [platform providers](./providers-and-models), the label is the platform provider's label.
 

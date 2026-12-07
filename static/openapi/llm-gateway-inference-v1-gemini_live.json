@@ -3455,7 +3455,7 @@
   "paths": {
     "/vertex_ai/live": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_bare",
         "parameters": [
           {
@@ -3486,6 +3486,15 @@
             }
           },
           {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
             "in": "header",
             "name": "X-User-Email",
@@ -3499,15 +3508,6 @@
             "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
             "in": "header",
             "name": "X-Conversation-Id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
-            "in": "header",
-            "name": "X-Provider-Name",
             "required": false,
             "schema": {
               "type": "string"
@@ -3574,7 +3574,7 @@
     },
     "/vertex_ai/ws/google.ai.generativelanguage.v1.GenerativeService.BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_gemini_api_v1",
         "parameters": [
           {
@@ -3605,6 +3605,15 @@
             }
           },
           {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
             "in": "header",
             "name": "X-User-Email",
@@ -3618,15 +3627,6 @@
             "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
             "in": "header",
             "name": "X-Conversation-Id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
-            "in": "header",
-            "name": "X-Provider-Name",
             "required": false,
             "schema": {
               "type": "string"
@@ -3693,7 +3693,7 @@
     },
     "/vertex_ai/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_gemini_api_v1alpha",
         "parameters": [
           {
@@ -3724,6 +3724,15 @@
             }
           },
           {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
             "in": "header",
             "name": "X-User-Email",
@@ -3737,15 +3746,6 @@
             "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
             "in": "header",
             "name": "X-Conversation-Id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
-            "in": "header",
-            "name": "X-Provider-Name",
             "required": false,
             "schema": {
               "type": "string"
@@ -3812,7 +3812,7 @@
     },
     "/vertex_ai/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_gemini_api_v1beta",
         "parameters": [
           {
@@ -3843,6 +3843,15 @@
             }
           },
           {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
             "in": "header",
             "name": "X-User-Email",
@@ -3856,15 +3865,6 @@
             "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
             "in": "header",
             "name": "X-Conversation-Id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
-            "in": "header",
-            "name": "X-Provider-Name",
             "required": false,
             "schema": {
               "type": "string"
@@ -3931,7 +3931,7 @@
     },
     "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect",
         "parameters": [
           {
@@ -3962,6 +3962,15 @@
             }
           },
           {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
             "in": "header",
             "name": "X-User-Email",
@@ -3975,15 +3984,6 @@
             "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
             "in": "header",
             "name": "X-Conversation-Id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
-            "in": "header",
-            "name": "X-Provider-Name",
             "required": false,
             "schema": {
               "type": "string"
@@ -4049,7 +4049,7 @@
     },
     "/vertex_ai/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent": {
       "get": {
-        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** `X-Provider-Label` / `X-Provider-Name` header or `provider` query parameter picks one of the app's Live providers.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
         "operationId": "GeminiLive_connect_vertex_v1beta1",
         "parameters": [
           {
@@ -4080,6 +4080,15 @@
             }
           },
           {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
             "in": "header",
             "name": "X-User-Email",
@@ -4093,15 +4102,6 @@
             "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
             "in": "header",
             "name": "X-Conversation-Id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
-            "in": "header",
-            "name": "X-Provider-Name",
             "required": false,
             "schema": {
               "type": "string"
