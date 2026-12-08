@@ -9,7 +9,7 @@ aliases: [Box, Box MCP, Box folder rules, X-Box-Folder-Rules]
 
 # Box (folder rules)
 
-Updated on 3 December 2026.
+Updated on 8 December 2026.
 
 <div className="mcp-product-hero compact"><span className="mcp-product-kicker">CONTENT ACCESS</span><h2>Box for AI apps, limited to the folders you choose.</h2><p>Ten tools for search, reading, Box AI, uploads and folders, with folder rules per Smart Group.</p></div>
 
@@ -41,7 +41,8 @@ Keep the write tools off in [Tool visibility](../protect/tool-visibility) until 
 | Item | Requirement |
 |------|-------------|
 | Box account | A Box administrator who can create apps in the Box Developer Console. |
-| App type | **User Authentication (OAuth 2.0)**. A **Client Credentials Grant** or **JWT** server app does not work. |
+| App type | **User Authentication (OAuth 2.0)** for sign-in. A **Client Credentials Grant** or **JWT** server app does not work for sign-in. |
+| Folder-path app | Needed when you use folder rules and people have subfolders shared directly with them. A second, read-only **Client Credentials Grant** app. See [step 6](#6-add-the-folder-path-app). |
 | Redirect URI | The exact **OAuth callback URL** QuilrAI shows, normally `https://mcpgateway.quilr.ai/oauth/callback`. |
 | Gateway key | The Box MCP's gateway key. Quilr support gives it to you. |
 
@@ -101,6 +102,26 @@ See [Claims forwarding](../protect/claims-forwarding) for what the server receiv
 3. Back in QuilrAI, the server shows **Loading tools…** for a few seconds, then **Serving** with **10** tools.
 4. From an AI app, ask it to run `box_get_restrictions`. It should show your Box account, `"mode": "unrestricted"` and `"smart_groups_received": true`.
 
+### 6. Add the folder-path app
+
+Do this step if you use `deny_folders` or `allow_folders` and anyone has a subfolder shared directly with them.
+
+Box shows each person a folder's location from their own point of view. When someone has only a subfolder shared with them, Box shows it at the top of their **All Files**, without the folders above it. Without this app, the MCP can't see that such a subfolder sits inside a denied folder.
+
+The MCP uses this app only to read where a file or folder really is. It never reads file contents with it.
+
+1. In the [Box Developer Console](https://app.box.com/developers/console), click **New App**.
+2. Enter a name, for example `QuilrAI Box folder paths`. Choose **Server Authentication (Client Credentials Grant)**. Click **Create**.
+3. On the **Configuration** tab:
+   - Set **App Access Level** to **App + Enterprise Access**.
+   - Under **Application Scopes**, keep only **Read all files and folders stored in Box**.
+   - Under **Advanced Features**, turn on **Make API calls using the as-user header**.
+   - Click **Save**.
+4. Have a Box administrator authorize the app: **Admin Console > Integrations > Platform Apps Manager**, add the app by its **Client ID**, and authorize it.
+5. Send Quilr support the app's **Client ID**, **Client Secret** and your **Box Enterprise ID** through a secure channel, not chat or email. The Enterprise ID is under **General Settings** on the app in the Developer Console.
+
+Quilr support adds the app to the Box MCP. You don't enter it in QuilrAI. After that, `box_get_restrictions` shows `"shared_content_check": "owner_path"`.
+
 ## Write folder rules
 
 Folder rules are a JSON value in the `X-Box-Folder-Rules` header. Each rule says who it applies to and what it limits.
@@ -142,6 +163,21 @@ Group names match the **Smart Groups** names in the console, ignoring upper and 
 - With `allow_folders`, the top level shows only the allowed folders.
 - With `read_only`, writes are refused and nothing changes in Box.
 
+### Subfolders shared directly with someone
+
+Rules apply to a file or folder's real location in Box, not only to the location the person sees.
+
+For example, deny `Atlas Projects`, and share only its subfolder `Atlas Monthly` with someone. That person sees `All Files/Atlas Monthly`. The MCP checks where `Atlas Monthly` really is, finds it inside `Atlas Projects`, and hides it.
+
+To check the real location, the MCP needs the [folder-path app](#6-add-the-folder-path-app). `box_get_restrictions` shows how shared content is checked:
+
+| `shared_content_check` | Meaning |
+|------------------------|---------|
+| `owner_path` | The folder-path app is set up. Shared content is checked against its real location. |
+| `hidden_when_unverified` | No folder-path app. While any `deny_folders` rule applies, content other people shared with this person is hidden, even when it's outside the denied folders. |
+
+The MCP can't check content owned by people outside your Box enterprise. While a `deny_folders` rule applies, that content stays hidden.
+
 ### Change rules
 
 1. On the server, open **General > Upstream authentication > Custom headers & query parameters** and click **Edit custom values**.
@@ -163,6 +199,8 @@ The new rules apply to the next call. Nobody needs to reconnect.
 | Calls are refused after a rules change | `X-Quilr-Gateway-Key` was removed or changed | Enter the gateway key from Quilr support and save again. |
 | `smart_groups_received` is `false` | **Forward user claims** is off or not saved | Turn it on and click **Save settings**. |
 | A group rule doesn't apply | The group name doesn't match, or the person isn't in the group | Check the name in **Smart Groups**. |
+| Folders shared with someone are missing, even outside denied folders | No folder-path app, so `shared_content_check` is `hidden_when_unverified` | Set up the [folder-path app](#6-add-the-folder-path-app). |
+| Content from someone outside your company is hidden | Its owner is outside your Box enterprise, so its real location can't be checked | Expected while a `deny_folders` rule applies. |
 
 ## Related
 
