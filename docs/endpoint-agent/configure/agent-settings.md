@@ -4,7 +4,7 @@ sidebar_label: "Agent settings"
 sidebar_custom_props:
   icon: Wrench
 console_path: /settings/endpoint-agent
-aliases: [endpoint agent, desktop agent, endpoint sensor, fleet, device agent, remote log collection, endpoint configuration, PAC file, redirector, upstream proxy]
+aliases: [endpoint agent, desktop agent, endpoint sensor, fleet, device agent, remote log collection, endpoint configuration, PAC file, redirector, upstream proxy, work account sign-in, persona]
 ---
 
 # Agent settings
@@ -34,16 +34,16 @@ The **Endpoint Agent** switch is not **Pause enforcement**. Turning the agent of
 
 The **Device certificates** and **Deploy to devices** cards give each device its own certificate authority for inspecting AI traffic, and create the setup files your MDM pushes so devices can enroll. See [Turn on device certificates](../device-certificates/turn-on-device-certificates) and [Deploy to devices](../device-certificates/deploy-to-devices).
 
-## Persona creation
+## Work account sign-in
 
-Persona creation links activity on a workstation to a person, so findings and inventory show who did what.
+The **Work account sign-in** card links activity on a workstation to a person, so findings and inventory show who did what.
 
-| Option | What it does |
+| Switch | What it does |
 | --- | --- |
-| **Enable Forced Login** | Requires the user to sign in before a persona is created. |
-| **Only Allow to Read from Background** | Limits persona creation to identity read in the background. |
+| **Ask people to sign in** | When the agent starts on a device, it opens a work account sign-in page. After someone signs in, the device isn't asked again for 7 days. |
+| **Find work accounts on the device** | The agent looks for work accounts already signed in to browsers, Teams and Outlook, and uses their email to identify the person. |
 
-The console warns you if both options are off. Workstations that have no persona are counted under **Without persona** in **Users › Endpoint deployment**.
+With both switches off, the agent identifies people only from the QuilrAI browser extension or an email set at install. Devices with no linked work email are counted under **Unknown user** in **Users › Endpoint deployment**.
 
 ## Application Monitoring, Dependency scanning and policies
 
