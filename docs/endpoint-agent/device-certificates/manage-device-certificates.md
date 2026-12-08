@@ -50,10 +50,12 @@ Revoke a certificate when a device is lost, stolen, retired or compromised.
 
 The **Certificate** column shows **Revoked**, with the time and reason.
 
-**What happens next:** the device learns about the revocation at its next status check, within a few hours. It then deletes its key and stops using the certificate.
+**What happens next:** the device learns about the revocation at its next status check, within a few hours. It then deletes its key and stops using the certificate. It can't enroll again with the setup file it already has, and until it enrolls again, the Endpoint Agent doesn't inspect that device's AI traffic.
 
-:::warning Revoking a certificate doesn't block the device
-A revoked device that still has a valid setup file enrolls again and gets a new certificate. To keep a device out, also [replace the setup file with **Stop it now (leaked)**](./deploy-to-devices#replace-a-setup-file), or revoke it, and remove the setup file from the device with your MDM.
+To let the device enroll again, [create a setup file](./deploy-to-devices#create-a-setup-file) and push it to the device.
+
+:::warning A newer setup file lets the device back in
+A revoked device enrolls again with any setup file created after you revoked it. To keep a lost or compromised device out, remove it from the MDM group that gets setup files.
 :::
 
 ## Archive a device
@@ -68,7 +70,7 @@ Any valid certificate is revoked straight away and the device shows **Archived**
 
 ## Reinstalling the agent
 
-When you reinstall the Endpoint Agent, or a device creates a new key, it enrolls again with its setup file and gets a new certificate straight away. You don't need to approve it. The old certificate is revoked with the reason **(replaced by a new certificate)**.
+When you reinstall the Endpoint Agent, or a device creates a new key, it enrolls again with its setup file and gets a new certificate straight away. You don't need to approve it. The old certificate is revoked with the reason **(replaced by a new certificate)**. A revoked device is the exception: it needs a setup file created after the revoke.
 
 ## Who can do this
 
