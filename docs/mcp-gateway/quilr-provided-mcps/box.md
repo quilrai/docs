@@ -118,9 +118,17 @@ The MCP uses this app only to read where a file or folder really is. It never re
    - Under **Advanced Features**, turn on **Make API calls using the as-user header**.
    - Click **Save**.
 4. Have a Box administrator authorize the app: **Admin Console > Integrations > Platform Apps Manager**, add the app by its **Client ID**, and authorize it.
-5. Send Quilr support the app's **Client ID**, **Client Secret** and your **Box Enterprise ID** through a secure channel, not chat or email. The Enterprise ID is under **General Settings** on the app in the Developer Console.
+5. Copy the app's **Client ID** and **Client Secret**, and your **Box Enterprise ID**. The Enterprise ID is under **General Settings** on the app in the Developer Console.
+6. In QuilrAI, on the Box server, open **General > Upstream authentication > Custom headers & query parameters** and click **Edit custom values**.
+7. Add a third header and click **Save custom values**, then **Save settings**:
 
-Quilr support adds the app to the Box MCP. You don't enter it in QuilrAI. After that, `box_get_restrictions` shows `"shared_content_check": "owner_path"`.
+   | Name | Value |
+   |------|-------|
+   | `X-Box-Folder-Path-App` | `{"enterprise_id":"<Enterprise ID>","client_id":"<Client ID>","client_secret":"<Client Secret>"}` |
+
+8. Run `box_get_restrictions`. It should show `"shared_content_check": "owner_path"`.
+
+The app is used only for people in the same Box enterprise as `enterprise_id`. Its secret is stored with your other gateway settings, like the Box app's client secret from step 2, and the Box MCP never returns it in tool results or writes it to its logs.
 
 ## Write folder rules
 
@@ -175,6 +183,7 @@ To check the real location, the MCP needs the [folder-path app](#6-add-the-folde
 |------------------------|---------|
 | `owner_path` | The folder-path app is set up. Shared content is checked against its real location. |
 | `hidden_when_unverified` | No folder-path app. While any `deny_folders` rule applies, content other people shared with this person is hidden, even when it's outside the denied folders. |
+| `path_app_wrong_enterprise` | `X-Box-Folder-Path-App` is set, but its `enterprise_id` isn't this person's Box enterprise. Shared content is treated as if there were no app. |
 
 The MCP can't check content owned by people outside your Box enterprise. While a `deny_folders` rule applies, that content stays hidden.
 
@@ -184,7 +193,7 @@ The MCP can't check content owned by people outside your Box enterprise. While a
 2. Enter the new rules as the `X-Box-Folder-Rules` value. Leave `X-Quilr-Gateway-Key` as it is; it keeps its saved value.
 3. Click **Save custom values**, then **Save settings**.
 
-Saved values are hidden, so paste the complete rules each time, not only the part that changed.
+Saved values are hidden, so paste the complete rules each time, not only the part that changed. `X-Box-Folder-Path-App` keeps its saved value too.
 
 The new rules apply to the next call. Nobody needs to reconnect.
 
@@ -200,6 +209,8 @@ The new rules apply to the next call. Nobody needs to reconnect.
 | `smart_groups_received` is `false` | **Forward user claims** is off or not saved | Turn it on and click **Save settings**. |
 | A group rule doesn't apply | The group name doesn't match, or the person isn't in the group | Check the name in **Smart Groups**. |
 | Folders shared with someone are missing, even outside denied folders | No folder-path app, so `shared_content_check` is `hidden_when_unverified` | Set up the [folder-path app](#6-add-the-folder-path-app). |
+| `shared_content_check` is `path_app_wrong_enterprise` | The `enterprise_id` in `X-Box-Folder-Path-App` is wrong | Copy the Enterprise ID again from the app's **General Settings** and save the header. |
+| Notes say `X-Box-Folder-Path-App` is not valid JSON | The header value is incomplete | Paste the whole value again, including all three fields. |
 | Content from someone outside your company is hidden | Its owner is outside your Box enterprise, so its real location can't be checked | Expected while a `deny_folders` rule applies. |
 
 ## Related
