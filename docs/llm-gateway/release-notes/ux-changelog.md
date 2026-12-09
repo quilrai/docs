@@ -10,6 +10,14 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## DeepInfra provider (2026-12-09)
+
+- New provider type `deepinfra` on a **DeepInfra** tile, with an API key and a fixed endpoint (`https://api.deepinfra.com/v1/openai`)
+- Chat Completions natively, including streaming and tool calls, and embeddings on `/openai_compatible/v1/embeddings`
+- Responses, Anthropic Messages and Bedrock clients reach it through any-to-any formats
+- **Check key and list models** lists DeepInfra's chat and embedding models
+- Details: [DeepInfra](../apps-and-providers/provider-support#deepinfra)
+
 ## Perplexity Orchestrator (2026-11-30)
 
 - **New: Perplexity Orchestrator.** New provider type `perplexity_orchestrator`, a second option on the **Perplexity** tile (**Orchestrator**), with the same Perplexity API key and a fixed endpoint (`https://api.perplexity.ai/orchestrator/v1`)

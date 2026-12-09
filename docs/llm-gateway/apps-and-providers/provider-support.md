@@ -4,7 +4,7 @@ sidebar_label: "Provider support matrix"
 sidebar_custom_props:
   badge: new
   icon: Handshake
-description: "Supported LLM providers (OpenAI, Anthropic, Azure, Bedrock, Vertex AI, xAI, Mistral, Cerebras, Groq, Perplexity, TypeSafe, DeepSeek, Oracle OCI, Sarvam, Copilot Studio) and their capability matrix with credentials per provider (incl. Oracle OCI auth modes, rerank, embeddings, Realtime, Assistants), including Oracle gateway sign-in, provider-native models through OpenAI-compatible endpoints, and the Sarvam speech and text APIs, and decision models (Microsoft-Decision-1 on Azure AI Foundry and TypeSafe Jev) through the OpenAI Decisions and System One APIs, and the Mistral and xAI vendor routes (/mistral/v1/ocr, /mistral/v1/fim/completions, /xai/v1/responses, /xai/v1/images, videos and batches), and Groq (Chat Completions, native Responses, Whisper speech to text and translation, Orpheus text to speech), and Perplexity (Agent API on the Responses route, the Orchestrator on Chat Completions, Responses and Anthropic Messages, pplx-decider decision models, pplx-embed embeddings)."
+description: "Supported LLM providers (OpenAI, Anthropic, Azure, Bedrock, Vertex AI, xAI, Mistral, Cerebras, Groq, DeepInfra, Perplexity, TypeSafe, DeepSeek, Oracle OCI, Sarvam, Copilot Studio) and their capability matrix with credentials per provider (incl. Oracle OCI auth modes, rerank, embeddings, Realtime, Assistants), including Oracle gateway sign-in, provider-native models through OpenAI-compatible endpoints, and the Sarvam speech and text APIs, and decision models (Microsoft-Decision-1 on Azure AI Foundry and TypeSafe Jev) through the OpenAI Decisions and System One APIs, and the Mistral and xAI vendor routes (/mistral/v1/ocr, /mistral/v1/fim/completions, /xai/v1/responses, /xai/v1/images, videos and batches), and Groq (Chat Completions, native Responses, Whisper speech to text and translation, Orpheus text to speech), and Perplexity (Agent API on the Responses route, the Orchestrator on Chat Completions, Responses and Anthropic Messages, pplx-decider decision models, pplx-embed embeddings), and DeepInfra (Chat Completions and embeddings on open models)."
 aliases: [mistral, mistral ai, xai, grok, codestral, voxtral, grok imagine, typesafe, jev, system one, perplexity, sonar, agent api, perplexity orchestrator, perplexity_orchestrator, perplexity/auto, pplx-decider, pplx-embed]
 ---
 
@@ -45,6 +45,7 @@ One row per provider type. The type is what you select in the console and what y
 | `mistral` | Mistral | ✓ | ↻ | ↻ | - | - | ✓ | - | ✓ | ✓ |
 | `cerebras` | Cerebras | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `groq` | Groq | ✓ | ↻ | ✓ | - | - | - | - | ✓ | ✓ |
+| `deepinfra` | DeepInfra | ✓ | ↻ | ↻ | - | - | ✓ | - | - | ✓ |
 | `perplexity` | Perplexity (Agent API) | ↻ | ↻ | ✓ | - | - | ✓ | - | - | ✓ |
 | `perplexity_orchestrator` | Perplexity (Orchestrator) | ✓ | ↻ | ✓ | - | - | - | - | - | ✓ |
 | `cohere` | Cohere | ✓ | ↻ | ↻ | - | - | ✓ | ✓ | ✓ | ✓ |
@@ -63,7 +64,7 @@ One row per provider type. The type is what you select in the console and what y
 
 - **Gemini generateContent and Bedrock Converse / InvokeModel** clients reach the same conversational providers. The [format explorer](../api-reference/any-to-any-formats#format-explorer) shows how each client format reaches each provider, model by model.
 - **Chat** on `vertex_ai` and the `anthropic_messages*` types uses the built-in adapters described in [Chat Completions adapters](../api-reference/any-to-any-formats#chat-completions-adapters).
-- **Speech** on `mistral` is transcription only. xAI and Mistral also serve the extra APIs in [xAI and Mistral](#xai-and-mistral). Cerebras is described in [Cerebras](#cerebras), Groq in [Groq](#groq), Perplexity and its Orchestrator in [Perplexity](#perplexity), Cohere in [Cohere](#cohere), and ElevenLabs in [ElevenLabs](#elevenlabs). **Speech** on `cohere` is transcription only.
+- **Speech** on `mistral` is transcription only. xAI and Mistral also serve the extra APIs in [xAI and Mistral](#xai-and-mistral). Cerebras is described in [Cerebras](#cerebras), Groq in [Groq](#groq), DeepInfra in [DeepInfra](#deepinfra), Perplexity and its Orchestrator in [Perplexity](#perplexity), Cohere in [Cohere](#cohere), and ElevenLabs in [ElevenLabs](#elevenlabs). **Speech** on `cohere` is transcription only.
 - `bedrock` also serves native Bedrock Runtime calls from boto3. `vertex_ai` also serves the native Vertex AI routes.
 - **Speech** is text-to-speech and speech-to-text. Sarvam also serves translation, transliteration and language detection.
 - **Manual**: enter Oracle model IDs yourself.
@@ -109,6 +110,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | `xai`, `xai_responses`, `mistral` | API key | API key | - (the endpoint is fixed: `https://api.x.ai/v1` or `https://api.mistral.ai/v1`) | Console, API |
 | `cerebras` | API key | API key | - (the endpoint is fixed: `https://api.cerebras.ai/v1`) | Console, API |
 | `groq` | API key | API key | - (the endpoint is fixed: `https://api.groq.com/openai/v1`) | Console, API |
+| `deepinfra` | API key | API key | - (the endpoint is fixed: `https://api.deepinfra.com/v1/openai`) | Console, API |
 | `perplexity` | API key | API key | - (the endpoint is fixed: `https://api.perplexity.ai`) | Console, API |
 | `perplexity_orchestrator` | API key (the same Perplexity key) | API key | - (the endpoint is fixed: `https://api.perplexity.ai/orchestrator/v1`) | Console, API |
 | `cohere` | API key | API key | - (the endpoint is fixed: `https://api.cohere.com`) | Console, API |
@@ -185,7 +187,7 @@ Converse and Claude-body InvokeModel requests can also reach providers that are 
 
 ## Embeddings
 
-`/openai_compatible/v1/embeddings` takes the OpenAI embeddings shape for `openai`, `azureopenai`, `mistral` (for example `mistral-embed`), `perplexity` (`pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`, `pplx-embed-v2-context-0.6b`, `pplx-embed-v2-context-9b`; see [Perplexity embeddings](#perplexity-embeddings)), `cohere` (`embed-v4.0`, `embed-v5.0-pro`, the v3 models; see [Cohere](#cohere)), `general` and `bedrock_embeddings` (Titan and Cohere Embed on Bedrock).
+`/openai_compatible/v1/embeddings` takes the OpenAI embeddings shape for `openai`, `azureopenai`, `mistral` (for example `mistral-embed`), `perplexity` (`pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`, `pplx-embed-v2-context-0.6b`, `pplx-embed-v2-context-9b`; see [Perplexity embeddings](#perplexity-embeddings)), `cohere` (`embed-v4.0`, `embed-v5.0-pro`, the v3 models; see [Cohere](#cohere)), `deepinfra` (for example `BAAI/bge-m3`; see [DeepInfra](#deepinfra)), `general` and `bedrock_embeddings` (Titan and Cohere Embed on Bedrock).
 
 ## Rerank
 
@@ -434,6 +436,60 @@ curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
 | Rejected fields | Cerebras rejects unknown fields; the error comes back as Cerebras' own HTTP 400 (`wrong_api_format`). |
 | Streaming | Chat and legacy completions. |
 | Context window | An over-long request is classified as a context-length error, so [routing failover](../cost-and-traffic/routing-and-fallbacks) can move it to a model with a larger window. |
+
+## DeepInfra
+
+`deepinfra` calls `https://api.deepinfra.com/v1/openai`. It takes one API key; the base URL is fixed by QuilrAI, and any `base_url` sent through the Management API is ignored.
+
+| Provider type | Console tile and API | What one key serves |
+|---------------|----------------------|---------------------|
+| `deepinfra` | **DeepInfra** › Chat completions and embeddings | Chat and embeddings on open models such as gpt-oss, Llama, Qwen, DeepSeek and BGE. |
+
+### Add the provider
+
+1. Open **Settings > AI Gateway > Models > Models** and click **Add your own models** (the same picker appears when you create or edit an app).
+2. Search for `deepinfra` and select the **DeepInfra** tile.
+3. Keep or edit the **Provider label**, paste the **API key**, click **Check key and list models**, then select the models and save. See [Providers and Models](./providers-and-models#add-a-provider).
+
+DeepInfra lists models from `/v1/openai/models`. The gateway sorts each one into chat or embedding from DeepInfra's own tags and leaves out the image, video and speech models, which it does not route. Model ids carry the publisher, for example `openai/gpt-oss-20b`. Enable every model you call.
+
+| API | Path | DeepInfra | Example model |
+|-----|------|:---------:|---------------|
+| Chat Completions | `/openai_compatible/v1/chat/completions` | ✓ | `openai/gpt-oss-20b` |
+| Embeddings | `/openai_compatible/v1/embeddings` | ✓ | `BAAI/bge-m3` |
+| Responses | `/openai_responses/v1/responses` | Translated to Chat | `openai/gpt-oss-20b` |
+| Anthropic Messages, Bedrock Converse | Their native paths | Translated to Chat | `openai/gpt-oss-20b` |
+| Gemini generateContent | - | - (see [DeepInfra behavior](#deepinfra-behavior)) | - |
+| Legacy completions, rerank, images, video, speech, files, batches | - | - (not routed to DeepInfra) | - |
+
+### DeepInfra examples
+
+```bash
+# Chat Completions (streaming and tool calls work too)
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/chat/completions \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "openai/gpt-oss-20b", "messages": [{"role": "user", "content": "Say hello."}], "max_tokens": 256}'
+
+# Embeddings
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/embeddings \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "BAAI/bge-m3", "input": "The quick brown fox"}'
+
+# Anthropic Messages client, translated to DeepInfra Chat Completions
+curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
+  -H "x-api-key: <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "openai/gpt-oss-20b", "max_tokens": 256, "messages": [{"role": "user", "content": "Say hello."}]}'
+```
+
+### DeepInfra behavior
+
+| Topic | DeepInfra |
+|-------|-----------|
+| Gemini clients | Gemini clients cannot name these models: the `publisher/model` id does not fit the Gemini request path. Call them from another format. |
+| Output limit | Send `max_tokens`; DeepInfra's Chat Completions API documents that field. |
+| Streaming | Chat Completions. Token usage is requested on every stream so the request is logged and billed. |
+| Errors | DeepInfra's own errors come back in the OpenAI error shape, for example `401` `invalid_api_key`. |
+| Pricing | Open models are hosted by several vendors at different prices. Set the prices you pay DeepInfra under the provider's model costs so cost reports match your invoice. |
 
 ## Groq
 

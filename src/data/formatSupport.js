@@ -111,6 +111,8 @@ const ORCH_STATELESS =
   '✗ Stateless: previous_response_id, store and background return an error, and so do retrieve, cancel, delete and input items';
 const ORCH_GEMINI =
   'Orchestrator model ids carry a vendor prefix (google/..., openai/...) that does not fit the Gemini request path; call these models from another format.';
+const DEEPINFRA_GEMINI =
+  'DeepInfra model ids carry a publisher prefix (openai/..., meta-llama/...) that does not fit the Gemini request path; call these models from another format.';
 const COHERE_RULES = 'reasoning effort other than none is sent as high, the only other value Cohere accepts.';
 const MANTLE_SOON = 'Claude models served only through Bedrock Mantle (such as Claude Mythos) are coming soon.';
 
@@ -141,6 +143,7 @@ export default {
     { id: 'mistral', label: 'Mistral', group: 'More providers' },
     { id: 'cerebras', label: 'Cerebras', group: 'More providers' },
     { id: 'groq', label: 'Groq', group: 'More providers' },
+    { id: 'deepinfra', label: 'DeepInfra', group: 'More providers' },
     { id: 'perplexity', label: 'Perplexity', group: 'More providers' },
     { id: 'perplexity_orchestrator', label: 'Perplexity Orchestrator', group: 'More providers' },
     { id: 'cohere', label: 'Cohere', group: 'More providers' },
@@ -461,6 +464,17 @@ export default {
       gemini: tr('Cerebras Chat Completions', CEREBRAS_RULES),
       converse: trConverse('Cerebras Chat Completions', CEREBRAS_RULES),
       invoke: trInvoke('Cerebras Chat Completions', CEREBRAS_RULES),
+    },
+    deepinfra: {
+      chat: native('DeepInfra Chat Completions'),
+      responses: tr(
+        'DeepInfra Chat Completions',
+        'The gateway reaches DeepInfra through Chat Completions, so every other format is translated to Chat.',
+      ),
+      messages: tr('DeepInfra Chat Completions'),
+      gemini: { mode: 'none', wire: 'DeepInfra Chat Completions', notes: [DEEPINFRA_GEMINI] },
+      converse: trConverse('DeepInfra Chat Completions'),
+      invoke: trInvoke('DeepInfra Chat Completions'),
     },
     groq: {
       chat: {
