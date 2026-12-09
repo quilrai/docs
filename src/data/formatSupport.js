@@ -113,6 +113,8 @@ const ORCH_GEMINI =
   'Orchestrator model ids carry a vendor prefix (google/..., openai/...) that does not fit the Gemini request path; call these models from another format.';
 const DEEPINFRA_GEMINI =
   'DeepInfra model ids carry a publisher prefix (openai/..., meta-llama/...) that does not fit the Gemini request path; call these models from another format.';
+const TOGETHER_AI_GEMINI =
+  'Together AI model ids carry a publisher prefix (Qwen/..., MiniMaxAI/...) that does not fit the Gemini request path; call these models from another format.';
 const COHERE_RULES = 'reasoning effort other than none is sent as high, the only other value Cohere accepts.';
 const MANTLE_SOON = 'Claude models served only through Bedrock Mantle (such as Claude Mythos) are coming soon.';
 
@@ -144,6 +146,7 @@ export default {
     { id: 'cerebras', label: 'Cerebras', group: 'More providers' },
     { id: 'groq', label: 'Groq', group: 'More providers' },
     { id: 'deepinfra', label: 'DeepInfra', group: 'More providers' },
+    { id: 'together_ai', label: 'Together AI', group: 'More providers' },
     { id: 'perplexity', label: 'Perplexity', group: 'More providers' },
     { id: 'perplexity_orchestrator', label: 'Perplexity Orchestrator', group: 'More providers' },
     { id: 'cohere', label: 'Cohere', group: 'More providers' },
@@ -475,6 +478,17 @@ export default {
       gemini: { mode: 'none', wire: 'DeepInfra Chat Completions', notes: [DEEPINFRA_GEMINI] },
       converse: trConverse('DeepInfra Chat Completions'),
       invoke: trInvoke('DeepInfra Chat Completions'),
+    },
+    together_ai: {
+      chat: native('Together AI Chat Completions'),
+      responses: tr(
+        'Together AI Chat Completions',
+        'The gateway reaches Together AI through Chat Completions, so every other format is translated to Chat.',
+      ),
+      messages: tr('Together AI Chat Completions'),
+      gemini: { mode: 'none', wire: 'Together AI Chat Completions', notes: [TOGETHER_AI_GEMINI] },
+      converse: trConverse('Together AI Chat Completions'),
+      invoke: trInvoke('Together AI Chat Completions'),
     },
     groq: {
       chat: {

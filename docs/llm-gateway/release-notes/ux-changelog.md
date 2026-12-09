@@ -10,6 +10,14 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Together AI provider (2026-12-09)
+
+- New provider type `together_ai` on a **Together AI** tile, with an API key and a fixed endpoint (`https://api.together.ai/v1`)
+- Chat Completions natively, including streaming, tool calls and model reasoning
+- Responses, Anthropic Messages and Bedrock clients reach it through any-to-any formats
+- **Check key and list models** lists Together AI's chat models
+- Details: [Together AI](../apps-and-providers/provider-support#together-ai)
+
 ## DeepInfra provider (2026-12-09)
 
 - New provider type `deepinfra` on a **DeepInfra** tile, with an API key and a fixed endpoint (`https://api.deepinfra.com/v1/openai`)
