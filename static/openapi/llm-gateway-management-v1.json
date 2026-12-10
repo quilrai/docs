@@ -29467,7 +29467,9 @@
               "typesafe",
               "groq",
               "perplexity",
-              "cohere"
+              "cohere",
+              "deepinfra",
+              "together_ai"
             ],
             "type": "string"
           },
@@ -30082,7 +30084,9 @@
               "typesafe",
               "groq",
               "perplexity",
-              "cohere"
+              "cohere",
+              "deepinfra",
+              "together_ai"
             ],
             "type": "string"
           },
@@ -32098,7 +32102,9 @@
               "typesafe",
               "groq",
               "perplexity",
-              "cohere"
+              "cohere",
+              "deepinfra",
+              "together_ai"
             ],
             "type": "string"
           },
@@ -32904,7 +32910,9 @@
               "typesafe",
               "groq",
               "perplexity",
-              "cohere"
+              "cohere",
+              "deepinfra",
+              "together_ai"
             ],
             "type": "string"
           },
