@@ -46,7 +46,7 @@ One row per provider type. The type is what you select in the console and what y
 | `cerebras` | Cerebras | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `groq` | Groq | ✓ | ↻ | ✓ | - | - | - | - | ✓ | ✓ |
 | `deepinfra` | DeepInfra | ✓ | ↻ | ↻ | - | - | ✓ | - | - | ✓ |
-| `together_ai` | Together AI | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
+| `together_ai` | Together AI | ✓ | ↻ | ↻ | - | - | ✓ | ✓ | ✓ | ✓ |
 | `perplexity` | Perplexity (Agent API) | ↻ | ↻ | ✓ | - | - | ✓ | - | - | ✓ |
 | `perplexity_orchestrator` | Perplexity (Orchestrator) | ✓ | ↻ | ✓ | - | - | - | - | - | ✓ |
 | `cohere` | Cohere | ✓ | ↻ | ↻ | - | - | ✓ | ✓ | ✓ | ✓ |
@@ -189,7 +189,7 @@ Converse and Claude-body InvokeModel requests can also reach providers that are 
 
 ## Embeddings
 
-`/openai_compatible/v1/embeddings` takes the OpenAI embeddings shape for `openai`, `azureopenai`, `mistral` (for example `mistral-embed`), `perplexity` (`pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`, `pplx-embed-v2-context-0.6b`, `pplx-embed-v2-context-9b`; see [Perplexity embeddings](#perplexity-embeddings)), `cohere` (`embed-v4.0`, `embed-v5.0-pro`, the v3 models; see [Cohere](#cohere)), `deepinfra` (for example `BAAI/bge-m3`; see [DeepInfra](#deepinfra)), `general` and `bedrock_embeddings` (Titan and Cohere Embed on Bedrock).
+`/openai_compatible/v1/embeddings` takes the OpenAI embeddings shape for `openai`, `azureopenai`, `mistral` (for example `mistral-embed`), `perplexity` (`pplx-embed-v1-0.6b`, `pplx-embed-v1-4b`, `pplx-embed-v2-context-0.6b`, `pplx-embed-v2-context-9b`; see [Perplexity embeddings](#perplexity-embeddings)), `cohere` (`embed-v4.0`, `embed-v5.0-pro`, the v3 models; see [Cohere](#cohere)), `deepinfra` (for example `BAAI/bge-m3`; see [DeepInfra](#deepinfra)), `together_ai` (see [Together AI](#together-ai)), `general` and `bedrock_embeddings` (Titan and Cohere Embed on Bedrock).
 
 ## Rerank
 
@@ -197,7 +197,7 @@ All three rerank paths take a Cohere-compatible body (`model`, `query`, `documen
 
 ## TTS & STT
 
-`/openai_compatible/v1/audio/speech`, `/audio/transcriptions` and `/audio/translations` work with `openai`, `azureopenai`, `sarvam` and `groq` (Whisper and Orpheus models; see [Groq](#groq)). `elevenlabs` serves `/audio/speech` and `/audio/transcriptions` (see [ElevenLabs](#elevenlabs)). `mistral` serves `/audio/transcriptions` only (Voxtral models, for example `voxtral-mini-latest`), and so does `cohere` (`cohere-transcribe-03-2026`; `language` is required). Azure deployments use the `/openai/deployments/{deployment}/` prefix.
+`/openai_compatible/v1/audio/speech`, `/audio/transcriptions` and `/audio/translations` work with `openai`, `azureopenai`, `sarvam`, `groq` (Whisper and Orpheus models; see [Groq](#groq)) and `together_ai` (Whisper, Parakeet, Kokoro and other voices; see [Together AI](#together-ai)). `elevenlabs` serves `/audio/speech` and `/audio/transcriptions` (see [ElevenLabs](#elevenlabs)). `mistral` serves `/audio/transcriptions` only (Voxtral models, for example `voxtral-mini-latest`), and so does `cohere` (`cohere-transcribe-03-2026`; `language` is required). Azure deployments use the `/openai/deployments/{deployment}/` prefix.
 
 On a Sarvam provider these routes adapt to Sarvam's APIs:
 
@@ -499,7 +499,7 @@ curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
 
 | Provider type | Console tile and API | What one key serves |
 |---------------|----------------------|---------------------|
-| `together_ai` | **Together AI** › Chat completions | Chat on open models such as Qwen, DeepSeek, MiniMax and Kimi. |
+| `together_ai` | **Together AI** › Chat, speech & images | Chat on open models such as Qwen, DeepSeek, MiniMax and Kimi, text to speech, speech to text, image generation, and (on dedicated endpoints) embeddings, rerank and base completions. |
 
 ### Add the provider
 
@@ -507,7 +507,7 @@ curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
 2. Search for `together` and select the **Together AI** tile.
 3. Keep or edit the **Provider label**, paste the **API key**, click **Check key and list models**, then select the models and save. See [Providers and Models](./providers-and-models#add-a-provider).
 
-Together AI lists models from `/v1/models`. The gateway keeps the chat models and leaves out the embedding, rerank, image, video, audio and base completion models, which it does not route. The list includes models that run only on a dedicated endpoint in your Together AI account; calling one without an endpoint returns Together AI's own error. Model ids carry the publisher, for example `MiniMaxAI/MiniMax-M3.1-Flash`. Enable every model you call.
+Together AI lists models from `/v1/models`. The gateway lists the chat, base completion, embedding, rerank, image, speech and transcription models, each with its type, and leaves out the video models, which it does not route. The list includes models that run only on a dedicated endpoint in your Together AI account; calling one without an endpoint returns Together AI's own error. Model ids carry the publisher, for example `MiniMaxAI/MiniMax-M3.1-Flash`. Enable every model you call.
 
 | API | Path | Together AI | Example model |
 |-----|------|:-----------:|---------------|
@@ -515,8 +515,14 @@ Together AI lists models from `/v1/models`. The gateway keeps the chat models an
 | Responses | `/openai_responses/v1/responses` | Translated to Chat | `MiniMaxAI/MiniMax-M3.1-Flash` |
 | Anthropic Messages, Bedrock Converse | Their native paths | Translated to Chat | `MiniMaxAI/MiniMax-M3.1-Flash` |
 | Gemini generateContent | - | - (see [Together AI behavior](#together-ai-behavior)) | - |
-| Embeddings, rerank | - | - (Together AI serves them on dedicated endpoints only) | - |
-| Legacy completions, images, video, speech, files, batches | - | - (not routed to Together AI) | - |
+| Text to speech | `/openai_compatible/v1/audio/speech` | ✓ | `hexgrad/Kokoro-82M` |
+| Speech to text | `/openai_compatible/v1/audio/transcriptions` | ✓ | `openai/whisper-large-v3` |
+| Speech translation to English | `/openai_compatible/v1/audio/translations` | ✓ | `openai/whisper-large-v3` |
+| Image generation | `/openai_compatible/v1/images/generations` | ✓ (see [Together AI behavior](#together-ai-behavior)) | `black-forest-labs/FLUX.2-pro` |
+| Embeddings | `/openai_compatible/v1/embeddings` | ✓ (dedicated endpoint) | `BAAI/bge-base-en-v1.5` |
+| Rerank | `/rerank/v1/rerank` | ✓ (dedicated endpoint) | `mixedbread-ai/mxbai-rerank-large-v2` |
+| Legacy completions | `/openai_compatible/v1/completions` | ✓ (dedicated endpoint) | `meta-llama/Meta-Llama-3.1-8B` |
+| Image edits, video, files, batches | - | - (not routed to Together AI) | - |
 
 ### Together AI examples
 
@@ -530,6 +536,16 @@ curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/chat/completions \
 curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
   -H "x-api-key: <Quilr key>" -H "Content-Type: application/json" \
   -d '{"model": "MiniMaxAI/MiniMax-M3.1-Flash", "max_tokens": 1024, "messages": [{"role": "user", "content": "Say hello."}]}'
+
+# Text to speech (send a voice of the model you call)
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/audio/speech \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "hexgrad/Kokoro-82M", "input": "Hello from QuilrAI.", "voice": "af_alloy"}' --output speech.mp3
+
+# Speech to text
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/audio/transcriptions \
+  -H "Authorization: Bearer <Quilr key>" \
+  -F model=openai/whisper-large-v3 -F file=@speech.mp3
 ```
 
 ### Together AI behavior
@@ -540,6 +556,9 @@ curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
 | Tool loops | Multi-turn tool calls work from Chat Completions, Anthropic Messages and Responses clients. |
 | Gemini clients | Gemini clients cannot name these models: the `publisher/model` id does not fit the Gemini request path. Call them from another format. |
 | Streaming | Chat Completions. Token usage is requested on every stream so the request is logged and billed. |
+| Speech | Text to speech needs a `voice` that belongs to the model you call. Whisper and Parakeet transcribe uploaded files; models that only stream over WebSocket return Together AI's `streaming_only` error. |
+| Images | Together AI's own fields (`steps`, `width`, `height`) pass through. Image models from other vendors return `403` `third_party_data_sharing_blocked` until third-party data sharing is enabled in your Together AI organization. |
+| Dedicated endpoints | Embedding, rerank and base completion models run on dedicated endpoints only. Without one, Together AI returns `400` `model_not_available`. |
 | Errors | Together AI's own errors come back in the OpenAI error shape, for example `401` `invalid_api_key` and `404` `model_not_available`. |
 | Pricing | Open models are hosted by several vendors at different prices. Set the prices you pay Together AI under the provider's model costs so cost reports match your invoice. |
 
