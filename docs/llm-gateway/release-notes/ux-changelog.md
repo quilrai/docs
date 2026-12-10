@@ -16,7 +16,9 @@ Recent interface improvements and quality-of-life changes.
 - Chat Completions natively, including streaming, tool calls and model reasoning
 - Responses, Anthropic Messages and Bedrock clients reach it through any-to-any formats
 - Text to speech, speech to text and translation on the audio routes, and image generation
-- Embeddings, rerank and legacy completions for accounts with a Together AI dedicated endpoint
+- Legacy completions on serverless chat models
+- Files and batches on the shared routes (off by default, like their families)
+- Embeddings and rerank for accounts with a Together AI dedicated endpoint
 - **Check key and list models** lists Together AI's models with their type; video models are left out
 - Details: [Together AI](../apps-and-providers/provider-support#together-ai)
 

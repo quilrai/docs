@@ -499,7 +499,7 @@ curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
 
 | Provider type | Console tile and API | What one key serves |
 |---------------|----------------------|---------------------|
-| `together_ai` | **Together AI** › Chat, speech & images | Chat on open models such as Qwen, DeepSeek, MiniMax and Kimi, text to speech, speech to text, image generation, and (on dedicated endpoints) embeddings, rerank and base completions. |
+| `together_ai` | **Together AI** › Chat, speech & images | Chat on open models such as Qwen, DeepSeek, MiniMax and Kimi, text to speech, speech to text, image generation, legacy completions, files and batches, and (on dedicated endpoints) embeddings and rerank. |
 
 ### Add the provider
 
@@ -521,8 +521,10 @@ Together AI lists models from `/v1/models`. The gateway lists the chat, base com
 | Image generation | `/openai_compatible/v1/images/generations` | ✓ (see [Together AI behavior](#together-ai-behavior)) | `black-forest-labs/FLUX.2-pro` |
 | Embeddings | `/openai_compatible/v1/embeddings` | ✓ (dedicated endpoint) | `BAAI/bge-base-en-v1.5` |
 | Rerank | `/rerank/v1/rerank` | ✓ (dedicated endpoint) | `mixedbread-ai/mxbai-rerank-large-v2` |
-| Legacy completions | `/openai_compatible/v1/completions` | ✓ (dedicated endpoint) | `meta-llama/Meta-Llama-3.1-8B` |
-| Image edits, video, files, batches | - | - (not routed to Together AI) | - |
+| Legacy completions | `/openai_compatible/v1/completions` | ✓ | `MiniMaxAI/MiniMax-M3.1-Flash` |
+| Files (off by default) | `/openai_compatible/v1/files` | ✓ (see [Together AI behavior](#together-ai-behavior)) | - |
+| Batches (off by default) | `/openai_compatible/v1/batches` | ✓ (see [Together AI behavior](#together-ai-behavior)) | - |
+| Image edits, video, fine-tuning | - | - (not routed to Together AI) | - |
 
 ### Together AI examples
 
@@ -558,7 +560,8 @@ curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/audio/transcriptions
 | Streaming | Chat Completions. Token usage is requested on every stream so the request is logged and billed. |
 | Speech | Text to speech needs a `voice` that belongs to the model you call. Whisper and Parakeet transcribe uploaded files; models that only stream over WebSocket return Together AI's `streaming_only` error. |
 | Images | Together AI's own fields (`steps`, `width`, `height`) pass through. Image models from other vendors return `403` `third_party_data_sharing_blocked` until third-party data sharing is enabled in your Together AI organization. |
-| Dedicated endpoints | Embedding, rerank and base completion models run on dedicated endpoints only. Without one, Together AI returns `400` `model_not_available`. |
+| Dedicated endpoints | Embedding, rerank and base (non-chat) completion models run on dedicated endpoints only. Without one, Together AI returns `400` `model_not_available`. Legacy completions work on serverless chat models. |
+| Files and batches | Served on the shared file and batch routes, which are off by default (see [endpoint families](../api-reference/endpoint-families)). Upload a batch input file in OpenAI's form with `purpose` `batch`; the gateway sends it to Together AI as `batch-api` and adds the file name Together AI requires. Batches come back in OpenAI's shape with OpenAI's statuses, and Together AI's own status is kept in `provider_status`. Each line of a batch file follows Together AI's format (`custom_id` and `body`). |
 | Errors | Together AI's own errors come back in the OpenAI error shape, for example `401` `invalid_api_key` and `404` `model_not_available`. |
 | Pricing | Open models are hosted by several vendors at different prices. Set the prices you pay Together AI under the provider's model costs so cost reports match your invoice. |
 
