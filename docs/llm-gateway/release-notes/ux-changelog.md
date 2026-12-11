@@ -10,6 +10,15 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Gemini Transcribe (2026-12-11)
+
+- **New: Gemini Transcribe models.** `gemini-transcribe-1` (a whole recording, with `generateContent` or Chat Completions `input_audio`) and `gemini-transcribe-live-1` (text while someone talks, with a Gemini Live session), on a Gemini API key
+- Priced from the catalog: $1.25 / $7.50 per million audio input / output tokens for batch, $2.50 / $15.00 for live, about 37% and 29% below the 3.5 transcribe models
+- **Check key and list models** on a `gemini_live` provider lists `gemini-transcribe-live-1`
+- Google reports no usage on Live transcription sessions, so the gateway estimates it from the audio sent and the final transcripts and marks it estimated
+- Vertex AI is not supported yet (Google serves these models only in the `us` and `eu` multi-regions)
+- Details: [Gemini Transcribe](../apps-and-providers/provider-support#gemini-transcribe)
+
 ## Together AI provider (2026-12-09)
 
 - New provider type `together_ai` on a **Together AI** tile, with an API key and a fixed endpoint (`https://api.together.ai/v1`)
