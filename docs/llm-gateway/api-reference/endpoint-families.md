@@ -41,6 +41,7 @@ Every path also works without `/v1` (for example `/openai_compatible/moderations
 | `gemini_chatcompletions` | images (generations) |
 | `deepseek` | completions (FIM through DeepSeek's beta endpoint) |
 | `cerebras` (new) | completions |
+| `together_ai` (new) | images (generations), completions, files, batches |
 | `general` | moderations, images (generations, edits), completions |
 
 The new providers also serve existing endpoints: `mistral` serves chat, embeddings and transcription, `xai` serves chat, and `xai_responses` serves the Responses API. See [xAI and Mistral](../apps-and-providers/provider-support#xai-and-mistral).
@@ -49,6 +50,7 @@ The new providers also serve existing endpoints: `mistral` serves chat, embeddin
 
 - **Mistral moderations** add OpenAI's per-result `flagged` field.
 - **Mistral batches** map to Mistral's batch jobs API, with job statuses converted to OpenAI's.
+- **Together AI files** are uploaded in OpenAI's form: the gateway sends `purpose` `batch` as Together AI's `batch-api` and adds the file name. **Together AI batches** come back in OpenAI's shape, with job statuses converted to OpenAI's.
 
 xAI is not in the `completions` family: xAI rejects `/v1/completions` for every current model.
 

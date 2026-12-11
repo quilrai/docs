@@ -10,6 +10,26 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Together AI provider (2026-12-09)
+
+- New provider type `together_ai` on a **Together AI** tile, with an API key and a fixed endpoint (`https://api.together.ai/v1`)
+- Chat Completions natively, including streaming, tool calls and model reasoning
+- Responses, Anthropic Messages and Bedrock clients reach it through any-to-any formats
+- Text to speech, speech to text and translation on the audio routes, and image generation
+- Legacy completions on serverless chat models
+- Files and batches on the shared routes (off by default, like their families)
+- Embeddings and rerank for accounts with a Together AI dedicated endpoint
+- **Check key and list models** lists Together AI's models with their type; video models are left out
+- Details: [Together AI](../apps-and-providers/provider-support#together-ai)
+
+## DeepInfra provider (2026-12-09)
+
+- New provider type `deepinfra` on a **DeepInfra** tile, with an API key and a fixed endpoint (`https://api.deepinfra.com/v1/openai`)
+- Chat Completions natively, including streaming and tool calls, and embeddings on `/openai_compatible/v1/embeddings`
+- Responses, Anthropic Messages and Bedrock clients reach it through any-to-any formats
+- **Check key and list models** lists DeepInfra's chat and embedding models
+- Details: [DeepInfra](../apps-and-providers/provider-support#deepinfra)
+
 ## Perplexity Orchestrator (2026-11-30)
 
 - **New: Perplexity Orchestrator.** New provider type `perplexity_orchestrator`, a second option on the **Perplexity** tile (**Orchestrator**), with the same Perplexity API key and a fixed endpoint (`https://api.perplexity.ai/orchestrator/v1`)
