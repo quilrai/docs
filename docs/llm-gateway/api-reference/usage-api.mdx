@@ -40,6 +40,7 @@ No extra scope is needed: a key with `read` can call all three. Try them with yo
 | `granularity` | `total` (one row per group), `month`, `week` (starts Monday), `day` or `hour`. All periods are UTC, and `period_start` is the period's first day (`YYYY-MM-DD`), or `YYYY-MM-DDTHH:00:00Z` for `hour`. `hour` needs `from` and `to` at most 14 days apart. | `total` |
 | `group_by` | Up to two of `app`, `model`, `provider`, `user`, `key`, `source`, `outcome`, repeated (`group_by=app&group_by=model`) or comma-separated (`group_by=app,model`). | No breakdown |
 | `app`, `model`, `provider`, `user`, `key`, `source`, `outcome` | Filters, comma-separated, at most 50 values each. Apps and emails match case-insensitively. `source` is `gateway`, `sdk` or `copilot_studio`; `outcome` is `served`, `blocked`, `error` or `rate_limited`. | None |
+| `session_id` | Only the requests of one client session (as [`GET /sessions`](./monitoring-api#sessions) reports it). Needs `from` and `to` at most 31 days apart. | None |
 | `sort` | `period` (oldest period first, then highest cost), or `cost`, `requests`, `tokens` (highest first). | `period` |
 | `limit`, `cursor` | Rows per page (1 to 5,000) and the previous page's `next_cursor`. Keep the rest of the query unchanged while paging; follow `next_cursor` until it is `null` for a complete export. | `500` |
 
