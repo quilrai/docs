@@ -197,7 +197,7 @@ All three rerank paths take a Cohere-compatible body (`model`, `query`, `documen
 
 ## TTS & STT
 
-`/openai_compatible/v1/audio/speech`, `/audio/transcriptions` and `/audio/translations` work with `openai`, `azureopenai`, `sarvam`, `groq` (Whisper and Orpheus models; see [Groq](#groq)) and `together_ai` (Whisper, Parakeet, Kokoro and other voices; see [Together AI](#together-ai)). `elevenlabs` serves `/audio/speech` and `/audio/transcriptions` (see [ElevenLabs](#elevenlabs)). `mistral` serves `/audio/transcriptions` only (Voxtral models, for example `voxtral-mini-latest`), and so does `cohere` (`cohere-transcribe-03-2026`; `language` is required). Azure deployments use the `/openai/deployments/{deployment}/` prefix.
+`/openai_compatible/v1/audio/speech`, `/audio/transcriptions` and `/audio/translations` work with `openai`, `azureopenai`, `sarvam`, `groq` (Whisper and Orpheus models; see [Groq](#groq)) and `together_ai` (Whisper, Parakeet, Kokoro and other voices; see [Together AI](#together-ai)). `elevenlabs` serves `/audio/speech` and `/audio/transcriptions` (see [ElevenLabs](#elevenlabs)). `mistral` serves `/audio/transcriptions` only (Voxtral models, for example `voxtral-mini-latest`), and so does `cohere` (`cohere-transcribe-03-2026`; `language` is required). Azure deployments use the `/openai/deployments/{deployment}/` prefix. Gemini's transcription models use Google's own APIs instead; see [Gemini Transcribe](#gemini-transcribe).
 
 On a Sarvam provider these routes adapt to Sarvam's APIs:
 
@@ -220,6 +220,27 @@ These rules apply to every speech provider:
 | Upload size | Audio uploads above 200 MB are refused with `413` and `attachment_too_large` before reaching the provider. Providers apply their own lower limits (25 MB for OpenAI-style APIs). |
 | Errors | A provider failure carries `X-Quilr-Error-Source: upstream`, like every other route. On the ElevenLabs and Sarvam routes it also carries `X-Quilr-Error-Code` and `"source": "upstream"` in the error body, and the provider's own message is never echoed. A refusal by the gateway itself (for example `webhook=true` under guardrails) carries no upstream marker. |
 | Guardrails | The text to speak and the returned transcript are scanned, and so is every text hint sent with the audio: a transcription `prompt` for every provider, and ElevenLabs `previous_text`, `next_text`, `keyterms` and `transcript_edit`. Each field is scanned in full and can block the request or be redacted before it is sent. When response guardrails apply, `stream=true` transcription is returned after the scan as one `transcript.text.delta` and the final `transcript.text.done` event. A redacted `verbose_json` transcript is returned without word timings, which would repeat the original text. |
+
+### Gemini Transcribe
+
+Google's speech-to-text models take audio and return text. They need a Gemini API key, and they do not use `/audio/transcriptions`.
+
+| Model | Use | Provider type | How to call it | Price (per million tokens) |
+|-------|-----|---------------|----------------|----------------------------|
+| `gemini-transcribe-1` | A whole recording | `gemini_chatcompletions` | `generateContent` / `streamGenerateContent` at `/vertex_ai/v1/publishers/google/models/gemini-transcribe-1:generateContent`, or Chat Completions with an `input_audio` part | $1.25 audio input, $7.50 output |
+| `gemini-transcribe-live-1` | Text while someone talks | `gemini_live` | Gemini Live session (`BidiGenerateContent`), `TEXT` responses only | $2.50 audio input, $15.00 output |
+
+```bash
+curl https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/gemini-transcribe-1:generateContent \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "audio/wav", "data": "<base64 audio>"}}]}]}'
+```
+
+| Topic | Gemini Transcribe |
+|-------|-------------------|
+| Billing | Google counts audio as 25 tokens a second. Batch calls are billed from Google's reported usage. Google reports no usage on a Live transcription session, so the gateway estimates it from the PCM audio the client sent (25 tokens a second) and the final transcript of each turn, and marks it estimated in the log. This also applies to `gemini-3.5-transcribe-live`. |
+| Live sessions | Send 16-bit PCM with its rate in `mimeType` (for example `audio/pcm;rate=16000`). A session that asks for `AUDIO` responses is closed by Google with 1007. |
+| Vertex AI | Not supported yet: Vertex AI serves these models only in the `us` and `eu` multi-regions, which the `vertex_ai` provider type cannot use. |
 
 ## Sarvam Speech and Text
 
