@@ -38,6 +38,8 @@ One row per provider type. The type is what you select in the console and what y
 | `bedrock_embeddings` | AWS Bedrock | - | - | - | - | - | ✓ | - | - | ✓ |
 | `bedrock_rerank` | AWS Bedrock | - | - | - | - | - | - | ✓ | - | ✓ |
 | `vertex_ai` | Google Vertex AI | ↻ | ↻ | ↻ | - | - | - | - | - | ✓ |
+| `vertex_ai_live` | Google Vertex AI (Gemini Live API) | - | - | - | - | ✓ | - | - | - | ✓ |
+| `gemini_live` | Google Gemini API (Gemini Live API) | - | - | - | - | ✓ | - | - | - | ✓ |
 | `gemini_chatcompletions` | Google Gemini API (OpenAI-compatible) | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `deepseek` | DeepSeek | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
 | `xai` | xAI | ✓ | ↻ | ↻ | - | - | - | - | - | ✓ |
@@ -91,6 +93,7 @@ Combine a [regional base URL](../get-started/integration-guide#region) with a pa
 | Responses | `/openai_responses/v1/responses` | `Authorization: Bearer <Quilr key>` |
 | Assistants | `/openai_assistants/` | `Authorization: Bearer <Quilr key>` |
 | Realtime | `wss://<base>/openai_realtime/v1/realtime` | `Authorization: Bearer <Quilr key>` |
+| Gemini Live | `https://<base>/vertex_ai` as the google-genai `base_url` (the SDK opens `wss://<base>/vertex_ai/ws/...BidiGenerateContent`) | `x-goog-api-key: <Quilr key>` (the SDK's `api_key`) or `Authorization: Bearer <Quilr key>` |
 | Bedrock Runtime (boto3) | `/bedrock-runtime/model/{model_id}/converse` and related operations | AWS SigV4 with the Quilr key |
 | Vertex AI | `/vertex_ai/` | `Authorization: Bearer <Quilr key>` |
 | Rerank | `/rerank/v2/rerank`, `/rerank/v1/rerank`, `/rerank/rerank` | `Authorization: Bearer <Quilr key>` |
@@ -108,6 +111,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | `openai`, `anthropic_messages`, `sarvam` | API key | API key (`api_key`) | - | Console, API |
 | `openai_responses`, `openai_assistants`, `openai_realtime` | API key | API key | Base URL (`base_url`, default OpenAI) | Console, API |
 | `anthropic`, `gemini_chatcompletions`, `deepseek` | API key | API key | - | Console, API |
+| `gemini_live` | API key | API key (a Gemini API key) | - (the endpoint is fixed: `generativelanguage.googleapis.com`) | Console, API |
 | `xai`, `xai_responses`, `mistral` | API key | API key | - (the endpoint is fixed: `https://api.x.ai/v1` or `https://api.mistral.ai/v1`) | Console, API |
 | `cerebras` | API key | API key | - (the endpoint is fixed: `https://api.cerebras.ai/v1`) | Console, API |
 | `groq` | API key | API key | - (the endpoint is fixed: `https://api.groq.com/openai/v1`) | Console, API |
@@ -129,6 +133,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | same | Service account (`service_account`) | Service account JSON (`service_account_json`) | GCP project ID (the consoles require it; the API falls back to the JSON's `project_id`), GCP region | Console, API |
 | same | Express (`express`) | API key (Gemini API key; calls `generativelanguage.googleapis.com`, no project or region) | - | Management API only |
 | same | Application Default Credentials (`adc`) | GCP project ID. Uses the gateway's own Google identity. | GCP region | Management API only |
+| `vertex_ai_live` | Service account (`service_account`; the console's only option), Application Default Credentials (`adc`) or Express (`express`), with the same fields as `vertex_ai`. API key with a project (`api_key`) is refused: Google's Live API does not accept it. | As for `vertex_ai`, except express: a Vertex express-mode API key sent to `aiplatform.googleapis.com` (not the Gemini API) | GCP region (`gcp_region`, default `us-central1`; not used in express mode): a regional location, or the `us` / `eu` multi-region; `global` does not serve the Live models | Console (service account), API |
 | `oracle`, `oracle_responses` | API key (`api_key`, default) | API key | - | Console, API |
 | same | Gateway user principal (`gateway_user_principal`) | No secret. See [Oracle OCI - Gateway Sign-In Setup](./oracle-oci). | - | Console, API |
 | same | User principal (`user_principal`) | Tenancy OCID (`oci_tenancy_id`), User OCID (`oci_user_id`), Key fingerprint (`oci_fingerprint`), Private key (`oci_private_key`) | Private key passphrase (`oci_private_key_passphrase`) | Console, API |
@@ -1105,6 +1110,42 @@ The Quilr key is accepted, in priority order, as an `Authorization: Bearer` head
 Guardrails are not yet applied to live Realtime events. Session logging (handshake status, byte counts, usage) still runs.
 :::
 
+## Gemini Live API
+
+The Gemini Live API (real-time voice, video and text over a WebSocket, Google's `BidiGenerateContent`) is a passthrough served by `vertex_ai_live` (Vertex AI credentials and a regional location, see below) and `gemini_live` (a Gemini API key). Point the google-genai SDK at the gateway:
+
+```python
+from google import genai
+from google.genai import types
+
+client = genai.Client(
+    vertexai=True,
+    api_key="<Quilr key>",
+    http_options=types.HttpOptions(base_url="https://<base>/vertex_ai", api_version="v1beta1"),
+)
+async with client.aio.live.connect(
+    model="gemini-live-2.5-flash-native-audio",
+    config={"response_modalities": ["AUDIO"]},
+) as session:
+    ...
+```
+
+- Do not set `project` or `location` on the client: with them the SDK fetches its own Google access token and sends it as `Authorization`, which the gateway refuses (the gateway supplies the provider's project and location).
+- The SDK in Gemini API mode (`genai.Client(api_key="<Quilr key>", http_options=types.HttpOptions(base_url="https://<base>/vertex_ai", api_version="v1beta"))`) and the JS SDK (`?key=`) work the same way. Set `api_version="v1beta"` (or `v1alpha`) in Gemini API mode: the Python SDK's default for that mode is `v1`, and Google serves no Live endpoint on `v1`, so the session fails with an upstream HTTP 404 (directly against Google too). The Vertex default, `v1beta1`, works; `v1` works too. A Vertex client with no project, location or API key ("API gateway proxy" mode) sets `base_url` to `wss://<base>/vertex_ai/live` and sends the Quilr key in `http_options.headers`.
+- A `vertex_ai_live` provider needs a service account (or ADC, or an express-mode key) and, except in express mode, a regional location such as `us-central1`, or the `us` / `eu` multi-region (Google keeps processing inside the US or the EU and serves it from `aiplatform.us.rep.googleapis.com` / `aiplatform.eu.rep.googleapis.com`): Google's Live API refuses Vertex API keys, and the `global` location does not serve the Live models. Express mode ignores `gcp_region` and connects to the global host `aiplatform.googleapis.com`. Through the API, set `auth_type` explicitly (`service_account`, `adc` or `express`): an omitted `auth_type` means `api_key`, which is refused. The console creates and edits service-account providers only; manage ADC and express-mode providers through the API (saving the app in the console keeps their stored settings).
+- An app with several Live providers that serve the same model keeps a reconnecting client on the same provider when the client sends a conversation id (`x-conversation-id` header), as for OpenAI Realtime. Without one, each new session may go to any of them.
+- `setup.model` picks the model among the app's Live models. The gateway replaces the caller's project and location with the provider's.
+- Thinking models such as `gemini-3.8-live-extended-thinking` need a thinking level in the session config (`config=types.LiveConnectConfig(..., thinking_config=types.ThinkingConfig(thinking_level="low"))`). Without one, Google closes the session with 1007 `Thinking level must be specified for this model`, relayed as is.
+- Routing groups, fallbacks and routing constraints (for example residency rules on `provider.geo`) do not apply to Gemini Live. A session goes to the provider named by `X-Provider-Label` (or `X-Provider-Name`), whose models must include the session model. Without a header it goes to the Live provider whose selected models list the session model (one at random if several do), else the first Live provider with no model list, primary first.
+- Refusals arrive the way the Live API reports errors: the socket closes with code 1007 (invalid request), 1008 (credential, access, policy or limit) or 1011 (gateway or upstream error), and the reason `<code>: <message>`. A close from Google is relayed with Google's own code and reason (project ids removed), and a lost upstream connection closes with 1011 `upstream_connection_lost`. How the SDK hands it to your code:
+  - **Python** (`google-genai`): `client.aio.live.connect()` and `session.receive()` raise `google.genai.errors.APIError`; `e.code` is the close code and `e.details` the reason (`e.message` is `None`; `str(e)` shows both).
+  - **JavaScript** (`@google/genai`): a refusal before setup completes rejects `ai.live.connect()` with a plain `Error` (`Live connection closed before setup completed (code <code>): <reason>`), and `callbacks.onclose` receives the close event. After setup, a close arrives only through `callbacks.onclose(event)`: read `event.code` and `event.reason` there.
+- Each turn's `usageMetadata` is priced from the model catalog (text, audio and image/video input rates) and charged when the session ends.
+
+:::note Guardrails coverage
+Guardrails are not yet applied to live Gemini Live messages, as for OpenAI Realtime. Session logging (status, message counts, usage) still runs.
+:::
+
 ## Selecting a Provider on Multi-Provider Apps
 
 When an app has several providers that can serve a request, choose one by provider type or label. Without a selector, the gateway uses the one enabled provider that has the requested model; if several have it, one is selected at random.
@@ -1114,6 +1155,9 @@ When an app has several providers that can serve a request, choose one by provid
 | Chat Completions, Anthropic Messages, Vertex AI, Embeddings, Rerank, Responses, Decision models | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Sarvam native (multipart routes: as a form field) | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Realtime | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
+| Gemini Live | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
+
+On Gemini Live, a label (`X-Provider-Label`, or the `provider` / `provider_label` query parameter) wins over a provider type (`X-Provider-Name`) when both are sent.
 
 For apps linked to [platform providers](./providers-and-models), the label is the platform provider's label.
 
