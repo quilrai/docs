@@ -251,7 +251,7 @@ curl https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/gem
 | Transparent background (PNG) | `"background": "TRANSPARENT"` |
 | Layered SVG | `"task": "SVG_LAYERING"`; the answer holds `image/svg+xml` parts and a PNG preview, often 20 to 30 MB in total |
 | Upscaling | `"task": "UPSCALE"` with the target `imageSize` |
-| Size | `"imageSize": "1K"`, `"2K"`, `"4K"` or `"8K"` |
+| Size | `"imageSize": "1K"`, `"2K"` or `"4K"`; `"8K"` on `gemini-nano-banana-3` only |
 
 With `generateContent` the fields go in `generationConfig.imageConfig`, exactly as in Google's API:
 

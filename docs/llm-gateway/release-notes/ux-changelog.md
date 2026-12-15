@@ -13,7 +13,7 @@ Recent interface improvements and quality-of-life changes.
 ## GPT-6.3 Astra and Gemini Nano Banana 3 (2026-12-14)
 
 - **New: `gpt-6.3-astra`.** Priced from the catalog, with audio and video input on the Responses API. Inline audio is covered by attachment scanning
-- **New: `gemini-nano-banana-3` and `gemini-nano-banana-2.1`.** Transparent backgrounds, layered SVG, and 4K and 8K images, priced from the catalog
+- **New: `gemini-nano-banana-3` and `gemini-nano-banana-2.1`.** Transparent backgrounds, layered SVG and 4K images, plus 8K on `gemini-nano-banana-3` only, priced from the catalog
 - **Images in Chat Completions on Vertex AI.** Gemini image models now return the image in `message.images` (`delta.images` when streaming), and accept `modalities`, `image_config` and images to edit. Before, the reply was empty
 - Following a background response with `GET /responses/{id}?stream=true` now streams events as they arrive
 - Details: [Gemini Image Models](../apps-and-providers/provider-support#gemini-image-models), [GPT-6.3 Astra](../apps-and-providers/provider-support#gpt-63-astra)
