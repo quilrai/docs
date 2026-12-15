@@ -242,6 +242,62 @@ curl https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/gem
 | Live sessions | Send 16-bit PCM with its rate in `mimeType` (for example `audio/pcm;rate=16000`). A session that asks for `AUDIO` responses is closed by Google with 1007. |
 | Vertex AI | Not supported yet: Vertex AI serves these models only in the `us` and `eu` multi-regions, which the `vertex_ai` provider type cannot use. |
 
+## Gemini Image Models
+
+`gemini-nano-banana-3` (and `gemini-nano-banana-2.1`) generate and edit images on a `vertex_ai` provider set to the `global` region, or on a paid Gemini API key. Enable the model on the provider before you call it.
+
+| Feature | `imageConfig` value |
+|---------|---------------------|
+| Transparent background (PNG) | `"background": "TRANSPARENT"` |
+| Layered SVG | `"task": "SVG_LAYERING"`; the answer holds `image/svg+xml` parts and a PNG preview, often 20 to 30 MB in total |
+| Upscaling | `"task": "UPSCALE"` with the target `imageSize` |
+| Size | `"imageSize": "1K"`, `"2K"`, `"4K"` or `"8K"` |
+
+With `generateContent` the fields go in `generationConfig.imageConfig`, exactly as in Google's API:
+
+```bash
+curl https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/gemini-nano-banana-3:generateContent \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"contents": [{"role": "user", "parts": [{"text": "A flat icon of a blue sailboat"}]}],
+       "generationConfig": {"responseModalities": ["TEXT", "IMAGE"], "imageConfig": {"background": "TRANSPARENT"}}}'
+```
+
+With Chat Completions on a `vertex_ai` provider, send the same fields in `image_config`. The image comes back as a data URL in `choices[0].message.images[]`, or in `delta.images[]` when streaming:
+
+```python
+reply = client.chat.completions.create(
+    model="gemini-nano-banana-3",
+    messages=[{"role": "user", "content": "A flat icon of a blue sailboat"}],
+    modalities=["text", "image"],
+    extra_body={"image_config": {"aspect_ratio": "16:9", "image_size": "4K", "background": "transparent"}},
+)
+url = reply.choices[0].message.images[0]["image_url"]["url"]
+```
+
+| Topic | Gemini image models |
+|-------|---------------------|
+| Editing | Send the source image as an `image_url` part with a base64 data URL. To keep editing, send the previous assistant message back with its `images`. |
+| Other client APIs | Anthropic Messages and OpenAI Responses clients do not receive the generated image. Use `generateContent` or Chat Completions. |
+| Billing | `gemini-nano-banana-3`: $1.50 per million input tokens, $7.50 text and thinking output, $30 image output. An image is 1,120 tokens at 1K, 1,680 at 2K, 3,780 at 4K and 11,340 at 8K. Google Search grounding is billed per search query. |
+| Unsupported | `temperature` is refused by the model with a `400`. |
+
+## GPT-6.3 Astra
+
+`gpt-6.3-astra` works on Chat Completions and on the Responses API (`openai` and `openai_responses` providers). Audio, video and persistent mode are Responses features.
+
+| Feature | Request |
+|---------|---------|
+| Audio input | `{"type": "input_audio", "audio_url": "data:audio/mpeg;base64,..."}`, or `file_id` for an uploaded file |
+| Video input | `{"type": "input_video_reference", "execution": "server", "file_id": "..."}` and `{"type": "video_read", "execution": "server"}` in `tools` |
+| Persistent mode | `"background": true` and `"reasoning": {"experimental": {"persistent": {"deadline": "24h"}}}` and `{"type": "clock"}` in `tools`, without `reasoning.effort` |
+
+| Topic | GPT-6.3 Astra |
+|-------|---------------|
+| Following a long run | `GET /openai_responses/v1/responses/{id}?stream=true&starting_after=<sequence number>` resumes the event stream. `GET` without `stream` returns the current status. |
+| Guardrails | Audio sent as a data URL is checked by attachment scanning. Files given by id cannot be read by the gateway and follow the app's setting for unscannable attachments. The output of a background response is not scanned when it is fetched later. |
+| Cost | $8 per million input tokens ($0.40 cached) and $40 output; above 272,000 input tokens $16 and $60. Priority is 2x. Flex and Ultrafast are not available. A background request is logged when it is submitted, with an estimated input cost; its final usage is not in the log yet. |
+| Effort limits | Persistent mode has no effort setting. When a person's self-service profile limits reasoning effort below `max`, the request runs at that limit without persistent mode. |
+
 ## Sarvam Speech and Text
 
 Native routes accept and return Sarvam's own formats. Auth: `Authorization: Bearer`, `api-key` or `api-subscription-key`, each with the Quilr key.
