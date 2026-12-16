@@ -10,6 +10,16 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## Separate permissions for viewing, running and reviewing Red Teaming (2026-12-16)
+
+- Red Teaming has its own three permissions in Roles & Permissions: **View Red Teaming**, **Run Red Teaming scans** and **Review Red Teaming findings**. They also cover Threat Modeling, Drift & Bias runs and MCP scans
+- Before, viewing needed the detection-model read permission and every action needed the detection-model create permission, so anyone who could write detection models could also launch scans and decide findings
+- **View** shows assessments, runs, findings, schedules and reports. **Run** launches, cancels and schedules scans and manages targets, connectors and custom attacks. **Review** marks a finding false positive, dismisses it or reopens it
+- A permission does not include another: someone who reviews findings also needs **View**
+- Existing roles keep what they could do. Roles with detection-model read were given **View**, and roles with detection-model create were given **Run** and **Review**. The change is in your Roles & Permissions history and audit trail, one entry per role
+- The pages only offer the actions your role allows. For example, a view-only role sees results without the New assessment cards or the review buttons
+- Organizations still on legacy roles are not affected
+
 ## Test chat agents that run on Socket.IO (2026-12-01)
 
 - A new **Socket.io** option sits next to WebSocket endpoint. Use it for a chatbot that runs on Socket.IO, and set its namespace, the event to send messages on, and the events it replies on
