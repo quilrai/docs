@@ -82,8 +82,8 @@ export default function Hooks() {
   return (
     <div className={styles.stack}>
       <p className={styles.noticeInline}>
-        Hooks apply while the Policy Engine is on for the LLM Gateway. Writes and test calls need <code>hooks:write</code>;
-        reads, the field catalog and previews need <code>read</code>. Each write publishes one policy revision. Create a
+        Hooks apply while the Policy Engine is on for the LLM Gateway. Use <code>hooks:write</code> for configuration, tests and recovery jobs.
+        Use <code>read</code> for previews, the field catalog, stats, delivery history and job progress. Create a
         new pre_call or post_call hook in <code>observe</code> mode first.
       </p>
       <Tabs label="Hooks area" value={view} onChange={(v) => setParam('view', v)} tabs={TABS} />
@@ -99,6 +99,7 @@ function HookExtras({ id, resource }) {
   const open = useOpen();
   const [stats, setStats] = useState(null);
   const action = useAction();
+  const delivery = stats?.scope === 'cluster' ? stats.cluster : stats?.export;
   const family = resource?.match?.api_families?.[0] || 'openai.chat_completions';
   return (
     <div className={styles.subPanel}>
@@ -128,7 +129,7 @@ function HookExtras({ id, resource }) {
             })
           }
         >
-          <Activity size={13} aria-hidden /> Status on this server
+          <Activity size={13} aria-hidden /> Hook status
         </Btn>
         <Btn onClick={() => open('POST', '/controls/hooks/preview', { body: { hook: previewBody(resource), api_family: family } })}>
           <Eye size={13} aria-hidden /> Preview the call
@@ -145,8 +146,15 @@ function HookExtras({ id, resource }) {
           <KeyValue
             items={[
               ['Stage', fmt(stats.stage)],
-              ['Circuit breaker', stats.breaker_open ? <Pill tone="warn">open</Pill> : <Pill tone="ok">closed</Pill>],
-              ['Export queue', stats.export ? `${fmt(stats.export.queued)} queued, ${stats.export.healthy ? 'healthy' : 'unhealthy'}` : '-'],
+              ...(stats.stage === 'on_complete'
+                ? [
+                    ['Delivery mode', stats.export?.delivery_mode ?? 'Unknown'],
+                    ['Queued', delivery?.queued == null ? 'Unknown' : fmt(delivery.queued)],
+                    ['Delivery health', delivery?.paused_gone ? 'Paused (HTTP 410)' :
+                      delivery?.healthy == null ? 'Unknown' : delivery.healthy ? 'Healthy' : 'Unhealthy'],
+                  ]
+                : [['Circuit breaker', stats.breaker_open == null ? 'Unknown' :
+                    stats.breaker_open ? <Pill tone="warn">open</Pill> : <Pill tone="ok">closed</Pill>]]),
             ]}
           />
           <JsonView value={stats} maxHeight={260} />

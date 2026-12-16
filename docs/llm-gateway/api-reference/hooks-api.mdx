@@ -13,9 +13,9 @@ import {ApiReference} from '@site/src/components/ManagementApi';
 
 # Hooks API
 
-**Call your own API on gateway traffic.** A hook sends selected request details to an HTTPS endpoint you run. Your endpoint can allow, flag or block the request before the model is called, check the response before it is returned, or receive every finished request in batches for your own logging, billing or analytics. You decide which fields are sent, and how the call and its reply look.
+**Call your own API on gateway traffic.** A hook sends selected request details to an HTTPS endpoint you run. Your endpoint can allow, flag or block the request before the model is called, check the response before it is returned, or receive matching finished requests in batches for your own logging, billing or analytics. You decide which fields are sent, and how the call and its reply look.
 
-Hooks are created and changed only through the Management API. The console lists them read-only under **Settings > AI Gateway > LLM Gateway > Management API > Configured hooks**. Try every operation in the [Management API playground](/llm-gateway-management-playground?tab=hooks).
+Use the Management API to configure hooks, inspect deliveries and run recovery jobs. The console lists hooks read-only under **Management API > Hooks**. You can preview a configuration and test your endpoint in the [Management API playground](/llm-gateway-management-playground?tab=hooks).
 
 | Stage | When it runs | What your endpoint can do | Requests |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ app: support-bot   user: dana@example.com`,
       {
         label: "After the response",
         stages: [
-          { label: "on_complete hooks", items: ["One record per request", "Batched POST to your API", "Retried, never blocks"] },
+          { label: "on_complete hooks", items: ["One record per request", "Batched POST to your API", "Never blocks the client"] },
         ],
       },
     ],
@@ -81,13 +81,13 @@ Hooks run on these client APIs, and you can narrow a hook to some of them with `
 | Bedrock Converse | `bedrock.converse` |
 | Bedrock InvokeModel | `bedrock.invoke` |
 
-Other routes (embeddings, audio, Realtime, Assistants and provider passthrough routes) do not run hooks.
+Other routes (embeddings, `/sdk/v1/check`, audio, Realtime, Assistants and provider passthrough routes) do not run hooks.
 
 ## Before you start
 
 - **The Policy Engine must be on** for the LLM Gateway. While it is off, every call answers `409 policy_not_enabled`.
-- **Scopes:** `hooks:write` to create, change, delete and test hooks; `read` to list and read them, read the field catalog, preview a draft and read stats. See [Scopes](./management-api#scopes).
-- Writes follow the same rules as the other controls: content-idempotent PUT, `If-Match` ETags, `If-None-Match: *` to create only, `?dry_run=true`, a JSON merge-patch PATCH, and one policy revision per write. See [Writes, versions and idempotency](./routing-and-failover-api#writes-versions-and-idempotency).
+- Use `hooks:write` to configure and test hooks or start, resume and cancel recovery jobs. Use `read` to preview hooks, read the field catalog and inspect stats, delivery history and jobs. See [Scopes](./management-api#scopes).
+- Hook configuration changes publish policy revisions. Tests and recovery jobs leave the policy unchanged. See [Writes, versions and idempotency](./routing-and-failover-api#writes-versions-and-idempotency) for ETags, merge patches and configuration dry runs.
 - **Start in observe mode.** A new `pre_call` or `post_call` hook in `mode: "observe"` logs its decisions without enforcing them. Switch to `enforce` once the decisions look right. Saving a new enforcing hook returns the warning `hook_enforcing_without_observe`.
 
 ## The hook resource
@@ -123,7 +123,7 @@ A hook is one resource under `/controls/hooks/{id}`. This hook checks every Chat
 | `stream_mode` | `post_call` only: `skip` (the default and only value). Streaming requests never run `post_call` hooks. |
 | `enabled` | `true` (default) or `false`. A disabled hook stays saved and never runs. |
 | `description` | Up to 500 characters. |
-| `scope` | `apps`, `app_tags`, `smart_groups`, `users`. Every non-empty list must match; empty lists do not restrict. |
+| `scope` | `apps`, `app_tags`, `smart_groups`, `users`, `agents`, `agent_groups` and `agent_families`. Every non-empty list must match. An agent family can include a surface, such as `custom/cli`. Missing agent identity cannot satisfy an agent filter. |
 | `all_apps` | Set `true` to leave `scope` empty and apply the hook to every app (otherwise `422 hook_scope_required`). |
 | `match` | `api_families` (see above) and `requested_models`. Empty lists match everything. |
 | `secrets` | Named values used in headers, query values, auth and signing. Write-only. See [Security](#security). |
@@ -173,11 +173,11 @@ Every hook call also carries these headers from the gateway:
 | `X-Quilr-Hook` | `<hook id>; stage=<stage>; rev=<version>`. `rev` changes whenever the hook's configuration changes. |
 | `X-Quilr-Hook-Request` | Loop marker. See [Security](#security). |
 | `User-Agent` | `Quilr-LLM-Gateway-Hooks/1` |
-| `Idempotency-Key` | Export batches only: the same value when the same batch is retried. |
+| `Idempotency-Key` | Export batch identifier. Use the per-record `event_id` for deduplication. |
 
 ### Client headers
 
-`send.request_headers` forwards headers the client sent: up to 50 names or prefixes ending in `*` (for example `x-team-*`). They appear under `request_headers` in the Quilr envelope. Credential and identity headers (`Authorization`, API key headers, cookies, identity headers) and `X-Quilr-*`, `X-Amz-*` and `X-Forwarded-*` headers are never sent.
+`send.request_headers` forwards headers the client sent: up to 50 names or prefixes ending in `*` (for example `x-team-*`). They appear under `request_headers` in the Quilr envelope. Credential and identity headers (`Authorization`, API key headers, cookies, identity headers) and `X-Quilr-*`, `X-Amz-*` and `X-Forwarded-*` headers are never sent. The same restrictions apply to templates and wildcard selections. Infrastructure headers such as `Via`, `CF-Ray`, `X-Envoy-*`, `X-Amzn-Trace-Id`, `X-Azure-FDID` and `X-Original-Host` are excluded.
 
 ### Auth presets
 
@@ -233,6 +233,8 @@ function verify(body, header, key, toleranceS = 300) {
 
 Sign over the raw body bytes you received, before any JSON parsing. With a `prefix`, strip it from `v1` first.
 
+For key rotation, define a second key in `secrets` and set `signing.secret` to its name. Set `signing.previous_secret` to the original key name and `signing.previous_until` to an expiry in Unix seconds. Until expiry, the old signature is also sent in `X-Quilr-Previous-Signature`. Update the receiver to accept the new signature before expiry, then remove both rotation fields and the old secret. With `export.gzip: true`, batches of at least 1024 bytes use `Content-Encoding: gzip`. Verify signatures on the compressed bytes before decompression.
+
 ### Body
 
 `endpoint.body.format` (and `export.record.format` for `on_complete`) chooses the body:
@@ -269,12 +271,12 @@ The Quilr envelope of a `pre_call` call:
 }
 ```
 
-- `body` is the client's body exactly as it was received, before any Quilr redaction. A body that is not JSON (some Bedrock InvokeModel bodies) is base64 text with `"body_encoding": "base64"`.
-- `body_omitted` is `null` when the body is included, `"not_requested"` with `send.body: "none"`, or `"too_large"` when it exceeded `send.max_body_bytes`.
-- `response_body` (`post_call` and `on_complete` with `send.response_body: true`) is the response exactly as it is sent to the client. A response that is not JSON is base64 text with `"response_body_encoding": "base64"`.
-- `response_body_omitted` is `null` when the response body is included, `"not_requested"`, `"too_large"`, or `"stream"` (streaming responses never carry a body).
+- `body` is the request content selected by `send.body`. A body that is not JSON (some Bedrock InvokeModel bodies) is base64 text with `"body_encoding": "base64"`.
+- `body_omitted` is `null` when the body is included, `"not_requested"` with `send.body: "none"`, or `"too_large"` when it exceeded `send.max_body_bytes`. A missing processed request gives `redacted_copy_unavailable`. Other missing copies give `not_captured`.
+- `response_body` (`post_call` and `on_complete` with `send.response_body: true`) is the buffered response sent to the client. Streams omit the raw body. A response that is not JSON is base64 text with `"response_body_encoding": "base64"`.
+- `response_body_omitted` is `null` when the response body is included, `"not_requested"`, `"too_large"`, `"not_captured"`, or `"stream"` (streams omit the raw body).
 - `request_headers` is present only when `send.request_headers` is set.
-- `metadata` holds the selected fields, nested by their dotted path. A field with no value is `null`, never invented.
+- `metadata` holds the selected fields, nested by their dotted path. Unavailable values can be null. The gateway omits scan status fields when the scan did not run.
 
 ## Choose the fields
 
@@ -285,8 +287,10 @@ The Quilr envelope of a `pre_call` call:
 | `preset` | `minimal`, `standard` (default), `full_export` or `empty`. |
 | `include` | Extra fields: exact paths, or `prefix.*` for every non-sensitive field under a prefix (for example `user.*`). |
 | `exclude` | Fields to drop from the preset, exact or `prefix.*`. |
-| `body` | `as_received` (default for `pre_call` and `post_call`) or `none` (default for `on_complete`). |
-| `response_body` | Send the response the client receives. `post_call` (default `true`) and `on_complete` (default `false`); non-streaming requests only. |
+| `body` | `as_received` (default for `pre_call` and `post_call`) or `none` (default for `on_complete`). Exports also support `redacted`, `true` and `false`. |
+| `include_blocked` | Include matching early denials in exports. Default `false`. |
+| `include_blocked_body` | Also capture early denial bodies under the configured body mode. Default `false`. |
+| `response_body` | Include the buffered response for `post_call` (default `true`) and `on_complete` (default `false`). For `on_complete`, also include reply text and tool calls on both streams and buffered requests. |
 | `request_headers` | Client headers to forward (see [Client headers](#client-headers)). |
 | `max_body_bytes` | Largest body sent, 1 KB to 4 MB (default 1 MB). Applies to the request body and the response body separately. |
 | `on_oversize` | When the body is larger: `send_without_body` (default; `body_omitted: "too_large"`), `skip_hook` (the hook does not run; call hooks) or `apply_on_failure` (the hook's `on_failure` applies; call hooks). |
@@ -316,7 +320,9 @@ The Quilr envelope of a `pre_call` call:
 | `client.agent.name`, `.version`, `.confidence` | string | all | Detected agent or SDK, for example `claude-code`, and how confident the detection is. |
 | `client.session_ids` | object | all | Session, conversation and trace ids the agent sent. |
 | `client.headers` | object | all | Known client headers after masking (credentials never included). |
-| `conversation.id` | string | all | Conversation or session id the client sent. |
+| `conversation.id`, `conversation.source` | string | all | Client conversation or session ID and the source that supplied it. |
+| `model.canonical` | string | `on_complete` | Pricing catalog key, or `null` for an unknown model. |
+| `started_at`, `completed_at` | string | `on_complete` | UTC request start and completion, also present on the envelope. |
 | `smart_groups.names`, `smart_groups.all` | list | all | Every Smart Group the user belongs to, as names or `{name, display_name}`. |
 | `app.name`, `app.display_name` | string | all | The app's key name (what scopes use) and console name. |
 | `app.key_id`, `app.tags` | string, list | all | Id of the credential presented, and the app's tags. |
@@ -327,12 +333,12 @@ The Quilr envelope of a `pre_call` call:
 | `policy.revision` | number | all | Policy revision serving the request. |
 | `key.self_service` | object | all | Personal key id and name, when the request used one. |
 | `identity.jwt_claims` | object | all | Captured identity-token claims. **Sensitive.** |
-| `quilr.status` | string | all | Whether Quilr's request checks ran: `ran`, `not_run`, or `not_run_cache_hit` (a response-cache hit skips them). |
+| `quilr.status` | string | all | Set to `ran` for completed request checks. Otherwise omitted. |
 | `quilr.categories` | list | all | Category ids Quilr detected in the request, for example `["data_risk_category_pii"]`. `null` when `quilr.status` is not `ran`. |
 | `quilr.action` | string | all | What Quilr did with the request: `Allow`, `Block_Prompt`, `Anonymize_Prompt`, or `failed` (findings in monitor-only categories). `null` when the checks did not run. |
 | `quilr.entities` | list | all | Detected values in the request, `[{category, subcategory, value, offsets}]` (`subcategory` and `offsets` when known), at most 200. **Sensitive.** |
 | `budgets` | list | all | Budgets that matched at admission: `[{id, name, metric, window, limit, used, remaining, unit}]`. See below. `null` when no budget matched. |
-| `quilr.response_status` | string | `post_call`, `on_complete` | Whether Quilr's response checks ran (same values as `quilr.status`). |
+| `quilr.response_status` | string | `post_call`, `on_complete` | Set to `ran` for completed response checks. Otherwise omitted. |
 | `quilr.response_categories` | list | `post_call`, `on_complete` | Category ids Quilr detected in the response. |
 | `quilr.response_action` | string | `post_call`, `on_complete` | What Quilr did with the response (same values as `quilr.action`). |
 | `quilr.response_entities` | list | `post_call`, `on_complete` | Detected values in the response (same shape as `quilr.entities`). **Sensitive.** |
@@ -340,7 +346,12 @@ The Quilr envelope of a `pre_call` call:
 | `outcome.error_type` | string | `on_complete` | Error type, when the request failed or was blocked. |
 | `outcome.blocked_by` | string | `on_complete` | `quilr`, `hook`, `gateway` or `provider`; `null` when not blocked. |
 | `usage` | object | `post_call`, `on_complete` | `input_tokens`, `output_tokens`, `source` and a breakdown. |
-| `cost` | object | `on_complete` | Priced cost (`null` when unpriced). |
+| `cost` | object | `on_complete` | Cost in millionths of USD, pricing status and source. Can be `null` when unavailable. |
+| `conversation.parent_session_id`, `conversation.turn_id` | string | `on_complete` | Client identifiers when available. |
+| `outcome.stream_state`, `outcome.provider_error_code` | string | `on_complete` | Final stream state and bounded provider error code. |
+| `latency_ms.first_chunk`, `latency_ms.last_chunk`, `latency_ms.streaming` | number | `on_complete` | First and last chunk offsets from request start and the interval between them. |
+| `tool_results` | list | `on_complete` | With request capture, up to 256 trailing results on the next request. Join `tool_call_id` to the earlier response call's `id`. Unknown `is_error` is null. |
+| `retry_cost` | object | `on_complete` | `known_usd` for failed attempts and `unknown_spend` when some costs are unknown. |
 | `latency_ms.total`, `latency_ms.first_response` | number | `on_complete` | Total gateway latency and time to the first response byte. |
 | `cache_hit` | boolean | `post_call`, `on_complete` | Served from the response cache. |
 | `failover` | object | `on_complete` | Failover attempts and outcome. |
@@ -412,14 +423,14 @@ Paths start with `$` and use dotted keys, `[n]` and at most one `[*]`. A mapped 
 
 ### What the client sees when a hook blocks
 
-The client gets `403` with code `external_hook_blocked`, the hook id and the request id, in its own API's error format, plus the `x-quilr-request-id` header. A `pre_call` block of a streaming request is returned before the stream starts.
+The client gets `403` with code `external_hook_blocked`, the request id, in its own API's error format, plus the `x-quilr-request-id` header. A `pre_call` block of a streaming request is returned before the stream starts.
 
 | Client API | Body |
 | --- | --- |
-| OpenAI Chat Completions, Responses | `{"error": {"message": "...", "type": "permission_error", "param": null, "code": "external_hook_blocked", "hook": "acme-guard", "request_id": "req_8f2c"}}` |
-| Anthropic Messages | `{"type": "error", "error": {"type": "permission_error", "message": "..."}, "request_id": "req_8f2c", "quilr": {"code": "external_hook_blocked", "hook": "acme-guard"}}` |
-| Gemini generateContent | `{"error": {"code": 403, "message": "...", "status": "PERMISSION_DENIED", "details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "external_hook_blocked", "domain": "quilr.ai", "metadata": {"hook": "acme-guard", "request_id": "req_8f2c"}}]}}` |
-| Bedrock Converse, InvokeModel | `{"message": "...", "code": "external_hook_blocked", "hook": "acme-guard", "request_id": "req_8f2c"}` with `x-amzn-ErrorType: AccessDeniedException` |
+| OpenAI Chat Completions, Responses | `{"error": {"message": "...", "type": "permission_error", "param": null, "code": "external_hook_blocked", "request_id": "req_8f2c"}}` |
+| Anthropic Messages | `{"type": "error", "error": {"type": "permission_error", "message": "..."}, "request_id": "req_8f2c", "quilr": {"code": "external_hook_blocked"}}` |
+| Gemini generateContent | `{"error": {"code": 403, "message": "...", "status": "PERMISSION_DENIED", "details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "external_hook_blocked", "domain": "quilr.ai", "metadata": {"request_id": "req_8f2c"}}]}}` |
+| Bedrock Converse, InvokeModel | `{"message": "...", "code": "external_hook_blocked", "request_id": "req_8f2c"}` with `x-amzn-ErrorType: AccessDeniedException` |
 
 `message` is your `user_message`. A `pre_call` block stops the request before the model call, so no tokens are used. A `post_call` block replaces a response the model already produced: those tokens are used and billed.
 
@@ -432,11 +443,17 @@ The client gets `403` with code `external_hook_blocked`, the hook id and the req
 
 A call fails on a timeout, a connection error (connecting is retried once within the timeout), a non-`2xx` or unreadable reply, a reply over 64 KB or nested deeper than 32 levels, or a hook that cannot run (for example its secrets cannot be read). The failure is recorded with an error code and `on_failure` applies. When a failure is allowed through, the response is not stored in the response cache.
 
-**Circuit breaker.** After 5 consecutive failures on a gateway server, the hook is skipped there for 30 seconds and its `on_failure` applies without a call. Then one call probes the endpoint; success closes the breaker. `GET /controls/hooks/{id}/stats` reports whether it is open on the server that answers.
+**Circuit breaker.** After 5 consecutive failures within the same breaker scope, the hook is skipped there for 30 seconds and its `on_failure` applies without a call. Then one call probes the endpoint; success closes the breaker. `GET /controls/hooks/{id}/stats` reports whether the breaker is open when its state is available.
 
 ## on_complete export
 
 An `on_complete` hook delivers one record per finished request to `export.url`, in batches. Records cover requests that reached the hook stage (after access, routing, limits and Quilr's request checks), including requests a hook blocked and requests the provider failed.
+
+For `on_complete`, request capture is off by default. Set `send.body: true` to enable it. New hooks use `redacted` and existing hooks with capture enabled keep their current mode. Set `"body":"as_received"` explicitly for the original client content, or `"body":"redacted"` for the processed request after configured checks. Redacted capture requires a processed copy from DLP. Saving a hook in this mode returns a `hook_redacted_body_requires_dlp` warning. Redaction is best effort. A processed copy can still contain sensitive content. When a processed copy is unavailable, the gateway omits the body with `body_omitted: "redacted_copy_unavailable"`. This setting applies to the request body only. Headers, findings, replies and tool arguments have independent controls.
+
+Set `send.include_blocked: true` to include matching early identity, access, model, rate-limit, attachment and request DLP rejections after the gateway verifies the tenant. Invalid API keys without a trusted tenant are excluded. The standard record adds `denial.stage`, `denial.code` and `denial.status`. Early denials can lack later request details. Their bodies require both `send.include_blocked_body: true` and request capture. For example, use `"send":{"body":"redacted","include_blocked":true,"include_blocked_body":true}`. When request DLP blocks before rewriting, the redacted body contains a single masked turn with `[REDACTED]`. Earlier denials can lack a safe copy.
+
+Here is a metadata-only export.
 
 ```json
 {
@@ -465,7 +482,13 @@ Your endpoint receives a `POST` with `{"records": [...]}`. Each record is the Qu
       "hook": "warehouse-export",
       "request_id": "req_8f2c",
       "tenant_id": "tenant_sample",
+      "hook_revision": "bf76a230",
+      "event_id": "8aa9e62af184b75b7afa9d1e6c2a7780445db4df55fd3ad1d60235a6ff00b36c",
+      "attempt": 1,
+      "source": "live",
       "timestamp": "2026-11-04T10:15:03.020Z",
+      "started_at": "2026-11-04T10:15:02.198Z",
+      "completed_at": "2026-11-04T10:15:03.018Z",
       "api_family": "openai.chat_completions",
       "endpoint": "/openai_compatible/v1/chat/completions",
       "stream": false,
@@ -473,10 +496,10 @@ Your endpoint receives a `POST` with `{"records": [...]}`. Each record is the Qu
       "body_omitted": "not_requested",
       "metadata": {
         "app": {"name": "support-bot"},
-        "model": {"requested": "gpt-4.1", "target": "gpt-4.1"},
+        "model": {"requested": "gpt-4.1", "target": "gpt-4.1", "canonical": "gpt-4.1"},
         "outcome": {"status": 200, "error_type": null, "blocked_by": null},
         "usage": {"input_tokens": 12, "output_tokens": 40, "source": "provider"},
-        "cost": {"total_usd": 0.0004},
+        "cost": {"usd_micros": 400, "status": "priced", "price_source": "catalog"},
         "latency_ms": {"total": 820, "first_response": 310}
       }
     }
@@ -486,16 +509,180 @@ Your endpoint receives a `POST` with `{"records": [...]}`. Each record is the Qu
 
 | Setting | Values |
 | --- | --- |
+| `export.gzip` | Set to `true` to compress batches of at least 1024 bytes before signing. |
 | `export.batch_size` | 1 to 1000 records, default 100. |
 | `export.flush_ms` | 250 to 60000, default 5000. A partly filled batch is sent after this time. |
 | `export.max_batch_bytes` | 64 KB to 8 MB, default 4 MB. |
 | `export.record` | `{"format": "quilr"}` (default) or `{"format": "template", "template": {...}}`. |
 
-- **Delivery:** any `2xx` within 30 seconds delivers the batch. Each batch is tried up to 3 times with the same `Idempotency-Key`, so deduplicate on it.
-- **While your endpoint is down:** after a batch fails all its tries, the hook is unhealthy. The gateway keeps only the latest 100 records for it and sends one probe batch every 30 seconds; when one succeeds, normal delivery resumes.
-- **Retention:** at most 50,000 records or 256 MB are queued per hook on each gateway server; the oldest are dropped first. Deleting a hook drops its queued records.
-- **Bodies:** set `send.body: "as_received"` to include the request body, and `send.response_body: true` to include the response body of non-streaming requests (`response_body_omitted: "stream"` for streams).
-- `GET /controls/hooks/{id}/stats` shows the queue on the server that answers: `healthy`, `queued`, `queued_bytes`, `delivered`, `dropped`, `failed_batches`, `last_error` and `last_success`.
+### Receiving batches
+
+Return a small `2xx` response within 30 seconds only after durably accepting **every record** in a batch. A `204` with no body works. The gateway can resend records after a lost acknowledgment, a restart or a recovery job. Use `event_id` as your unique key when inserting records. For an intentional backfill into an existing dataset, upsert by the same key so that replaying usage does not double your totals.
+
+| Field | Meaning |
+| --- | --- |
+| `event_id` | Stable across delivery, retry and reconstruction for the same tenant, hook ID and request ID. |
+| `attempt` | One-based attempt within the delivery sequence. A new backfill can restart the count. |
+| `source` | `live`, `recovery`, `redelivery` or `backfill`. A retry keeps the source of its delivery sequence. |
+
+In the default format these fields appear on each live delivery record. Custom templates keep their own shape. Read the corresponding entry in the batch's `record_metadata` array by position. The HTTP `Idempotency-Key` covers a batch and can change on retry or regrouping.
+
+### Handle delivery failures
+
+Durable delivery is at least once. Records can arrive out of order.
+
+| Receiver result | What happens |
+| --- | --- |
+| Timeout or temporary failure | The gateway retries with exponential backoff and jitter. It honors `Retry-After` up to 15 minutes. Changing the destination clears the delay. |
+| `400`, `413` or `422` | The gateway splits the batch. An individually rejected or oversized record moves to `failed` so other records can proceed. |
+| Repeated `5xx` without a retry delay | The gateway tries smaller batches. An isolated record remains retryable. If both halves fail, the hook backs off. |
+| `410 Gone` | Delivery pauses while retention continues. Correct the URL or request an immediate retry for a retrying event. |
+
+- Disabling a hook pauses pending deliveries and stops new capture. Re-enabling resumes the retained backlog. Retention continues during a pause. Deletion discards queued records. Changing the URL redirects pending live records to the new destination, including records collected under earlier body settings. Review the queue before changing destinations.
+
+The queue defaults to seven days, 50,000 records and 256 MiB per hook per server. Capacity pressure can evict older records sooner. Until an attempt fails, the encrypted payload stays in the local queue. After failure, shared storage can keep an encrypted copy for up to 30 days by default. Acknowledgment retires the payload. Physical cleanup occurs asynchronously. Delivery history keeps the latest status and individual attempts for up to 90 days. Tenant retention can shorten these windows.
+
+**Check the delivery mode** in `GET /controls/hooks/{id}/stats`. If `export.delivery_mode` is `memory_only`, each batch gets one attempt without durable retries. The save response includes a `hook_memory_only` warning.
+
+| Warning reason | Cause |
+| --- | --- |
+| `retention_redactions` | The tenant retention policy includes a redaction rule. |
+| `zero_retention` | A retention rule prohibits storage for a data class. |
+| `policy_lookup_failed` | The gateway could not read the retention policy. |
+
+When `export.delivery_history` is true, the gateway can retain outcomes without content. Otherwise, history-based alerts cannot see these events.
+
+Automatic recovery checks for stale pending work and missing delivery entries only in the originating deployment. Events with unknown ownership require manual recovery. It uses a retained record when available and can reconstruct eligible missing entries from request logs when the hook revision matches. Records are written asynchronously. A crash before persistence, retention limits or missing request logs can leave gaps. Use the delivery history and backfill tools to investigate.
+
+### Python receiver example
+
+Use this configuration to receive assistant replies and tool calls for both streaming and buffered requests. Replace the example URL and signing key. Set `send.body` to `"redacted"` as well if you need the processed request and have request DLP enabled.
+
+```json
+{
+  "stage": "on_complete",
+  "scope": {"apps": ["support-bot"]},
+  "secrets": {"signing_key": "replace_with_your_signing_key"},
+  "export": {
+    "url": "https://ingest.example.com/quilr/requests",
+    "signing": {"secret": "signing_key"},
+    "gzip": true
+  },
+  "send": {"preset": "standard", "response_body": true}
+}
+```
+
+Pass the original HTTP body bytes, the `X-Quilr-Signature` and `Content-Encoding` headers, the signing key as bytes and a SQLite connection. Limit the incoming request size and disable automatic request decompression. Return a non-2xx response on exceptions. The upsert uses SQLite JSON functions to replace a reconstructed copy if the original arrives later.
+
+```python
+import gzip, hashlib, hmac, io, json, re, time
+
+def receive(raw, signature, encoding, secret, db):
+    match = re.fullmatch(r"t=([0-9]{1,12}),v1=([0-9a-f]{64})", signature or "")
+    if not match or abs(time.time() - int(match[1])) > 300:
+        raise ValueError("Missing or stale signature")
+    signed = match[1].encode() + b"." + raw
+    expected = hmac.new(secret, signed, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, match[2]):
+        raise ValueError("Invalid signature")
+    if encoding == "gzip":
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+            raw = stream.read(8 * 1024 * 1024 + 1)
+    elif encoding:
+        raise ValueError("Unexpected encoding")
+    if len(raw) > 8 * 1024 * 1024:
+        raise ValueError("Batch too large")
+    with db:
+        db.execute("CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY NOT NULL, record TEXT)")
+        for record in json.loads(raw)["records"]:
+            db.execute("""
+                INSERT INTO events VALUES (?, ?)
+                ON CONFLICT(id) DO UPDATE SET record = excluded.record
+                WHERE json_extract(events.record, '$.reconstructed') = 1
+                  AND coalesce(json_extract(excluded.record, '$.reconstructed'), 0) = 0
+            """,
+               (record["event_id"], json.dumps(record)))
+    return 204
+```
+
+### Inspect and recover exports
+
+Read `GET /stats` under the hook path first. In shared mode (`scope: "cluster"`), `cluster` gives counts by delivery state, oldest pending age in seconds, and last success from retained history. A null value means history is empty or unavailable. The gateway omits health when it cannot assess it. `healthy` is false for any retrying record, a pending backlog at least five minutes old, or any failed, dropped or expired record in the last five minutes. Check `paused_gone` for a pause following HTTP 410. In standalone mode (`scope: "node"`), `export` reflects the responding server.
+
+Use the following paths under `/controls/hooks/{id}` for an `on_complete` hook. Reads require `read` and starting, resuming or cancelling jobs requires `hooks:write`. Delivery history updates asynchronously. It excludes request and response bodies.
+
+| Method and suffix | Purpose |
+| --- | --- |
+| `GET /deliveries` | List current delivery states by latest update first. Filter by `status`, `request_id`, `start`, `end`. The response includes `total` and `next_cursor`. Pass that value as `cursor` until it is null. Use `limit` (default 100, maximum 1000). Offset remains available without a cursor. |
+| `GET /deliveries/{event_id}` | Inspect timestamps, next retry, source, error code and `attempt_history` (latest 1000, newest first). |
+| `POST /redeliver` | Retry `failed`, `expired` or `dropped` events by default. To resend an acknowledged event, pass its `event_id` and `"dry_run":false`. An exact ID also matches `delivered` and searches retained history unless you supply a time window. To request an immediate retry, specify `"status":["pending","retrying"]` with `"dry_run":false`. For these states `queued` counts wake requests to the sender. Optionally filter by `status` (one value or an array), `event_id` or `request_id`. |
+| `POST /backfill` | Reconstruct historical records from retained gateway logs. By default, `only_missing: true` skips delivered events and pending or retrying events with an active sender or ownership that cannot be verified across deployments. Expired or delayed history can lead to duplicates. Use `only_missing: false` for an intentional replay. This can duplicate both delivered and in-flight events. Filter by `app`, `model` or `request_id`. |
+| `GET /jobs` | List the latest 100 jobs for this hook. |
+| `GET /jobs/{job_id}` | Inspect `status`, `total`, `total_is_estimate`, `waiting_for_capacity`, `scanned`, `matched`, `queued`, `skipped` and any error. |
+| `POST /jobs/{job_id}/resume` | Resume a failed job from its last checkpoint with the same enabled hook revision. |
+| `POST /jobs/{job_id}/cancel` | Stop further processing. Already queued or sent records can still arrive. |
+
+Use the same regional Management API endpoint for the original delivery, retry requests and job polling. Jobs require an enabled hook and shared recovery storage. If the store is unavailable, the API returns `503`.
+
+- **Time range.** Pass Unix seconds or ISO 8601 timestamps with a timezone. The range includes `start` and excludes `end`. Jobs default to the last 24 hours and accept up to 31 days. An exact `event_id` without a time range searches all retained history. The delivery list also defaults to all retained history. Redelivery and history use delivery creation times. Backfill uses request start times and never calls the model.
+- **Queue capacity.** Live records have priority. Backfill waits when the queue reaches half its record or byte limit.
+- **Interrupted jobs.** A page error schedules up to eight retries with delays from five seconds to five minutes. Check `retry_count` and `retry_at` (Unix seconds). After resolving the problem, resume a failed job from its checkpoint. A partially processed page can repeat.
+
+#### Backfill a gap
+
+1. Submit a dry run. For example, post `{"app":"support-bot","dry_run":true}` to `/backfill`. The default is a dry run. A `202` response includes `job_id` and `hook_revision`.
+2. Poll the job until it completes. A backfill dry run estimates `matched` using the hook scope before checking delivery history, retention and payload availability. The live job can match fewer records.
+3. Verify the current destination and fields. Repeat the same selection with `"dry_run":false`. For backfill, also set `confirm_revision` to the returned `hook_revision`. Use explicit times to keep the window fixed. Review the hook again after a revision conflict.
+4. Check delivery states after the job completes. The job counts queued events before the receiver acknowledges them.
+
+An exact event job can return `reason: "no_matching_delivery"` when no retained state matches, or `"event_unavailable_for_replay"` if the event could not be queued. Redelivery prefers the stored payload. Reconstruction can differ from the original. In the Quilr envelope, look for `reconstructed: true` and `unavailable`. Original headers, policy context, findings and budgets may be missing. Redacted requests are omitted when a processed copy cannot be verified. Agent-scoped backfill requires an original match at the current hook revision. Older requests without a matching revision can be skipped when a scope depends on users, groups, app tags or requested models that the logs cannot establish.
+
+#### Get delivery alerts
+
+Ask a tenant administrator to configure a `hook_delivery` rule with an empty scope and email, Slack or webhook channels. The tenant admin API lists available alert types at `GET /llmgateway/management-admin/v1/tenants/{tenant_id}/alerts/catalog`. By default the rule watches all export hooks. Use `params.hook_ids` for a subset.
+
+A `410 Gone` pause triggers the rule on the next evaluation without waiting for the queue delay threshold. The defaults also cover failures, drops or expiry in the last 15 minutes, or a queue delay of five minutes. Alerts repeat after 30 minutes. A recovery notification means the alert condition cleared. Check delivery history to confirm that missing events arrived.
+
+### Completion record contract
+
+Download the [v1 JSON Schema](/openapi/llm-gateway-on-complete-v1.schema.json) for **one element** of `records` in Quilr format. Custom templates define their own shape. The example above shows a subset of the metadata. Fields depend on the preset, includes and excludes. Accept additional fields within version `"1"`. A breaking change requires a new version. Older v1 records can lack newer fields. The separate `hook_revision` identifies the configuration used when the gateway built the record.
+
+**Conversations.** Send the same `X-Conversation-Id` on every related call, including titles and probes, or supply `metadata.conversation_id` on supported endpoints. The explicit header takes priority. The gateway also recognizes `X-Claude-Code-Session-Id` and the session ID in Claude Code's JSON-encoded `metadata.user_id`. Inspect `metadata.conversation.source` for the source. When no identifier is available, `metadata.conversation.id` is null. Keep these requests separate using `request_id`. For deduplication across regrouped batches use `event_id`.
+
+**Timing.** Use the top-level UTC `started_at` and `completed_at` for the full request, including streaming. `timestamp` is when the record was rendered. In `metadata.latency_ms`, `total` covers the whole gateway request and `first_response` can fall back to total when no first byte was observed. The final gateway status can be 499 for a disconnected client.
+
+**Response content.** Set `send.response_body` to `true` for these additional top-level fields. Streams keep `response_body_omitted: "stream"`. A tool-only stream can look like this.
+
+```json
+{
+  "response_text": null,
+  "response_text_omitted": "not_captured",
+  "response_incomplete": false,
+  "response_summary": {
+    "termination": "completed",
+    "stop_reason": "tool_use",
+    "tool_call_count": 1,
+    "tool_calls": [{"id": "call_1", "name": "lookup", "arguments": {"city": "London"}}],
+    "tool_calls_omitted": null
+  }
+}
+```
+
+- `response_text` contains primary assistant text, excluding reasoning and tool arguments. It may contain tokenization placeholders. `response_incomplete` flags interrupted or failed responses, including streams with HTTP 200. Partial text can still be useful.
+- `termination` reports the provider outcome. `stop_reason` preserves the provider's reason when available. Tool calls are observed requests to run tools. Execution results are separate. Arguments can contain sensitive data. Incomplete JSON arguments can be a string.
+- The gateway checks buffered JSON size before parsing. On streams the text and tool data each have a separate `max_body_bytes` limit. At most 256 calls are retained. A null value with `too_large` or `not_captured` means the field was omitted. An empty array means no tool calls were observed.
+- In templates use `{"$raw":"response_summary"}`, `{"$raw":"response_text"}`, `{"$raw":"response_text_omitted"}` and `{"$raw":"response_incomplete"}`. Use `{"$value":"started_at"}` and `{"$value":"completed_at"}` for timestamps.
+
+**Reading metadata in dashboards**
+
+| Field under `metadata` | Interpretation |
+| --- | --- |
+| `usage` | With `breakdown.semantics: "normalized_v1"`, `input_tokens` includes cache reads and writes, and `output_tokens` includes reasoning. Avoid adding those counts twice. Without a normalized breakdown, counts can follow provider conventions. `source` indicates provider, estimated or mixed counts when known. Check `usage_suspect` and `usage_suspect_reason` when available before billing. |
+| `model.canonical` | Catalog key for the latest priced model, falling back to the routed model when no priced model was supplied. For example, `anthropic.claude-haiku-4-5-20251001-v1:0` maps to `claude-haiku-4-5`. The raw `usage.breakdown.priced_model` stays unchanged. |
+| `cost` | Divide `usd_micros` by 1,000,000 for USD. Use `status` to separate `priced`, `partial` and `unpriced`. Missing and unpriced costs are unknown. `price_source` can be `catalog`, `provider`, `policy` or `mixed`. Use the gateway cost for spend, especially for overrides or multiple calls. `price_version` identifies the catalog when available. |
+| `failover` | Select `full_export` or include `failover`. Inspect `served_tier`, `exhausted`, `final_outcome` and `attempts[]`. Each attempt identifies the target, retry, outcome and timing. Attempt `started_at` is Unix seconds. For streams, `duration_ms` measures opening the stream and can end at the first event. Check `skip_reason` for skipped targets. |
+| `quilr.status`, `quilr.response_status` | Only completed checks report `ran`. A template selecting an absent field receives null for a raw value or an empty string for interpolation. |
+| `quilr.action`, `quilr.response_action` | `Allow`, `Block_Prompt`, `Anonymize_Prompt` or `failed` (monitor-only findings). Null when the scan did not run. |
 
 ## Security
 
@@ -503,13 +690,13 @@ Your endpoint receives a `POST` with `{"records": [...]}`. Each record is the Qu
 - **Destinations.** Only `https://` URLs to public addresses. Quilr hosts, `localhost`, private or loopback addresses and numeric spellings of them (such as `2130706433` or `127.1`) are refused at save (`422 destination_not_allowed`). At save the gateway also resolves the `endpoint.url` and `export.url` host and refuses it when any address it resolves to is not public (a lookup that fails or takes longer than 2 seconds still saves). Every connection resolves the host again and connects only to a public address. Dedicated and on-premises deployments can allow private networks through deployment configuration, never through the API.
 - **Credentials never leave the gateway.** The client's credential and identity headers can never be sent to a hook, in any setting.
 - **Loop protection.** Every hook call carries `X-Quilr-Hook-Request`. If your endpoint calls the LLM Gateway itself (for example to ask a model), forward that header unchanged: hooks do not run on that inner request, so a hook cannot call itself in a loop. The value is signed for your organization and that request, so a forged or copied value never skips hooks.
-- **Hooks see the original request.** The body is sent exactly as the client sent it, before any Quilr redaction. Use `send.body: "none"` or an `exclude` list when a hook does not need content.
+- **Control content explicitly.** Use `send.body: "none"` to omit request content. Metadata exclusions do not remove content inside a body. Review response capture and sensitive selections separately.
 
 ## Preview, test and stats
 
 - **Preview** (`POST /controls/hooks/preview`, `read`) validates a draft and returns the exact call it would make for a sample request of the chosen API family: method, URL, headers and body, with secrets masked. Nothing is saved or sent.
 - **Test** (`POST /controls/hooks/{id}/test`, `hooks:write`) sends one sample call with the saved hook and returns the HTTP status, latency and the parsed decision. An `on_complete` test sends one batch with a sample record.
-- **Stats** (`GET /controls/hooks/{id}/stats`, `read`) returns the circuit breaker and export queue state on the server that answers.
+- **Stats** (`GET /controls/hooks/{id}/stats`, `read`) returns shared decision hook breaker state or shared export health. Standalone installations can report local stats.
 
 Preview and test are limited to 10 calls a minute per organization (`429 rate_limited` with `retry_after_seconds`). Both use sample values (`user@example.com`, `support-bot`, `req_sample`) and a small sample body, or your own `sample_body`.
 
@@ -588,7 +775,7 @@ Writes also return the usual control errors (`412 version_conflict`, `428 precon
 | Reply read from a hook | 64 KB, 32 levels deep |
 | Labels and metadata in a reply | 20 labels of 64 characters; 4 KB of metadata |
 | Export batch | 1000 records, 8 MB |
-| Export queue | 50,000 records or 256 MB per hook per server; 100 while unhealthy |
+| Export queue | Defaults of 50,000 records, 256 MiB and seven days per hook per server |
 | Preview and test | 10 a minute per organization |
 
 ## Endpoints

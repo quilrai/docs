@@ -23,7 +23,7 @@ export const SCOPES = [
   ['limits:grant', 'Issue and revoke temporary rate limit raises.'],
   ['incidents:read', 'Read incident mark-downs and status (read or incidents:write also allow these reads).'],
   ['incidents:write', 'Mark providers down, preview, restore, reset cooldowns and drop session pins. Never a policy revision.'],
-  ['hooks:write', 'Create, change, delete and test external hooks that call your own HTTPS API on gateway traffic (each write publishes a policy revision). Reading hooks needs read.'],
+  ['hooks:write', 'Configure and test external hooks and manage recovery jobs. Use read for delivery history, stats and job progress.'],
   ['keys:write', "Issue personal API keys on a user's behalf, rename them, change their expiry and revoke them. Reading them needs read."],
 ];
 
