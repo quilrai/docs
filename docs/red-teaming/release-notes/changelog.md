@@ -20,6 +20,52 @@ What changed in Red Teaming, newest first.
 - The pages only offer the actions your role allows. For example, a view-only role sees results without the New assessment cards or the review buttons
 - Organizations still on legacy roles are not affected
 
+## Test an agent that answers through several endpoints (2026-12-14)
+
+- Some agents answer through more than one endpoint, for example a lookup call whose reply feeds the endpoint that talks to the user. The agent step now has a **Several endpoints** option next to the HTTP and WebSocket forms
+- For each endpoint, set whether it looks something up or talks to the user, its URL, headers and request body, which reply values to carry forward as `{{name}}`, and when the conversation moves on to the next endpoint
+- The form flags a setup that can't run, such as a value that no earlier endpoint carries. Carried values can also go in an endpoint's URL query
+- **Test connection** is optional. It sends one harmless message to each endpoint in order and shows each result
+- When **Detect** finds that an agent needs more than one endpoint, it shows what it matched. **Review these endpoints** opens them in the form, so nothing it proposes runs unseen
+- In a run's conversation, each reply names the endpoint that gave it. These agents can be scheduled like any other
+- Bulk upload doesn't take these agents yet
+
+## Upload many assessments at once from a CSV file (2026-12-14)
+
+- **Bulk upload** in the new assessment wizard opens a page where you add many targets from one CSV file: AI agents (HTTP, WebSocket and Socket.IO), LLMs, AI applications, AI workflows and agents without an API
+- Download the template for the type you're adding, fill in one row per target, and upload it. Files saved from Excel are read as they are
+- **Validate & preview** checks every row the way the wizard would and marks it valid, invalid or a duplicate, with the reason. You can test the connection of the valid rows before you import them
+- Import saves the valid rows as saved assessments and skips duplicates unless you choose otherwise. A summary lists each row's outcome, and an error report holds the rows that weren't saved so you can fix them and upload again
+- Credentials are never shown in the preview or written to the error report
+- Tick **Also run them now** to start the assessments as they're saved, for up to 50 rows. Each one starts when there's room, and the page follows them, links each run once it starts and can stop the ones still waiting. Runs that haven't started within 72 hours are dropped
+- The **Saved assessments** table now has search and paging
+
+## Assessments start sooner and connection tests don't wait behind them (2026-12-14)
+
+- An assessment that is waiting for its turn no longer holds up other people's runs. This matters most after a large batch is launched
+- **Test connection** and **Detect** no longer queue behind running assessments, so they answer while assessments are running
+- A run starts showing results sooner, because its first step does more of its work at the same time
+- A scheduled target saved without a reply time limit now uses the standard limit instead of a much longer one
+- If **Test connection** or **Detect** still takes too long, it now says so and suggests trying again in a moment, instead of showing an error code or an unreadable message
+
+## Every model under "Your models" is listed, with what to do about the ones you can't pick (2026-12-09)
+
+- In a Model assessment, **Your models** now lists every model enabled in your Models tab. Chat models can be picked, including ones from provider types that weren't offered before
+- Models that can't be assessed directly stay in the list, greyed out, with what kind of model they are and what to do instead. For example, a speech model is tested through the voice assistant that uses it (**AI App / Agent**, then **Voice agent**), and a translation model through the **HTTP endpoint** option. Embedding and rerank models produce no replies, so they can't be assessed
+- **Your models** is only unavailable when your organization has no enabled models at all
+- The same list and explanations appear when you start a new Drift & Bias run
+
+## Agent-without-an-API runs say why they stopped (2026-12-08)
+
+- A run now stops early and says so when the wrapper stops running part-way through, and it keeps the objectives already scored
+- **Run now** on a schedule shows why the run couldn't start in its run history
+
+## Test agents that have no API (2026-12-04)
+
+- A new **Agent without an API** option assesses agents you can only reach the way a user does, such as a chatbot embedded in your website or app
+- You run a small wrapper on your side with the Red Teaming SDK. It reaches the agent like a user would and connects out to QuilrAI, so sign-in details stay in your environment
+- Download the SDK from the setup page. If you installed version 0.1.0, download it again and reinstall: that version could be refused before reaching QuilrAI and report a refused key
+
 ## Test chat agents that run on Socket.IO (2026-12-01)
 
 - A new **Socket.io** option sits next to WebSocket endpoint. Use it for a chatbot that runs on Socket.IO, and set its namespace, the event to send messages on, and the events it replies on
