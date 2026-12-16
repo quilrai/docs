@@ -1,0 +1,1201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One records[] element in Quilr format. Selected fields vary. Accept additive properties.",
+  "properties": {
+    "api_family": {
+      "type": "string"
+    },
+    "attempt": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "body": {},
+    "body_encoding": {
+      "const": "base64"
+    },
+    "body_omitted": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "completed_at": {
+      "format": "date-time",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "denial": {
+      "properties": {
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "hook": {
+      "type": "string"
+    },
+    "hook_revision": {
+      "type": "string"
+    },
+    "metadata": {
+      "properties": {
+        "api_family": {
+          "description": "Client API family, e.g. openai.chat_completions, anthropic.messages.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "app": {
+          "properties": {
+            "display_name": {
+              "description": "The app's console name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key_id": {
+              "description": "Id of the credential presented.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "The app's key name (what scopes use).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tags": {
+              "description": "App tags.",
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "budgets": {
+          "description": "Budgets (QuilrQL quotas) that matched at admission: [{id, name, metric (spend|tokens|requests), window, limit, used, remaining, unit?}]. used includes this request's admission charge; used and remaining are null when admission was deferred (ledger unavailable). Null when no budget matched.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "cache_hit": {
+          "description": "Served from the response cache.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "client": {
+          "properties": {
+            "agent": {
+              "properties": {
+                "confidence": {
+                  "description": "How confident the detection is.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "description": "Detected agent or SDK (e.g. claude-code, cursor, openai-python).",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "version": {
+                  "description": "Detected agent version.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "headers": {
+              "description": "Known client headers after Quilr's masking (credentials never included).",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "ip": {
+              "description": "Client IP address.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "session_ids": {
+              "description": "Session, conversation and trace ids the agent sent.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "completed_at": {
+          "description": "Gateway request completion in UTC.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conversation": {
+          "properties": {
+            "id": {
+              "description": "Conversation or session id the client sent.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parent_session_id": {
+              "description": "Client parent session identifier.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "description": "Source of the conversation id, when known.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "turn_id": {
+              "description": "Client turn identifier.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "cost": {
+          "description": "Cost in usd_micros with pricing status and source, null when unavailable.",
+          "properties": {
+            "fees_usd_micros": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "price_source": {
+              "enum": [
+                "policy",
+                "provider",
+                "catalog",
+                "mixed",
+                null
+              ]
+            },
+            "price_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provider_price_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rate_sources": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "priced",
+                "partial",
+                "unpriced"
+              ]
+            },
+            "unit_micros": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "units_usd_micros": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "unmeasured_units": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "unpriced_classes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "unpriced_units": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "usd_micros": {
+              "description": "Millionths of USD. Check status before aggregating.",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "endpoint": {
+          "description": "Gateway route path the client called.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failover": {
+          "description": "Failover attempts and outcome.",
+          "properties": {
+            "attempts": {
+              "items": {
+                "properties": {
+                  "cost_usd": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "duration_ms": {
+                    "description": "Attempt duration through stream opening for streams.",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "index": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "origin": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "outcome": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "price": {},
+                  "provider_label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "provider_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "retry_no": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "skip_reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "started_at": {
+                    "description": "Unix seconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "tier": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "trigger": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unknown_spend": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "usage": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "config_source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exhausted": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "final_outcome": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "served_tier": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unavailable": {
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "hooks": {
+          "description": "Results of this request's pre_call and post_call hooks.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "identity": {
+          "properties": {
+            "jwt_claims": {
+              "description": "Captured identity-token claims.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "key": {
+          "properties": {
+            "self_service": {
+              "description": "Self-service key id and name, when the call used one.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "latency_ms": {
+          "properties": {
+            "first_chunk": {
+              "description": "First stream chunk since request start.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "first_response": {
+              "description": "Time to the first response byte.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_chunk": {
+              "description": "Last stream chunk since request start.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "streaming": {
+              "description": "Time between first and last stream chunks.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "total": {
+              "description": "Total gateway latency.",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "model": {
+          "properties": {
+            "canonical": {
+              "description": "Pricing catalog key for the priced or routed model.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requested": {
+              "description": "Model the client asked for.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "target": {
+              "description": "Model selected after routing (at post_call and on_complete: the served model).",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "outcome": {
+          "properties": {
+            "blocked_by": {
+              "description": "quilr, hook, gateway or provider; null when not blocked.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "error_type": {
+              "description": "Error type, when the request failed or was blocked.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provider_error_code": {
+              "description": "Bounded provider error code without diagnostic text.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "description": "HTTP status returned to the client (post_call: of the settled response).",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "stream_state": {
+              "description": "Final client stream state.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "policy": {
+          "properties": {
+            "revision": {
+              "description": "Active policy revision serving the request.",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "provider": {
+          "properties": {
+            "label": {
+              "description": "Provider label of the selected target.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "Provider of the selected target.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "quilr": {
+          "properties": {
+            "action": {
+              "description": "What Quilr did with the request: Allow, Block_Prompt, Anonymize_Prompt, or failed (findings in monitor-only categories); null when DLP did not run.",
+              "enum": [
+                "Allow",
+                "Block_Prompt",
+                "Anonymize_Prompt",
+                "failed",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "categories": {
+              "description": "Category ids Quilr DLP detected in the request (null when quilr.status is not ran).",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "entities": {
+              "description": "Detected values in the request: [{category, subcategory?, value, offsets?}] (at most 200). Sensitive.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "response_action": {
+              "description": "What Quilr did with the response (as quilr.action).",
+              "enum": [
+                "Allow",
+                "Block_Prompt",
+                "Anonymize_Prompt",
+                "failed",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "response_categories": {
+              "description": "Category ids Quilr DLP detected in the response (null when it did not run).",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "response_entities": {
+              "description": "Detected values in the response (as quilr.entities). Sensitive.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "response_status": {
+              "description": "Set to ran after completed response DLP. Otherwise omitted.",
+              "enum": [
+                "ran",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "description": "Set to ran after completed request DLP. Otherwise omitted.",
+              "enum": [
+                "ran",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "request": {
+          "properties": {
+            "metadata": {
+              "description": "Request metadata the client sent.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "token_estimate": {
+              "description": "Gateway estimate of input tokens.",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "request_id": {
+          "description": "Gateway request id (also X-Quilr-Request-Id).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retry_cost": {
+          "description": "Failed attempt spend and unknown spend flag.",
+          "properties": {
+            "known_usd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unknown_spend": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "smart_groups": {
+          "properties": {
+            "all": {
+              "description": "Every Smart Group as {name, display_name}.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "names": {
+              "description": "Every Smart Group the user belongs to (order has no meaning).",
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "started_at": {
+          "description": "Gateway request start in UTC.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stream": {
+          "description": "Whether the client asked for a stream.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tenant_id": {
+          "description": "The organization tenant id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_results": {
+          "description": "Latest tool result IDs and error flags when request body capture is enabled.",
+          "items": {
+            "properties": {
+              "is_error": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "tool_call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "usage": {
+          "description": "Token usage: input_tokens, output_tokens, source, breakdown.",
+          "properties": {
+            "breakdown": {
+              "properties": {
+                "audio_input": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "audio_output": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "cache_read": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "cache_write_1h": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "cache_write_5m": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "cache_write_unspecified": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "fees": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "image_input": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "image_output": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "input": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "output": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "priced_model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reasoning": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "semantics": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "units": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "input_tokens": {
+              "description": "With normalized_v1, includes cache reads and writes.",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "output_tokens": {
+              "description": "With normalized_v1, includes reasoning.",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "usage_suspect": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "usage_suspect_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "user": {
+          "properties": {
+            "department": {
+              "description": "Department from the tenant identity directory.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "description": "User email the gateway attributed (null when anonymous).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "full_name": {
+              "description": "User display name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "groups": {
+              "description": "IdP groups from the tenant identity directory.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "id": {
+              "description": "User id.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "identity_source": {
+              "description": "Where the identity came from: jwt_claims, token_header, self_service, admin_api_key, identity_header, body or none.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "verified": {
+              "description": "True only for a validated token or a Quilr-issued key (identity headers are client-supplied).",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "reconstructed": {
+      "type": "boolean"
+    },
+    "request_headers": {
+      "type": "object"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "response_body": {},
+    "response_body_encoding": {
+      "const": "base64"
+    },
+    "response_body_omitted": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "response_incomplete": {
+      "type": "boolean"
+    },
+    "response_summary": {
+      "properties": {
+        "stop_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "termination": {
+          "enum": [
+            "completed",
+            "incomplete",
+            "failed",
+            "no_terminal",
+            null
+          ]
+        },
+        "tool_call_count": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tool_calls": {
+          "items": {
+            "properties": {
+              "arguments": {},
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "arguments"
+            ],
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tool_calls_omitted": {
+          "enum": [
+            null,
+            "too_large",
+            "not_captured"
+          ]
+        }
+      },
+      "required": [
+        "stop_reason",
+        "termination",
+        "tool_call_count",
+        "tool_calls_omitted",
+        "tool_calls"
+      ],
+      "type": "object"
+    },
+    "response_text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "response_text_omitted": {
+      "enum": [
+        null,
+        "too_large",
+        "not_captured"
+      ]
+    },
+    "source": {
+      "enum": [
+        "live",
+        "recovery",
+        "redelivery",
+        "backfill"
+      ]
+    },
+    "stage": {
+      "const": "on_complete"
+    },
+    "started_at": {
+      "format": "date-time",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stream": {
+      "type": "boolean"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "unavailable": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "version": {
+      "const": "1"
+    }
+  },
+  "required": [
+    "version",
+    "stage",
+    "hook",
+    "request_id",
+    "tenant_id",
+    "timestamp",
+    "api_family",
+    "endpoint",
+    "stream",
+    "metadata",
+    "body",
+    "body_omitted"
+  ],
+  "title": "Quilr LLM Gateway on_complete record v1",
+  "type": "object"
+}

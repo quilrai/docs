@@ -15550,6 +15550,14 @@
                   "prefix": {
                     "type": "string"
                   },
+                  "previous_secret": {
+                    "description": "Reference to the previous signing key.",
+                    "type": "string"
+                  },
+                  "previous_until": {
+                    "description": "Unix seconds. Until this instant also send X-Quilr-Previous-Signature using previous_secret.",
+                    "type": "integer"
+                  },
                   "secret": {
                     "type": "string"
                   },
@@ -15617,6 +15625,11 @@
                 "minimum": 250,
                 "type": "integer"
               },
+              "gzip": {
+                "default": false,
+                "description": "Compress batches of at least 1024 bytes before signing.",
+                "type": "boolean"
+              },
               "headers": {
                 "items": {
                   "additionalProperties": false,
@@ -15683,6 +15696,14 @@
                   },
                   "prefix": {
                     "type": "string"
+                  },
+                  "previous_secret": {
+                    "description": "Reference to the previous signing key.",
+                    "type": "string"
+                  },
+                  "previous_until": {
+                    "description": "Unix seconds. Until this instant also send X-Quilr-Previous-Signature using previous_secret.",
+                    "type": "integer"
                   },
                   "secret": {
                     "type": "string"
@@ -15790,9 +15811,13 @@
           "send": {
             "properties": {
               "body": {
+                "description": "on_complete defaults to none. true enables redacted capture for new hooks and preserves an existing enabled mode. false disables capture. Redacted bodies require DLP and are omitted if unavailable. Decision hooks take as_received or none.",
                 "enum": [
                   "as_received",
-                  "none"
+                  "none",
+                  "redacted",
+                  true,
+                  false
                 ]
               },
               "exclude": {
@@ -15806,6 +15831,16 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "include_blocked": {
+                "default": false,
+                "description": "Include verified early denials in on_complete.",
+                "type": "boolean"
+              },
+              "include_blocked_body": {
+                "default": false,
+                "description": "Also capture denied requests using send.body. Requires include_blocked and body capture.",
+                "type": "boolean"
               },
               "max_body_bytes": {
                 "maximum": 4194304,
@@ -15834,7 +15869,7 @@
                 "type": "array"
               },
               "response_body": {
-                "description": "post_call (default true) and on_complete (default false) only: send the response the client receives, as delivered (quilr envelope key response_body, or {\"$raw\": \"response_body\"} in a template). Non-streaming requests only; streams carry response_body_omitted: \"stream\".",
+                "description": "post_call (default true) and on_complete (default false) only: send the response the client receives, as delivered (quilr envelope key response_body, or {\"$raw\": \"response_body\"} in a template). on_complete also includes response_text, response_text_omitted and response_incomplete plus response_summary (stop_reason and tool_calls). Streams carry response_body_omitted: \"stream\".",
                 "type": "boolean"
               }
             },
@@ -16331,6 +16366,28 @@
                               }
                             ]
                           },
+                          "previous_secret": {
+                            "anyOf": [
+                              {
+                                "description": "Reference to the previous signing key.",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "previous_until": {
+                            "anyOf": [
+                              {
+                                "description": "Unix seconds. Until this instant also send X-Quilr-Previous-Signature using previous_secret.",
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "secret": {
                             "anyOf": [
                               {
@@ -16498,6 +16555,18 @@
                       }
                     ]
                   },
+                  "gzip": {
+                    "anyOf": [
+                      {
+                        "default": false,
+                        "description": "Compress batches of at least 1024 bytes before signing.",
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "headers": {
                     "anyOf": [
                       {
@@ -16631,6 +16700,28 @@
                             "anyOf": [
                               {
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "previous_secret": {
+                            "anyOf": [
+                              {
+                                "description": "Reference to the previous signing key.",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "previous_until": {
+                            "anyOf": [
+                              {
+                                "description": "Unix seconds. Until this instant also send X-Quilr-Previous-Signature using previous_secret.",
+                                "type": "integer"
                               },
                               {
                                 "type": "null"
@@ -16866,9 +16957,13 @@
                   "body": {
                     "anyOf": [
                       {
+                        "description": "on_complete defaults to none. true enables redacted capture for new hooks and preserves an existing enabled mode. false disables capture. Redacted bodies require DLP and are omitted if unavailable. Decision hooks take as_received or none.",
                         "enum": [
                           "as_received",
-                          "none"
+                          "none",
+                          "redacted",
+                          true,
+                          false
                         ]
                       },
                       {
@@ -16896,6 +16991,30 @@
                           "type": "string"
                         },
                         "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "include_blocked": {
+                    "anyOf": [
+                      {
+                        "default": false,
+                        "description": "Include verified early denials in on_complete.",
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "include_blocked_body": {
+                    "anyOf": [
+                      {
+                        "default": false,
+                        "description": "Also capture denied requests using send.body. Requires include_blocked and body capture.",
+                        "type": "boolean"
                       },
                       {
                         "type": "null"
@@ -16959,7 +17078,7 @@
                   "response_body": {
                     "anyOf": [
                       {
-                        "description": "post_call (default true) and on_complete (default false) only: send the response the client receives, as delivered (quilr envelope key response_body, or {\"$raw\": \"response_body\"} in a template). Non-streaming requests only; streams carry response_body_omitted: \"stream\".",
+                        "description": "post_call (default true) and on_complete (default false) only: send the response the client receives, as delivered (quilr envelope key response_body, or {\"$raw\": \"response_body\"} in a template). on_complete also includes response_text, response_text_omitted and response_incomplete plus response_summary (stop_reason and tool_calls). Streams carry response_body_omitted: \"stream\".",
                         "type": "boolean"
                       },
                       {
@@ -17182,6 +17301,14 @@
                   "prefix": {
                     "type": "string"
                   },
+                  "previous_secret": {
+                    "description": "Reference to the previous signing key.",
+                    "type": "string"
+                  },
+                  "previous_until": {
+                    "description": "Unix seconds. Until this instant also send X-Quilr-Previous-Signature using previous_secret.",
+                    "type": "integer"
+                  },
                   "secret": {
                     "type": "string"
                   },
@@ -17255,6 +17382,11 @@
                 "minimum": 250,
                 "type": "integer"
               },
+              "gzip": {
+                "default": false,
+                "description": "Compress batches of at least 1024 bytes before signing.",
+                "type": "boolean"
+              },
               "headers": {
                 "items": {
                   "additionalProperties": false,
@@ -17321,6 +17453,14 @@
                   },
                   "prefix": {
                     "type": "string"
+                  },
+                  "previous_secret": {
+                    "description": "Reference to the previous signing key.",
+                    "type": "string"
+                  },
+                  "previous_until": {
+                    "description": "Unix seconds. Until this instant also send X-Quilr-Previous-Signature using previous_secret.",
+                    "type": "integer"
                   },
                   "secret": {
                     "type": "string"
@@ -17446,9 +17586,13 @@
           "send": {
             "properties": {
               "body": {
+                "description": "on_complete defaults to none. true enables redacted capture for new hooks and preserves an existing enabled mode. false disables capture. Redacted bodies require DLP and are omitted if unavailable. Decision hooks take as_received or none.",
                 "enum": [
                   "as_received",
-                  "none"
+                  "none",
+                  "redacted",
+                  true,
+                  false
                 ]
               },
               "exclude": {
@@ -17462,6 +17606,16 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "include_blocked": {
+                "default": false,
+                "description": "Include verified early denials in on_complete.",
+                "type": "boolean"
+              },
+              "include_blocked_body": {
+                "default": false,
+                "description": "Also capture denied requests using send.body. Requires include_blocked and body capture.",
+                "type": "boolean"
               },
               "max_body_bytes": {
                 "maximum": 4194304,
@@ -17490,7 +17644,7 @@
                 "type": "array"
               },
               "response_body": {
-                "description": "post_call (default true) and on_complete (default false) only: send the response the client receives, as delivered (quilr envelope key response_body, or {\"$raw\": \"response_body\"} in a template). Non-streaming requests only; streams carry response_body_omitted: \"stream\".",
+                "description": "post_call (default true) and on_complete (default false) only: send the response the client receives, as delivered (quilr envelope key response_body, or {\"$raw\": \"response_body\"} in a template). on_complete also includes response_text, response_text_omitted and response_incomplete plus response_summary (stop_reason and tool_calls). Streams carry response_body_omitted: \"stream\".",
                 "type": "boolean"
               }
             },
@@ -30078,6 +30232,55 @@
         ],
         "type": "object"
       },
+      "HookDeliveries": {
+        "properties": {
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/HookDelivery"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "HookDelivery": {
+        "properties": {
+          "attempt_history": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "hook_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "HookFieldCatalog": {
         "properties": {
           "fields": {
@@ -30185,16 +30388,208 @@
         ],
         "type": "object"
       },
+      "HookRecoveryJob": {
+        "properties": {
+          "created": {
+            "type": "number"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "hook_revision": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "queued": {
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Why a targeted event did not enqueue.",
+            "type": "string"
+          },
+          "retry_at": {
+            "type": "number"
+          },
+          "retry_count": {
+            "type": "integer"
+          },
+          "scanned": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "description": "Candidate count. For scoped previews use matched.",
+            "type": "integer"
+          },
+          "total_is_estimate": {
+            "type": "boolean"
+          },
+          "waiting_for_capacity": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "HookRecoveryJobs": {
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/HookRecoveryJob"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "HookRecoveryRequest": {
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "confirm_revision": {
+            "type": "string"
+          },
+          "dry_run": {
+            "default": true,
+            "type": "boolean"
+          },
+          "end": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "only_missing": {
+            "default": true,
+            "description": "Backfill only. Skip acknowledged events in retained delivery history.",
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "start": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "array"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "HookStats": {
         "properties": {
           "breaker_open": {
-            "description": "Across this server's processes; null when the breaker state cannot be read.",
+            "description": "Decision hook breaker state when available.",
             "type": [
               "boolean",
               "null"
             ]
           },
+          "cluster": {
+            "description": "Shared delivery history. Null if unavailable or empty.",
+            "properties": {
+              "deleted": {
+                "type": "integer"
+              },
+              "delivered": {
+                "type": "integer"
+              },
+              "dropped": {
+                "type": "integer"
+              },
+              "expired": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "gone": {
+                "type": "integer"
+              },
+              "healthy": {
+                "type": "boolean"
+              },
+              "oldest_pending_age_seconds": {
+                "type": "integer"
+              },
+              "paused_gone": {
+                "type": "boolean"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "queued": {
+                "type": "integer"
+              },
+              "recent_losses": {
+                "type": "integer"
+              },
+              "retrying": {
+                "type": "integer"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "export": {
+            "properties": {
+              "delivery_history": {
+                "type": "boolean"
+              },
+              "delivery_mode": {
+                "enum": [
+                  "durable",
+                  "memory_only"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "retention_redactions",
+                  "zero_retention",
+                  "policy_lookup_failed"
+                ]
+              }
+            },
             "type": [
               "object",
               "null"
@@ -30204,7 +30599,10 @@
             "type": "string"
           },
           "scope": {
-            "type": "string"
+            "enum": [
+              "cluster",
+              "node"
+            ]
           },
           "stage": {
             "type": "string"
@@ -37296,6 +37694,84 @@
         ],
         "type": "object"
       },
+      "QuotaPoolBeforeDelete": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "maxLength": 1000,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_verified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/QuotaPoolLimits"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "pool_id": {
+            "description": "Immutable. A new id must match ^[a-z0-9][a-z0-9._:-]{0,127}$; an unregistered legacy id already referenced by a provider may be adopted verbatim (no control characters, '/' or surrounding whitespace), so stored ids need not match.",
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "provider_docs",
+              "provider_api"
+            ]
+          },
+          "source_url": {
+            "format": "uri",
+            "maxLength": 2048,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "description": "ETag value (quoted in the ETag header).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pool_id",
+          "name",
+          "description",
+          "limits",
+          "source",
+          "source_url",
+          "last_verified_at",
+          "created_at",
+          "updated_at",
+          "version"
+        ],
+        "type": "object"
+      },
       "QuotaPoolCreate": {
         "additionalProperties": false,
         "properties": {
@@ -37364,6 +37840,10 @@
           },
           "detached": {
             "$ref": "#/components/schemas/QuotaPoolMembers"
+          },
+          "pool": {
+            "$ref": "#/components/schemas/QuotaPoolBeforeDelete",
+            "description": "The pool as it was before the delete; its members (before any detach) are `detached`, not repeated here."
           },
           "pool_id": {
             "type": "string"
@@ -48928,7 +49408,7 @@
                     "decided_by": {
                       "agent_scope": "agent_family",
                       "managed": true,
-                      "policy": "quilr_managed_agent_model_access_920",
+                      "policy": "example_model_access",
                       "priority": 920,
                       "rank": null,
                       "rule_index": 0
@@ -48947,7 +49427,7 @@
                       "decided_by": {
                         "agent_scope": "agent_family",
                         "managed": true,
-                        "policy": "quilr_managed_budgets",
+                        "policy": "example_budget",
                         "priority": 50,
                         "rank": null,
                         "rule_index": 0
@@ -51057,6 +51537,379 @@
           }
         ],
         "summary": "Add or remove apps of a rule",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/apps": {
+      "get": {
+        "description": "The console's Configured Apps list: the apps the signed-in administrator may see, with their providers, keys, protections, tags and version, in one response. `view=summary` is required. Needs the console's signed LLM Gateway READ decision. Secrets follow that decision: with REVEAL every secret and `all_apps_log_export_key` are returned (`secrets_redacted: false`); with REVEAL_APPS the apps' secrets are returned but the tenant-wide `all_apps_log_export_key` is `\"\"` (`all_apps_log_export_key_redacted: true`); with neither, `secrets_redacted: true` and every secret (`app_key`, `log_export_key`, each key's `secret`, `all_apps_log_export_key`) is `\"\"`, with its last four characters in the matching `*_last4` field and `app_key_sha256_prefix` (8 hex characters) to tell unnamed apps apart. An empty secret with `secrets_redacted: false` is a credential that is really empty, never one withheld.",
+        "operationId": "List_apps_for_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Always `summary`: the console's Configured Apps list.",
+            "in": "query",
+            "name": "view",
+            "required": true,
+            "schema": {
+              "enum": [
+                "summary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "redacted": {
+                    "summary": "Decision without REVEAL",
+                    "value": {
+                      "all_apps_log_export_key": "",
+                      "all_apps_log_export_key_last4": "e5f6",
+                      "all_apps_log_export_key_redacted": true,
+                      "items": [
+                        {
+                          "app_key": "",
+                          "app_key_last4": "a1b2",
+                          "app_key_sha256_prefix": "3f9c0d12",
+                          "created_at": "2026-10-01 09:00:00",
+                          "created_by": null,
+                          "expires_at_time_from_epoch": null,
+                          "has_active_key": false,
+                          "is_active": true,
+                          "keys": [],
+                          "log_export_key": "",
+                          "log_export_key_last4": "c3d4",
+                          "name": "support-bot",
+                          "protections": {
+                            "security_guardrails": true
+                          },
+                          "providers": [
+                            {
+                              "disabled": false,
+                              "label": "openai",
+                              "provider_name": "openai",
+                              "selected_models": [
+                                "gpt-4o"
+                              ]
+                            }
+                          ],
+                          "routing_groups": [],
+                          "tags": [
+                            "support"
+                          ],
+                          "version": "6c5b4a392817"
+                        }
+                      ],
+                      "next_cursor": null,
+                      "request_id": "req_example",
+                      "secrets_redacted": true
+                    }
+                  },
+                  "revealed": {
+                    "summary": "Decision with REVEAL",
+                    "value": {
+                      "all_apps_log_export_key": "…",
+                      "all_apps_log_export_key_last4": "",
+                      "all_apps_log_export_key_redacted": false,
+                      "items": [
+                        {
+                          "app_key": "sk-quilr-…",
+                          "created_at": "2026-10-01 09:00:00",
+                          "created_by": null,
+                          "expires_at_time_from_epoch": null,
+                          "has_active_key": false,
+                          "is_active": true,
+                          "keys": [],
+                          "log_export_key": "…",
+                          "name": "support-bot",
+                          "protections": {
+                            "security_guardrails": true
+                          },
+                          "providers": [
+                            {
+                              "disabled": false,
+                              "label": "openai",
+                              "provider_name": "openai",
+                              "selected_models": [
+                                "gpt-4o"
+                              ]
+                            }
+                          ],
+                          "routing_groups": [],
+                          "tags": [
+                            "support"
+                          ],
+                          "version": "6c5b4a392817"
+                        }
+                      ],
+                      "next_cursor": null,
+                      "request_id": "req_example",
+                      "secrets_redacted": false
+                    }
+                  }
+                },
+                "schema": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "all_apps_log_export_key": {
+                      "description": "\"\" unless the decision carries REVEAL.",
+                      "type": "string"
+                    },
+                    "all_apps_log_export_key_last4": {
+                      "description": "Set when all_apps_log_export_key is withheld.",
+                      "type": "string"
+                    },
+                    "all_apps_log_export_key_redacted": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "items": {
+                        "additionalProperties": true,
+                        "properties": {
+                          "app_key": {
+                            "description": "\"\" when secrets_redacted.",
+                            "type": "string"
+                          },
+                          "app_key_last4": {
+                            "description": "Only when secrets_redacted.",
+                            "type": "string"
+                          },
+                          "app_key_sha256_prefix": {
+                            "description": "Only when secrets_redacted: the first 8 hex characters of the app key's SHA-256.",
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "created_by": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "expires_at_time_from_epoch": {
+                            "anyOf": [
+                              {
+                                "description": "Unix epoch seconds, potentially fractional.",
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "has_active_key": {
+                            "type": "boolean"
+                          },
+                          "is_active": {
+                            "type": "boolean"
+                          },
+                          "keys": {
+                            "items": {
+                              "additionalProperties": true,
+                              "properties": {
+                                "created_at": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "expires_at_time_from_epoch": {
+                                  "anyOf": [
+                                    {
+                                      "description": "Unix epoch seconds, potentially fractional.",
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "key_id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "provenance": {},
+                                "revoked_at": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "secret": {
+                                  "description": "\"\" when secrets_redacted.",
+                                  "type": "string"
+                                },
+                                "secret_last4": {
+                                  "description": "Only when secrets_redacted.",
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "log_export_key": {
+                            "description": "\"\" when secrets_redacted.",
+                            "type": "string"
+                          },
+                          "log_export_key_last4": {
+                            "description": "Only when secrets_redacted.",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "protections": {
+                            "additionalProperties": true,
+                            "description": "Configured protection name -> true/false.",
+                            "properties": {},
+                            "type": "object"
+                          },
+                          "providers": {
+                            "items": {
+                              "additionalProperties": true,
+                              "properties": {
+                                "disabled": {
+                                  "type": "boolean"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "provider_name": {
+                                  "type": "string"
+                                },
+                                "selected_models": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "routing_groups": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "tags": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "version": {
+                            "anyOf": [
+                              {
+                                "description": "Opaque resource version. Send its quoted value in If-Match.",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "null when this app's stored settings are empty, malformed or not yet encrypted; the app is still listed. Settings in the current encrypted envelope get a version even on a node that cannot open them; older encrypted forms this node cannot open get none."
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "next_cursor": {
+                      "description": "Pass as cursor for the next page; null on the last page.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "secrets_redacted": {
+                      "description": "true: every item secret is withheld (no REVEAL or REVEAL_APPS).",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "List apps for the console",
         "tags": [
           "Administration"
         ],
@@ -54250,6 +55103,832 @@
         "x-scopes": []
       }
     },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/providers": {
+      "get": {
+        "description": "The same list as GET /providers. Needs the console's signed LLM Gateway READ decision.",
+        "operationId": "List_shared_providers_for_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size.",
+            "example": 50,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from the previous page's next_cursor.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact provider type.",
+            "in": "query",
+            "name": "provider_name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enabled",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Repeatable (ANDed). `key` matches a present, non-empty tag value; `key:value` (split at the first colon) matches a string exactly, a list member, or a boolean/number as JSON (true, 42). Each condition matches the provider's public tags (with presets) or any selected model's public model_metadata tags (including the derived canonical_model).",
+            "explode": true,
+            "in": "query",
+            "name": "tag",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Repeatable (ANDed). Exact ID in selected_models.",
+            "explode": true,
+            "in": "query",
+            "name": "model",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "include_deleted",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "configured_secret_fields": [
+                        "api_key"
+                      ],
+                      "connection": {},
+                      "credential_configured": true,
+                      "credentials_updated_at": "2026-09-24T12:00:00Z",
+                      "enabled": true,
+                      "is_active": true,
+                      "label": "Production OpenAI",
+                      "model_costs": {},
+                      "model_metadata": {},
+                      "provider_id": "prv_7c2d9e",
+                      "provider_name": "openai",
+                      "selected_models": [
+                        "gpt-4.1-mini"
+                      ],
+                      "tags": {},
+                      "upstream_limits": {},
+                      "version": "9a8b7c6d5e4f"
+                    }
+                  ],
+                  "next_cursor": null,
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderList"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "List shared providers for the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/quota-pools": {
+      "get": {
+        "description": "The same list as GET /quota-pools. Needs the console's signed LLM Gateway READ decision.",
+        "operationId": "List_quota_pools_for_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size.",
+            "example": 50,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from the previous page's next_cursor.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "created_at": "2026-09-24T12:00:00Z",
+                      "description": "Shared OpenAI organization limits",
+                      "last_verified_at": null,
+                      "limits": {
+                        "input_tpm": 2000000,
+                        "max_inflight_requests": null,
+                        "output_tpm": null,
+                        "rpd": null,
+                        "rpm": 5000,
+                        "total_tpm": null
+                      },
+                      "members": {
+                        "models": [],
+                        "providers": [
+                          "Production OpenAI"
+                        ]
+                      },
+                      "name": "OpenAI organization",
+                      "pool_id": "openai-org-main",
+                      "source": "manual",
+                      "source_url": null,
+                      "updated_at": "2026-09-24T12:00:00Z",
+                      "version": "1a2b3c4d5e6f"
+                    }
+                  ],
+                  "next_cursor": null,
+                  "request_id": "req_example",
+                  "unregistered": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaPoolList"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "List quota pools for the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      },
+      "post": {
+        "description": "The same as POST /quota-pools, recorded as the administrator. Needs the console's signed LLM Gateway CREATE decision.",
+        "operationId": "Create_a_quota_pool_from_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical write. A retry with the same key and body replays the original result for 24 hours; the same key with a different body is a 409.",
+            "example": "create-support-bot-001",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "limits": {
+                  "rpm": 5000
+                },
+                "name": "OpenAI organization",
+                "pool_id": "openai-org-main"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/QuotaPoolCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "pool": {
+                    "created_at": "2026-09-24T12:00:00Z",
+                    "description": "Shared OpenAI organization limits",
+                    "last_verified_at": null,
+                    "limits": {
+                      "input_tpm": 2000000,
+                      "max_inflight_requests": null,
+                      "output_tpm": null,
+                      "rpd": null,
+                      "rpm": 5000,
+                      "total_tpm": null
+                    },
+                    "members": {
+                      "models": [],
+                      "providers": [
+                        "Production OpenAI"
+                      ]
+                    },
+                    "name": "OpenAI organization",
+                    "pool_id": "openai-org-main",
+                    "source": "manual",
+                    "source_url": null,
+                    "updated_at": "2026-09-24T12:00:00Z",
+                    "version": "1a2b3c4d5e6f"
+                  },
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaPoolResponse"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Create a quota pool from the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/quota-pools/{pool_id}": {
+      "delete": {
+        "description": "The same as DELETE /quota-pools/{pool_id} (detach=true detaches members first), recorded as the administrator, and returns the pool as it was. Needs the console's signed LLM Gateway DELETE decision. Send the quoted version from the latest read in If-Match.",
+        "operationId": "Delete_a_quota_pool_from_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "openai-org-main",
+            "in": "path",
+            "name": "pool_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Remove the pool from every member provider/model first (409 quota_pool_in_use otherwise).",
+            "in": "query",
+            "name": "detach",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Quoted version from the latest read of the resource. Prompt, attachment, conversion and rollback writes use the app version.",
+            "example": "\"3f1c0a9e5b7d\"",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "deleted": true,
+                  "detached": {
+                    "models": [],
+                    "providers": []
+                  },
+                  "pool": {
+                    "created_at": "2026-09-24T12:00:00Z",
+                    "description": "Shared OpenAI organization limits",
+                    "last_verified_at": null,
+                    "limits": {
+                      "input_tpm": 2000000,
+                      "max_inflight_requests": null,
+                      "output_tpm": null,
+                      "rpd": null,
+                      "rpm": 5000,
+                      "total_tpm": null
+                    },
+                    "name": "OpenAI organization",
+                    "pool_id": "openai-org-main",
+                    "source": "manual",
+                    "source_url": null,
+                    "updated_at": "2026-09-24T12:00:00Z",
+                    "version": "1a2b3c4d5e6f"
+                  },
+                  "pool_id": "openai-org-main",
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaPoolDeleted"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/VersionConflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Delete a quota pool from the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      },
+      "get": {
+        "description": "The same view as GET /quota-pools/{pool_id}. Needs the console's signed LLM Gateway READ decision.",
+        "operationId": "Read_a_quota_pool_for_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "openai-org-main",
+            "in": "path",
+            "name": "pool_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "pool": {
+                    "created_at": "2026-09-24T12:00:00Z",
+                    "description": "Shared OpenAI organization limits",
+                    "last_verified_at": null,
+                    "limits": {
+                      "input_tpm": 2000000,
+                      "max_inflight_requests": null,
+                      "output_tpm": null,
+                      "rpd": null,
+                      "rpm": 5000,
+                      "total_tpm": null
+                    },
+                    "members": {
+                      "models": [],
+                      "providers": [
+                        "Production OpenAI"
+                      ]
+                    },
+                    "name": "OpenAI organization",
+                    "pool_id": "openai-org-main",
+                    "source": "manual",
+                    "source_url": null,
+                    "updated_at": "2026-09-24T12:00:00Z",
+                    "version": "1a2b3c4d5e6f"
+                  },
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaPoolResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Read a quota pool for the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      },
+      "patch": {
+        "description": "The same partial update as PATCH /quota-pools/{pool_id}, recorded as the administrator. Needs the console's signed LLM Gateway UPDATE decision. Send the quoted version from the latest read in If-Match.",
+        "operationId": "Update_a_quota_pool_from_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "openai-org-main",
+            "in": "path",
+            "name": "pool_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quoted version from the latest read of the resource. Prompt, attachment, conversion and rollback writes use the app version.",
+            "example": "\"3f1c0a9e5b7d\"",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "limits": {
+                  "rpm": 10000
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/QuotaPoolPatch"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "pool": {
+                    "created_at": "2026-09-24T12:00:00Z",
+                    "description": "Shared OpenAI organization limits",
+                    "last_verified_at": null,
+                    "limits": {
+                      "input_tpm": 2000000,
+                      "max_inflight_requests": null,
+                      "output_tpm": null,
+                      "rpd": null,
+                      "rpm": 5000,
+                      "total_tpm": null
+                    },
+                    "members": {
+                      "models": [],
+                      "providers": [
+                        "Production OpenAI"
+                      ]
+                    },
+                    "name": "OpenAI organization",
+                    "pool_id": "openai-org-main",
+                    "source": "manual",
+                    "source_url": null,
+                    "updated_at": "2026-09-24T12:00:00Z",
+                    "version": "1a2b3c4d5e6f"
+                  },
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaPoolResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/VersionConflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Update a quota pool from the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
     "/llmgateway/management-admin/v1/tenants/{tenant_id}/settings": {
       "get": {
         "description": "Whether management is enabled for the tenant (off by default) and the settings version.",
@@ -55954,7 +57633,7 @@
                     "decided_by": {
                       "agent_scope": "agent_family",
                       "managed": true,
-                      "policy": "quilr_managed_agent_model_access_920",
+                      "policy": "example_model_access",
                       "priority": 920,
                       "rank": null,
                       "rule_index": 0
@@ -55973,7 +57652,7 @@
                       "decided_by": {
                         "agent_scope": "agent_family",
                         "managed": true,
-                        "policy": "quilr_managed_budgets",
+                        "policy": "example_budget",
                         "priority": 50,
                         "rank": null,
                         "rule_index": 0
@@ -78229,9 +79908,826 @@
         ]
       }
     },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/backfill": {
+      "post": {
+        "description": "Submit up to 31 days of retained requests. Set only_missing false to include previously delivered events. Dry runs estimate matching requests before checking delivery history and payload availability. Use Unix seconds or ISO 8601 timestamps with a timezone for start and end. For live execution set dry_run false and confirm_revision to the preview revision.",
+        "operationId": "Hook_backfill",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "dry_run": true
+              },
+              "schema": {
+                "$ref": "#/components/schemas/HookRecoveryRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "job_id": "abc",
+                  "request_id": "req_example",
+                  "status": "queued"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookRecoveryJob"
+                }
+              }
+            },
+            "description": "Accepted",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Backfill retained requests",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "hooks:write"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/deliveries": {
+      "get": {
+        "description": "Newest update first. Filter by status, request_id and start and end as Unix seconds or ISO 8601 timestamps with a timezone. Use next_cursor as cursor. Results include total and omit payloads.",
+        "operationId": "Hook_deliveries",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "request_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "schema": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "deliveries": [],
+                  "next_cursor": null,
+                  "request_id": "req_example",
+                  "total": 0
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookDeliveries"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "List delivery outcomes",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "read"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/deliveries/{event_id}": {
+      "get": {
+        "description": "Look up the latest delivery outcome and up to 1000 individual attempts, newest first, by stable event ID.",
+        "operationId": "Hook_delivery",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "event_id_example",
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "event_id": "abc",
+                  "request_id": "req_example",
+                  "status": "delivered"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookDelivery"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Read a delivery outcome",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "read"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/jobs": {
+      "get": {
+        "description": "List the latest 100 jobs for this hook.",
+        "operationId": "Hook_jobs",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "jobs": [],
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookRecoveryJobs"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "List recovery jobs",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "read"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/jobs/{job_id}": {
+      "get": {
+        "description": "Read counts and status for a recovery job.",
+        "operationId": "Hook_job",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "job_id_example",
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "job_id": "abc",
+                  "request_id": "req_example",
+                  "status": "queued"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookRecoveryJob"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Read recovery progress",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "read"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/jobs/{job_id}/cancel": {
+      "post": {
+        "description": "Stop future pages. Already queued records remain eligible for delivery.",
+        "operationId": "Hook_cancel",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "job_id_example",
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "job_id": "abc",
+                  "request_id": "req_example",
+                  "status": "queued"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookRecoveryJob"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Cancel remaining recovery work",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "hooks:write"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/jobs/{job_id}/resume": {
+      "post": {
+        "description": "Continue from the last checkpoint with the same enabled hook revision.",
+        "operationId": "Hook_resume",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "job_id_example",
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "job_id": "abc",
+                  "request_id": "req_example",
+                  "status": "queued"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookRecoveryJob"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Resume a failed job",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "hooks:write"
+        ]
+      }
+    },
+    "/llmgateway/management/v1/controls/hooks/{resource_id}/redeliver": {
+      "post": {
+        "description": "Retry failed, dropped or expired events. A specific event_id also includes delivered events and defaults to the full retained history. Explicit pending or retrying status wakes the queue owner. Set dry_run false to enqueue. The default window is 24 hours.",
+        "operationId": "Hook_redeliver",
+        "parameters": [
+          {
+            "description": "Client-chosen control ID, ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ (console rules read as console:<policy>:<rule_index>).",
+            "example": "eu-pool",
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "dry_run": true
+              },
+              "schema": {
+                "$ref": "#/components/schemas/HookRecoveryRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "job_id": "abc",
+                  "request_id": "req_example",
+                  "status": "queued"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HookRecoveryJob"
+                }
+              }
+            },
+            "description": "Accepted",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Retry undelivered events",
+        "tags": [
+          "Hooks"
+        ],
+        "x-scopes": [
+          "hooks:write"
+        ]
+      }
+    },
     "/llmgateway/management/v1/controls/hooks/{resource_id}/stats": {
       "get": {
-        "description": "This server's view of one hook: whether its circuit breaker (shared by the server's processes) is open and, for on_complete hooks, the export queue (queued records and bytes, delivered, dropped, failed batches, last error and last success).",
+        "description": "Shared delivery counts and health for exports, or breaker state for decision hooks. A null cluster means no history is available. Standalone installations can report node scope.",
         "operationId": "Read_hook_stats",
         "parameters": [
           {
@@ -78250,12 +80746,15 @@
             "content": {
               "application/json": {
                 "example": {
-                  "breaker_open": false,
-                  "export": null,
+                  "cluster": null,
+                  "export": {
+                    "delivery_history": true,
+                    "delivery_mode": "durable"
+                  },
                   "id": "acme-guard",
                   "request_id": "req_example",
-                  "scope": "node",
-                  "stage": "pre_call"
+                  "scope": "cluster",
+                  "stage": "on_complete"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/HookStats"
@@ -96573,6 +99072,25 @@
                   "detached": {
                     "models": [],
                     "providers": []
+                  },
+                  "pool": {
+                    "created_at": "2026-09-24T12:00:00Z",
+                    "description": "Shared OpenAI organization limits",
+                    "last_verified_at": null,
+                    "limits": {
+                      "input_tpm": 2000000,
+                      "max_inflight_requests": null,
+                      "output_tpm": null,
+                      "rpd": null,
+                      "rpm": 5000,
+                      "total_tpm": null
+                    },
+                    "name": "OpenAI organization",
+                    "pool_id": "openai-org-main",
+                    "source": "manual",
+                    "source_url": null,
+                    "updated_at": "2026-09-24T12:00:00Z",
+                    "version": "1a2b3c4d5e6f"
                   },
                   "pool_id": "openai-org-main",
                   "request_id": "req_example"

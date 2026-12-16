@@ -175,9 +175,9 @@ TASK -> WHERE
   https://docs.quilrai.dev/llm-gateway/api-reference/functions-api ; see them read-only at Policy Engine >
   LLM Gateway > Functions; attach them at Policy Engine > LLM Gateway > Controls > Functions (see POLICY ENGINE).
   Guide: https://docs.quilrai.dev/llm-gateway/cost-and-traffic/gateway-functions
-- External hooks (your own API called on gateway traffic) -> Management API tab > "Configured hooks": read-only
-  list of each hook's stage, mode, scope and destination. Create and change hooks only through the Management
-  API (scope hooks:write): https://docs.quilrai.dev/llm-gateway/api-reference/hooks-api
+- External hooks (your own API called on gateway traffic) -> Management API > Hooks: read-only
+  list. Use the Management API with read for delivery history and job progress, or hooks:write to configure
+  hooks, retry deliveries and backfill missing exports. See https://docs.quilrai.dev/llm-gateway/api-reference/hooks-api
 - Quilr-provided models / model API keys -> Settings > Models: tabs Models | API keys | Usage | Playground
   (/settings/models/models, /settings/models/api-keys). Models tab sources: "QuilrAI provided models" |
   "Your models"; Search models, Sort by price. API keys > Create API key (shown once).
