@@ -34,6 +34,10 @@ Configuration, keys and limits apply per region: use the regional host your orga
 
 ### API Format
 
+For conversations, use the regional host directly in the OpenAI SDK, Claude Code, the Anthropic SDK, Google GenAI or the Bedrock Runtime SDK. For example, set both `OPENAI_BASE_URL` and `ANTHROPIC_BASE_URL` to `https://guardrails.us.quilr.ai` for an app in the USA region. Each SDK adds its own request path. Use the actual enabled model ID, such as `claude --model gpt-4.1-mini`.
+
+See [one base URL for conversational APIs](../api-reference/any-to-any-formats#one-base-url-for-conversational-apis) for supported operations and model discovery. The format-specific paths in the table and examples below remain supported.
+
 | Format | Path | Auth header |
 |--------|------|-------------|
 | **OpenAI-compatible** | `/openai_compatible/` | `Authorization: Bearer sk-quilr-xxx` |

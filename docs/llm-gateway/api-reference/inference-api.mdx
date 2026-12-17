@@ -16,6 +16,8 @@ import {ManagementHero, ResourceCards, EndpointDirectory, ApiReference, Response
 
 The Inference API is the part of the LLM Gateway your applications call to reach models. Each API family speaks a provider's own wire format, so an existing SDK works by pointing its base URL at the gateway. Requests are logged and checked against the app's access rules and limits; which other gateway features run (guardrails, routing, failover, response cache and more) depends on the route. See [Gateway features by route](#gateway-features-by-route).
 
+**Using several SDKs with the same app?** Set each conversational client's base URL to the regional host. Both `POST /v1/chat/completions` and `POST /v1/messages` work on that host. Existing prefixed paths remain available. See [shared URLs, discovery and companion requests](./any-to-any-formats#one-base-url-for-conversational-apis).
+
 This page documents every operation in the [OpenAPI 3.1 document](/openapi/llm-gateway-inference-v1.json) and everything the gateway adds on top of the provider's API: credential headers, response headers, error codes and guardrail responses. To place the gateway behind your own API gateway, see [Import into your API gateway (Kong)](#import-into-your-api-gateway-kong). For how one client format reaches any provider, see [any-to-any formats](./any-to-any-formats).
 
 ## Choose an API family
