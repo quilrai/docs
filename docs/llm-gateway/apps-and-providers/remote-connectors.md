@@ -152,6 +152,10 @@ The base URL must be reachable from the connector. For example:
 
 Your application continues to call the LLM Gateway with its Quilr key. Send a test request using the [Quick Start](../get-started/quick-start), then check the app's logs to confirm the request succeeds.
 
+## Route a hook through the connector
+
+For a private policy service or export receiver, set `remote_connector_id` on the [hook resource](../api-reference/hooks-api#private-endpoints). You can use the same connector as a model provider or choose a different one.
+
 ## Related
 
 - [Providers and Models](./providers-and-models) - configure providers and link them to apps.
