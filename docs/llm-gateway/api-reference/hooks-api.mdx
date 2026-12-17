@@ -5,7 +5,7 @@ sidebar_label: "Hooks API"
 sidebar_custom_props:
   badge: new
   icon: Webhook
-description: "LLM Gateway Management API v1: external hooks that call your own HTTPS API on gateway traffic to allow, flag or block requests and responses, or export finished requests in batches."
+description: "LLM Gateway Management API v1: external hooks that call your own API on gateway traffic to allow, flag or block requests and responses, or export finished requests in batches."
 aliases: [hooks api, external hooks, webhook, pre_call, post_call, on_complete, request hook, response hook, export hook, custom guardrail, hook signing]
 ---
 
@@ -13,7 +13,7 @@ import {ApiReference} from '@site/src/components/ManagementApi';
 
 # Hooks API
 
-**Call your own API on gateway traffic.** A hook sends selected request details to an HTTPS endpoint you run. Your endpoint can allow, flag or block the request before the model is called, check the response before it is returned, or receive matching finished requests in batches for your own logging, billing or analytics. You decide which fields are sent, and how the call and its reply look.
+**Call your own API on gateway traffic.** A hook sends selected request details to an endpoint you run. Your endpoint can allow, flag or block the request before the model is called, check the response before it is returned, or receive matching finished requests in batches for your own logging, billing or analytics. You decide which fields are sent, and how the call and its reply look.
 
 Use the Management API to configure hooks, inspect deliveries and run recovery jobs. The console lists hooks read-only under **Management API > Hooks**. You can preview a configuration and test your endpoint in the [Management API playground](/llm-gateway-management-playground?tab=hooks).
 
@@ -119,6 +119,7 @@ A hook is one resource under `/controls/hooks/{id}`. This hook checks every Chat
 | Field | Values |
 | --- | --- |
 | `stage` | `pre_call`, `post_call` or `on_complete`. Required. |
+| `remote_connector_id` | Optional. Use a [remote connector](#private-endpoints) for this hook. Omit or set to `null` for direct HTTPS. |
 | `mode` | `enforce` (default) or `observe`. `pre_call` and `post_call` only. |
 | `stream_mode` | `post_call` only: `skip` (the default and only value). Streaming requests never run `post_call` hooks. |
 | `enabled` | `true` (default) or `false`. A disabled hook stays saved and never runs. |
@@ -131,12 +132,30 @@ A hook is one resource under `/controls/hooks/{id}`. This hook checks every Chat
 | `export` | The batch delivery: `url`, `headers`, `auth`, `signing`, `record`, `batch_size`, `flush_ms`, `max_batch_bytes`. `on_complete` only. See [on_complete export](#on_complete-export). |
 | `send` | What is sent: `preset`, `include`, `exclude`, `body`, `response_body`, `request_headers`, `max_body_bytes`, `on_oversize`. See [Choose the fields](#choose-the-fields). |
 
+### Private endpoints
+
+[Run a remote connector](../apps-and-providers/remote-connectors) where it can reach the receiver. Set `remote_connector_id` on the hook using the connector ID. Keep the installation token on the connector.
+
+```json
+{
+  "stage": "pre_call",
+  "mode": "observe",
+  "scope": {"apps": ["support-bot"]},
+  "remote_connector_id": "rc_1",
+  "endpoint": {"url": "https://guard.internal/check"}
+}
+```
+
+The connector resolves the host for `endpoint.url` or `export.url`. The model provider can use a different connector. If the tunnel fails, the gateway applies the hook's failure or retry settings and never sends the call directly.
+
+Connector delivery uses `X-QuilrHook-*` in place of `X-Quilr-*` for the generated headers below. For example, verify `X-QuilrHook-Signature` and forward `X-QuilrHook-Hook-Request` on callbacks. Preview shows the selected connector and the headers your receiver will see.
+
 ## Customize the call
 
 Everything about the HTTP call is yours to shape, so a hook can call an existing API without an adapter in between.
 
 <StepFlow steps={[
-  {label: 'URL', items: ['Fixed https host', 'Fields in path and query']},
+  {label: 'URL', items: ['Fixed host', 'Fields in path and query']},
   {label: 'Headers', items: ['Fixed text, secrets', 'Fields, client headers']},
   {label: 'Auth and signing', items: ['Bearer, basic, API key', 'HMAC signature']},
   {label: 'Body', items: ['Quilr envelope', 'Your template, raw, none']},
@@ -145,7 +164,7 @@ Everything about the HTTP call is yours to shape, so a hook can call an existing
 
 ### URL and method
 
-`endpoint.method` is `POST` (default), `PUT` or `PATCH`. `endpoint.url` is an `https://` URL with a fixed host, up to 2048 characters:
+`endpoint.method` is `POST` (default), `PUT` or `PATCH`. `endpoint.url` has a fixed host, up to 2048 characters:
 
 - **Path segments** can use `{{app.name}}`, `{{request_id}}`, `{{tenant_id}}` and `{{api_family}}`, for example `https://guard.example.com/apps/{{app.name}}/check`. Values are URL-encoded.
 - **Query values** can use any single-value field, `{{secret.name}}` and `{{request_header.name}}`. Query parameter names are fixed.
@@ -536,9 +555,9 @@ Durable delivery is at least once. Records can arrive out of order.
 | Timeout or temporary failure | The gateway retries with exponential backoff and jitter. It honors `Retry-After` up to 15 minutes. Changing the destination clears the delay. |
 | `400`, `413` or `422` | The gateway splits the batch. An individually rejected or oversized record moves to `failed` so other records can proceed. |
 | Repeated `5xx` without a retry delay | The gateway tries smaller batches. An isolated record remains retryable. If both halves fail, the hook backs off. |
-| `410 Gone` | Delivery pauses while retention continues. Correct the URL or request an immediate retry for a retrying event. |
+| `410 Gone` | Delivery pauses while retention continues. Change the URL or connector, or request an immediate retry for a retrying event. |
 
-- Disabling a hook pauses pending deliveries and stops new capture. Re-enabling resumes the retained backlog. Retention continues during a pause. Deletion discards queued records. Changing the URL redirects pending live records to the new destination, including records collected under earlier body settings. Review the queue before changing destinations.
+- Disabling a hook pauses pending deliveries and stops new capture. Re-enabling resumes the retained backlog. Retention continues during a pause. Deletion discards queued records. Changing the URL or connector redirects pending live records to the new destination, including records collected under earlier body settings. Review the queue before changing destinations.
 
 The queue defaults to seven days, 50,000 records and 256 MiB per hook per server. Capacity pressure can evict older records sooner. Until an attempt fails, the encrypted payload stays in the local queue. After failure, shared storage can keep an encrypted copy for up to 30 days by default. Acknowledgment retires the payload. Physical cleanup occurs asynchronously. Delivery history keeps the latest status and individual attempts for up to 90 days. Tenant retention can shorten these windows.
 
@@ -687,9 +706,10 @@ Download the [v1 JSON Schema](/openapi/llm-gateway-on-complete-v1.schema.json) f
 ## Security
 
 - **Secrets are write-only.** Up to 10 per hook, named `[a-z][a-z0-9_]*`, up to 4096 characters each. Reads return `********`. Sending `********` back (or leaving `secrets` out of a PATCH) keeps the stored value. Secrets go only in headers, query values, auth and signing, never in the body (`422 secret_not_allowed_here`). A secret that is defined but never used saves with the warning `hook_secret_unused`.
-- **Destinations.** Only `https://` URLs to public addresses. Quilr hosts, `localhost`, private or loopback addresses and numeric spellings of them (such as `2130706433` or `127.1`) are refused at save (`422 destination_not_allowed`). At save the gateway also resolves the `endpoint.url` and `export.url` host and refuses it when any address it resolves to is not public (a lookup that fails or takes longer than 2 seconds still saves). Every connection resolves the host again and connects only to a public address. Dedicated and on-premises deployments can allow private networks through deployment configuration, never through the API.
+- **Connector destinations.** HTTP and HTTPS are supported, including private DNS names and private network addresses. Use HTTPS with a certificate the connector trusts. HTTP leaves the connection from the connector to the receiver unencrypted. Quilr hosts and loopback literals remain blocked.
+- **Direct destinations.** Only `https://` URLs to public addresses. Quilr hosts, `localhost`, private or loopback addresses and numeric spellings of them (such as `2130706433` or `127.1`) are refused at save (`422 destination_not_allowed`). At save the gateway also resolves the `endpoint.url` and `export.url` host and refuses it when any address it resolves to is not public (a lookup that fails or takes longer than 2 seconds still saves). Every connection resolves the host again and connects only to a public address. Dedicated and on-premises deployments can allow private networks through deployment configuration, never through the API.
 - **Credentials never leave the gateway.** The client's credential and identity headers can never be sent to a hook, in any setting.
-- **Loop protection.** Every hook call carries `X-Quilr-Hook-Request`. If your endpoint calls the LLM Gateway itself (for example to ask a model), forward that header unchanged: hooks do not run on that inner request, so a hook cannot call itself in a loop. The value is signed for your organization and that request, so a forged or copied value never skips hooks.
+- **Loop protection.** Direct calls carry `X-Quilr-Hook-Request`. Connector calls carry `X-QuilrHook-Hook-Request`. If your endpoint calls the LLM Gateway itself (for example to ask a model), forward that header unchanged: hooks do not run on that inner request, so a hook cannot call itself in a loop. The value is signed for your organization and that request, so a forged or copied value never skips hooks.
 - **Control content explicitly.** Use `send.body: "none"` to omit request content. Metadata exclusions do not remove content inside a body. Review response capture and sensitive selections separately.
 
 ## Preview, test and stats
@@ -736,6 +756,8 @@ A test result:
 
 ## Errors
 
+For a failed connector test, check `error_code`. For `connector_offline`, check that the connector is running. For `connector_not_found`, verify the ID and organization. For `connector_not_configured`, check the gateway tunnel configuration. For `connector_upstream_error`, check connectivity and certificate trust from the connector to the receiver.
+
 | Status | Code | Meaning |
 | --- | --- | --- |
 | 422 | `hook_scope_required` | An empty `scope` needs `all_apps: true`. |
@@ -750,7 +772,7 @@ A test result:
 | 422 | `header_not_allowed` | A framing, hop-by-hop or `X-Quilr-*` header. |
 | 422 | `header_conflict` | A header is set twice, or also by auth or signing. |
 | 422 | `request_header_not_allowed` | A credential, identity or `X-Quilr-*` client header can never be sent. |
-| 422 | `destination_not_allowed` | Not `https`, or a Quilr, local or private host. |
+| 422 | `destination_not_allowed` | The scheme or host is not allowed for this delivery route. |
 | 422 | `api_family_unsupported` | The API family does not run hooks. |
 | 422 | `validation_failed`, `unsupported_fields` | Any other invalid value, or a field the resource does not take. |
 | 409 | `policy_not_enabled` | The Policy Engine is off for the LLM Gateway. |

@@ -3204,6 +3204,22 @@
         ],
         "type": "object"
       },
+      "AppTagsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "type": "object"
+      },
       "AppView": {
         "additionalProperties": true,
         "properties": {
@@ -11539,7 +11555,7 @@
             "status": 422
           },
           "destination_not_allowed": {
-            "description": "Not https, or a Quilr, local or private host.",
+            "description": "Scheme or host not permitted for this delivery route.",
             "status": 422
           },
           "field_not_allowed_here": {
@@ -15329,7 +15345,7 @@
       },
       "ControlsHooks": {
         "additionalProperties": false,
-        "description": "External hooks call your own HTTPS API on gateway traffic. A pre_call hook runs after Quilr's checks and before the model call and can allow, flag or block the request (observe mode logs without enforcing). A post_call hook runs on the final non-streaming response (after Quilr's response checks, before it is cached or returned) and can allow, flag or block it; streaming requests skip it. An on_complete hook exports finished requests in batches. You choose the fields sent, the method, URL, headers, auth and signing, the body shape and how the reply maps to a decision. Secrets are write-only.",
+        "description": "External hooks call your own API on gateway traffic. Set remote_connector_id on the hook for HTTP or HTTPS through a tenant connector (X-QuilrHook-* headers). Direct delivery requires HTTPS. A pre_call hook runs after Quilr's checks and before the model call and can allow, flag or block the request (observe mode logs without enforcing). A post_call hook runs on the final non-streaming response (after Quilr's response checks, before it is cached or returned) and can allow, flag or block it; streaming requests skip it. An on_complete hook exports finished requests in batches. You choose the fields sent, the method, URL, headers, auth and signing, the body shape and how the reply maps to a decision. Secrets are write-only.",
         "example": {
           "description": "ACME prompt policy check",
           "endpoint": {
@@ -15752,6 +15768,14 @@
             "enum": [
               "enforce",
               "observe"
+            ]
+          },
+          "remote_connector_id": {
+            "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "type": [
+              "string",
+              "null"
             ]
           },
           "scope": {
@@ -16833,6 +16857,21 @@
               }
             ]
           },
+          "remote_connector_id": {
+            "anyOf": [
+              {
+                "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "scope": {
             "anyOf": [
               {
@@ -17522,6 +17561,14 @@
           },
           "read_only": {
             "type": "boolean"
+          },
+          "remote_connector_id": {
+            "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "rule_index": {
             "type": [
@@ -30343,6 +30390,14 @@
               },
               "method": {
                 "type": "string"
+              },
+              "remote_connector_id": {
+                "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "url": {
                 "type": "string"
@@ -49408,7 +49463,7 @@
                     "decided_by": {
                       "agent_scope": "agent_family",
                       "managed": true,
-                      "policy": "example_model_access",
+                      "policy": "agent_model_access",
                       "priority": 920,
                       "rank": null,
                       "rule_index": 0
@@ -49427,7 +49482,7 @@
                       "decided_by": {
                         "agent_scope": "agent_family",
                         "managed": true,
-                        "policy": "example_budget",
+                        "policy": "monthly_budgets",
                         "priority": 50,
                         "rank": null,
                         "rule_index": 0
@@ -51543,6 +51598,287 @@
         "x-scopes": []
       }
     },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/app": {
+      "get": {
+        "description": "The same view as GET /app?app_name=, for an app the administrator may see. Needs the console's signed LLM Gateway READ (or UPDATE) decision.",
+        "operationId": "Read_an_app_for_the_console_query",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact app name; encode with standard query URL encoding.",
+            "example": "Support Bot",
+            "in": "query",
+            "name": "app_name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "app": {
+                    "access": {},
+                    "detection": {
+                      "custom_definitions": [],
+                      "enabled_categories": {}
+                    },
+                    "enabled": true,
+                    "limits": {},
+                    "mode": "gateway",
+                    "name": "Support Bot",
+                    "policy_authority": {
+                      "active_checksum": null,
+                      "active_revision": null,
+                      "enabled": false
+                    },
+                    "prompts": {
+                      "universal_system_prompt": {
+                        "content": "",
+                        "enabled": false
+                      }
+                    },
+                    "provider_labels": [
+                      "Production OpenAI"
+                    ],
+                    "provider_mode": "shared",
+                    "routing": {
+                      "custom_routing": [],
+                      "routing_groups": [],
+                      "token_based_routing_groups": []
+                    },
+                    "self_service": {},
+                    "tags": [
+                      "production"
+                    ],
+                    "transformations": {},
+                    "version": "3f1c0a9e5b7d"
+                  },
+                  "request_id": "req_example",
+                  "warnings": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Read an app for the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      },
+      "patch": {
+        "description": "The same partial update as PATCH /app?app_name= (tags only), recorded as the administrator. Needs the console's signed LLM Gateway UPDATE decision. Send the quoted version from the latest read in If-Match.",
+        "operationId": "Update_an_app_from_the_console_query",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact app name; encode with standard query URL encoding.",
+            "example": "Support Bot",
+            "in": "query",
+            "name": "app_name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quoted version from the latest read of the resource. Prompt, attachment, conversion and rollback writes use the app version.",
+            "example": "\"3f1c0a9e5b7d\"",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "tags": [
+                  "support"
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/AppTagsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "app": {
+                    "access": {},
+                    "detection": {
+                      "custom_definitions": [],
+                      "enabled_categories": {}
+                    },
+                    "enabled": true,
+                    "limits": {},
+                    "mode": "gateway",
+                    "name": "Support Bot",
+                    "policy_authority": {
+                      "active_checksum": null,
+                      "active_revision": null,
+                      "enabled": false
+                    },
+                    "prompts": {
+                      "universal_system_prompt": {
+                        "content": "",
+                        "enabled": false
+                      }
+                    },
+                    "provider_labels": [
+                      "Production OpenAI"
+                    ],
+                    "provider_mode": "shared",
+                    "routing": {
+                      "custom_routing": [],
+                      "routing_groups": [],
+                      "token_based_routing_groups": []
+                    },
+                    "self_service": {},
+                    "tags": [
+                      "production"
+                    ],
+                    "transformations": {},
+                    "version": "3f1c0a9e5b7d"
+                  },
+                  "request_id": "req_example",
+                  "warnings": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/VersionConflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Update an app from the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
     "/llmgateway/management-admin/v1/tenants/{tenant_id}/apps": {
       "get": {
         "description": "The console's Configured Apps list: the apps the signed-in administrator may see, with their providers, keys, protections, tags and version, in one response. `view=summary` is required. Needs the console's signed LLM Gateway READ decision. Secrets follow that decision: with REVEAL every secret and `all_apps_log_export_key` are returned (`secrets_redacted: false`); with REVEAL_APPS the apps' secrets are returned but the tenant-wide `all_apps_log_export_key` is `\"\"` (`all_apps_log_export_key_redacted: true`); with neither, `secrets_redacted: true` and every secret (`app_key`, `log_export_key`, each key's `secret`, `all_apps_log_export_key`) is `\"\"`, with its last four characters in the matching `*_last4` field and `app_key_sha256_prefix` (8 hex characters) to tell unnamed apps apart. An empty secret with `secrets_redacted: false` is a credential that is really empty, never one withheld.",
@@ -51842,7 +52178,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "null when this app's stored settings are empty, malformed or not yet encrypted; the app is still listed. Settings in the current encrypted envelope get a version even on a node that cannot open them; older encrypted forms this node cannot open get none."
+                            "description": "null when this app's stored settings are empty, malformed or not yet encrypted; the app is still listed. Encrypted settings (the current envelope or the older wrapped form) get a version even on a node that cannot open them, so tags can still be edited there."
                           }
                         },
                         "type": "object"
@@ -54885,6 +55221,108 @@
         "x-scopes": []
       }
     },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/operations/{operation_id}/recover": {
+      "post": {
+        "description": "The same as POST /operations/{operation_id}/recover: finishes a tag edit that answered 503 operation_pending. Only the administrator who started it can recover it. Needs the console's signed LLM Gateway UPDATE decision.",
+        "operationId": "Recover_an_operation_from_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "5b1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "operation_id": "5b1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f",
+                  "request_id": "req_example",
+                  "state": "complete"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RecoverResult"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Recover the administrator's pending write",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
     "/llmgateway/management-admin/v1/tenants/{tenant_id}/outbound-ips": {
       "get": {
         "description": "The same view as GET /outbound-ips, plus the settings version.",
@@ -55265,6 +55703,150 @@
           }
         ],
         "summary": "List shared providers for the console",
+        "tags": [
+          "Administration"
+        ],
+        "x-scopes": []
+      }
+    },
+    "/llmgateway/management-admin/v1/tenants/{tenant_id}/providers/{label}": {
+      "patch": {
+        "description": "The same partial update as PATCH /providers/{label}, recorded as the administrator. Needs the console's signed LLM Gateway UPDATE decision. Send the quoted version from the latest read in If-Match.",
+        "operationId": "Update_a_shared_provider_from_the_console",
+        "parameters": [
+          {
+            "description": "Quilr tenant ID.",
+            "example": "your-tenant-id",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Shared-provider label, URL-encoded.",
+            "example": "Production OpenAI",
+            "in": "path",
+            "name": "label",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quoted version from the latest read of the resource. Prompt, attachment, conversion and rollback writes use the app version.",
+            "example": "\"3f1c0a9e5b7d\"",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "selected_models": [
+                  "gpt-4.1-mini",
+                  "gpt-4.1"
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ProviderPatch"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "provider": {
+                    "configured_secret_fields": [
+                      "api_key"
+                    ],
+                    "connection": {},
+                    "credential_configured": true,
+                    "credentials_updated_at": "2026-09-24T12:00:00Z",
+                    "enabled": true,
+                    "is_active": true,
+                    "label": "Production OpenAI",
+                    "model_costs": {},
+                    "model_metadata": {},
+                    "provider_id": "prv_7c2d9e",
+                    "provider_name": "openai",
+                    "selected_models": [
+                      "gpt-4.1-mini"
+                    ],
+                    "tags": {},
+                    "upstream_limits": {},
+                    "version": "9a8b7c6d5e4f"
+                  },
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/VersionConflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "TenantAdminJWT": []
+          }
+        ],
+        "summary": "Update a shared provider from the console",
         "tags": [
           "Administration"
         ],
@@ -57633,7 +58215,7 @@
                     "decided_by": {
                       "agent_scope": "agent_family",
                       "managed": true,
-                      "policy": "example_model_access",
+                      "policy": "agent_model_access",
                       "priority": 920,
                       "rank": null,
                       "rule_index": 0
@@ -57652,7 +58234,7 @@
                       "decided_by": {
                         "agent_scope": "agent_family",
                         "managed": true,
-                        "policy": "example_budget",
+                        "policy": "monthly_budgets",
                         "priority": 50,
                         "rank": null,
                         "rule_index": 0
@@ -104976,7 +105558,7 @@
       "name": "Access"
     },
     {
-      "description": "External hooks call your own HTTPS API on gateway traffic: pre_call hooks can allow, flag or block a request before the model call; post_call hooks can allow, flag or block the final non-streaming response; on_complete hooks export finished requests in batches.",
+      "description": "External hooks call your API directly over HTTPS or through a remote connector (remote_connector_id) over HTTP or HTTPS. Pre_call hooks can allow, flag or block a request before the model call; post_call hooks can allow, flag or block the final non-streaming response; on_complete hooks export finished requests in batches.",
       "name": "Hooks"
     },
     {
