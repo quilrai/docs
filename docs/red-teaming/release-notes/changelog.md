@@ -10,6 +10,16 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## Save an agent's connection as a profile, and fill it in from a curl command (2026-12-17)
+
+- On the agent step, the HTTP and WebSocket forms have a **Saved profile** picker. A profile holds the endpoint URL, method, headers, request body, reply mapping and timeout, so you set up an agent once and reuse it
+- **Save as profile** saves what is in the form, and **Update profile** saves your changes to the profile you picked. Profile names are unique in your organization
+- Header values such as tokens are stored encrypted and never shown again. A saved header shows as saved: leave it blank to use the saved value, or type a new one for this assessment only
+- Saved assessments and schedules made with a profile keep using it. Change a token in the profile once and they all use the new one from their next run. Runs that already started keep the values they started with
+- If someone else changed the profile while you were editing it, you are shown their version instead of overwriting it
+- Deleting a profile does not change saved assessments or schedules that used it: they keep their last values
+- In the HTTP form, **Import from curl** takes a curl command, for example one copied from your browser's developer tools, and shows the URL, method, headers and body it found before you fill the form with them. The command is read in your browser and is not saved
+
 ## Separate permissions for viewing, running and reviewing Red Teaming (2026-12-16)
 
 - Red Teaming has its own three permissions in Roles & Permissions: **View Red Teaming**, **Run Red Teaming scans** and **Review Red Teaming findings**. They also cover Threat Modeling, Drift & Bias runs and MCP scans
