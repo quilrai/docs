@@ -15392,6 +15392,16 @@
           },
           "stage": "pre_call"
         },
+        "if": {
+          "properties": {
+            "remote_connector_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "remote_connector_id"
+          ]
+        },
         "properties": {
           "all_apps": {
             "description": "Required (true) to leave scope empty.",
@@ -15530,6 +15540,7 @@
                     "type": "string"
                   },
                   "status_map": {
+                    "description": "With remote_connector_id, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
                     "type": "object"
                   },
                   "user_message_path": {
@@ -15917,6 +15928,23 @@
         "required": [
           "stage"
         ],
+        "then": {
+          "properties": {
+            "endpoint": {
+              "properties": {
+                "response": {
+                  "properties": {
+                    "status_map": {
+                      "propertyNames": {
+                        "pattern": "^2[0-9]{2}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "type": "object"
       },
       "ControlsHooksItem": {
@@ -15974,6 +16002,16 @@
       "ControlsHooksPatch": {
         "additionalProperties": false,
         "description": "JSON merge patch of ControlsHooks: send only the fields to change; null removes a field (nested objects merge, lists are replaced). The merged resource must be a valid ControlsHooks.",
+        "if": {
+          "properties": {
+            "remote_connector_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "remote_connector_id"
+          ]
+        },
         "properties": {
           "all_apps": {
             "anyOf": [
@@ -16300,6 +16338,7 @@
                           "status_map": {
                             "anyOf": [
                               {
+                                "description": "With remote_connector_id, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
                                 "type": "object"
                               },
                               {
@@ -17162,10 +17201,37 @@
             ]
           }
         },
+        "then": {
+          "properties": {
+            "endpoint": {
+              "properties": {
+                "response": {
+                  "properties": {
+                    "status_map": {
+                      "propertyNames": {
+                        "pattern": "^2[0-9]{2}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "type": "object"
       },
       "ControlsHooksView": {
         "description": "A hook as read: the resource plus read-only fields.",
+        "if": {
+          "properties": {
+            "remote_connector_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "remote_connector_id"
+          ]
+        },
         "properties": {
           "all_apps": {
             "description": "Required (true) to leave scope empty.",
@@ -17304,6 +17370,7 @@
                     "type": "string"
                   },
                   "status_map": {
+                    "description": "With remote_connector_id, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
                     "type": "object"
                   },
                   "user_message_path": {
@@ -17725,6 +17792,23 @@
         "required": [
           "stage"
         ],
+        "then": {
+          "properties": {
+            "endpoint": {
+              "properties": {
+                "response": {
+                  "properties": {
+                    "status_map": {
+                      "propertyNames": {
+                        "pattern": "^2[0-9]{2}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "type": "object"
       },
       "ControlsItem": {

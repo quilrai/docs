@@ -408,7 +408,11 @@ A non-`2xx` status, a body that is not JSON or a missing `decision` is a failure
 
 ### Map your own reply
 
-To call an API that already has its own reply shape, set `endpoint.response.format` to `mapped`:
+For an API with its own reply format, set `endpoint.response.format` to `mapped`.
+
+**Connector delivery** accepts only HTTP 200-299 in `status_map`. Saving any other status returns `422 validation_failed`. A non-2xx reply can come from the tunnel, proxy or receiver. If it has no specific tunnel error, the gateway reports `connector_http_error` and applies `endpoint.on_failure`, even for older mappings. For example, to block with the default Quilr format, return HTTP 200 with `{"decision":"block"}`. This rule applies to `pre_call` and `post_call`. Export retry and pause behavior is unchanged.
+
+**Direct delivery** also supports mapping error statuses, as in this example.
 
 ```json
 {
@@ -428,7 +432,7 @@ To call an API that already has its own reply shape, set `endpoint.response.form
 }
 ```
 
-1. A status listed in `status_map` decides directly.
+1. A permitted status listed in `status_map` decides directly.
 2. Otherwise a non-`2xx` status is a failure.
 3. Otherwise the value at `decision.path` decides: `block` if it equals a `block_values` entry, else `flag` if it equals a `flag_values` entry, else `otherwise` (`allow`, or `failure` to treat it as a failure). With no `decision`, a `2xx` reply allows.
 
