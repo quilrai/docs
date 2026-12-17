@@ -45200,6 +45200,719 @@
         "x-quilr-websocket": true
       }
     },
+    "/vertex_ai/live": {
+      "get": {
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "operationId": "GeminiLive_connect_bare",
+        "parameters": [
+          {
+            "description": "Quilr API key, when no credential header is sent (JS SDK, raw clients).",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the WebSocket session is open. Messages are Live API JSON messages (the upstream may send them as binary frames)."
+          },
+          "400": {
+            "description": "Missing or invalid `setup`, a non-Google model, or a second `setup`. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "401": {
+            "description": "Missing or invalid Quilr credential. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "403": {
+            "description": "The model is not allowed for this credential, or a policy blocks the session. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "429": {
+            "description": "Rate limit, concurrency limit or quota exceeded. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "500": {
+            "description": "Gateway error, or the app's Live provider is misconfigured. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "502": {
+            "description": "The upstream Live session could not be opened or closed abnormally. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "504": {
+            "description": "The upstream Live handshake timed out. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "QuilrGoogApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Open a Gemini Live session (WebSocket)",
+        "tags": [
+          "Gemini Live"
+        ],
+        "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
+        "x-quilr-gateway-features": [
+          "model_access",
+          "limits"
+        ],
+        "x-quilr-websocket": true
+      }
+    },
+    "/vertex_ai/ws/google.ai.generativelanguage.v1.GenerativeService.BidiGenerateContent": {
+      "get": {
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "operationId": "GeminiLive_connect_gemini_api_v1",
+        "parameters": [
+          {
+            "description": "Quilr API key, when no credential header is sent (JS SDK, raw clients).",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the WebSocket session is open. Messages are Live API JSON messages (the upstream may send them as binary frames)."
+          },
+          "400": {
+            "description": "Missing or invalid `setup`, a non-Google model, or a second `setup`. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "401": {
+            "description": "Missing or invalid Quilr credential. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "403": {
+            "description": "The model is not allowed for this credential, or a policy blocks the session. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "429": {
+            "description": "Rate limit, concurrency limit or quota exceeded. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "500": {
+            "description": "Gateway error, or the app's Live provider is misconfigured. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "502": {
+            "description": "The upstream Live session could not be opened or closed abnormally. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "504": {
+            "description": "The upstream Live handshake timed out. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "QuilrGoogApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Open a Gemini Live session (WebSocket)",
+        "tags": [
+          "Gemini Live"
+        ],
+        "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
+        "x-quilr-gateway-features": [
+          "model_access",
+          "limits"
+        ],
+        "x-quilr-websocket": true
+      }
+    },
+    "/vertex_ai/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent": {
+      "get": {
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "operationId": "GeminiLive_connect_gemini_api_v1alpha",
+        "parameters": [
+          {
+            "description": "Quilr API key, when no credential header is sent (JS SDK, raw clients).",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the WebSocket session is open. Messages are Live API JSON messages (the upstream may send them as binary frames)."
+          },
+          "400": {
+            "description": "Missing or invalid `setup`, a non-Google model, or a second `setup`. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "401": {
+            "description": "Missing or invalid Quilr credential. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "403": {
+            "description": "The model is not allowed for this credential, or a policy blocks the session. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "429": {
+            "description": "Rate limit, concurrency limit or quota exceeded. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "500": {
+            "description": "Gateway error, or the app's Live provider is misconfigured. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "502": {
+            "description": "The upstream Live session could not be opened or closed abnormally. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "504": {
+            "description": "The upstream Live handshake timed out. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "QuilrGoogApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Open a Gemini Live session (WebSocket)",
+        "tags": [
+          "Gemini Live"
+        ],
+        "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
+        "x-quilr-gateway-features": [
+          "model_access",
+          "limits"
+        ],
+        "x-quilr-websocket": true
+      }
+    },
+    "/vertex_ai/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent": {
+      "get": {
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "operationId": "GeminiLive_connect_gemini_api_v1beta",
+        "parameters": [
+          {
+            "description": "Quilr API key, when no credential header is sent (JS SDK, raw clients).",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the WebSocket session is open. Messages are Live API JSON messages (the upstream may send them as binary frames)."
+          },
+          "400": {
+            "description": "Missing or invalid `setup`, a non-Google model, or a second `setup`. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "401": {
+            "description": "Missing or invalid Quilr credential. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "403": {
+            "description": "The model is not allowed for this credential, or a policy blocks the session. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "429": {
+            "description": "Rate limit, concurrency limit or quota exceeded. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "500": {
+            "description": "Gateway error, or the app's Live provider is misconfigured. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "502": {
+            "description": "The upstream Live session could not be opened or closed abnormally. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "504": {
+            "description": "The upstream Live handshake timed out. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "QuilrGoogApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Open a Gemini Live session (WebSocket)",
+        "tags": [
+          "Gemini Live"
+        ],
+        "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
+        "x-quilr-gateway-features": [
+          "model_access",
+          "limits"
+        ],
+        "x-quilr-websocket": true
+      }
+    },
+    "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent": {
+      "get": {
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "operationId": "GeminiLive_connect",
+        "parameters": [
+          {
+            "description": "Quilr API key, when no credential header is sent (JS SDK, raw clients).",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the WebSocket session is open. Messages are Live API JSON messages (the upstream may send them as binary frames)."
+          },
+          "400": {
+            "description": "Missing or invalid `setup`, a non-Google model, or a second `setup`. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "401": {
+            "description": "Missing or invalid Quilr credential. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "403": {
+            "description": "The model is not allowed for this credential, or a policy blocks the session. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "429": {
+            "description": "Rate limit, concurrency limit or quota exceeded. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "500": {
+            "description": "Gateway error, or the app's Live provider is misconfigured. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "502": {
+            "description": "The upstream Live session could not be opened or closed abnormally. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "504": {
+            "description": "The upstream Live handshake timed out. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "QuilrGoogApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Open a Gemini Live session (WebSocket)",
+        "tags": [
+          "Gemini Live"
+        ],
+        "x-quilr-gateway-features": [
+          "model_access",
+          "limits"
+        ],
+        "x-quilr-websocket": true
+      }
+    },
+    "/vertex_ai/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent": {
+      "get": {
+        "description": "Upgrades to a WebSocket and relays Live API messages between the caller and the upstream session. The first client message must be `setup`; `setup.model` selects the model among those configured for the app (`models/{m}`, `publishers/google/models/{m}`, a full Vertex resource name or a bare id; a caller's project and location are ignored and replaced by the app's). Every later message (`clientContent`, `realtimeInput`, `toolResponse`) and every server message is relayed unchanged; a second `setup` is refused. The Vertex path family and the Gemini API path family serve either provider type.\n\n**Credentials.** A credential header is read first: `Authorization: Bearer`, `x-goog-api-key`, `x-api-key`, `api-key`, then the API-gateway key headers. Only when the handshake carries none of them, the gateway also accepts the key in the `key`, `api_key` or `access_token` query parameter (the JS SDK sends `?key=`). Credentials are never forwarded upstream, and a caller's own Google OAuth token is not accepted.\n\n**Provider selection.** The `provider` query parameter or `X-Provider-Label` header (a label), or the `X-Provider-Name` header (a provider type), picks one of the app's Live providers; a label wins when both are sent.\n\n**Usage.** Each turn's `usageMetadata` is priced and charged when the session ends.\n\n**Gateway features on this route:** model access rules, limits, quotas and budgets. Guardrails do not scan this route.",
+        "operationId": "GeminiLive_connect_vertex_v1beta1",
+        "parameters": [
+          {
+            "description": "Quilr API key, when no credential header is sent (JS SDK, raw clients).",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider label of one of the app's Live providers.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Provider type (`vertex_ai_live` or `gemini_live`) of one of the app's Live providers. `X-Provider-Label` and the `provider` query parameter are more specific and win when both are sent.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the WebSocket session is open. Messages are Live API JSON messages (the upstream may send them as binary frames)."
+          },
+          "400": {
+            "description": "Missing or invalid `setup`, a non-Google model, or a second `setup`. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "401": {
+            "description": "Missing or invalid Quilr credential. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "403": {
+            "description": "The model is not allowed for this credential, or a policy blocks the session. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "429": {
+            "description": "Rate limit, concurrency limit or quota exceeded. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "500": {
+            "description": "Gateway error, or the app's Live provider is misconfigured. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "502": {
+            "description": "The upstream Live session could not be opened or closed abnormally. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          },
+          "504": {
+            "description": "The upstream Live handshake timed out. Reported the way the Live API reports errors: the gateway accepts the WebSocket and closes it with code 1007 (invalid request), 1008 (authentication, access, policy or limit) or 1011 (gateway or upstream error) and the reason `<code>: <message>`. The Python google-genai SDK raises it as `APIError`; the JavaScript SDK rejects `ai.live.connect()` with a plain `Error` when it comes before setup completes, and reports a later close through `callbacks.onclose`."
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "QuilrGoogApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Open a Gemini Live session (WebSocket)",
+        "tags": [
+          "Gemini Live"
+        ],
+        "x-quilr-alias-of": "/vertex_ai/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent",
+        "x-quilr-gateway-features": [
+          "model_access",
+          "limits"
+        ],
+        "x-quilr-websocket": true
+      }
+    },
     "/openai_responses/openai/deployments/{deployment}/responses": {
       "post": {
         "description": "Creates a model response. `model` selects the model among those configured for the app (the app's routing may choose the upstream). With `stream: true` the answer is a server-sent event stream of Responses events, ending with `response.completed` (or `response.failed` / `response.incomplete`). Guardrails can redact the input or output, or block it (400 with a guardrail code; policy and access denials are 403). Requests that depend on state held by one upstream (`previous_response_id`, `conversation`, stored prompts) stay on that upstream; when that is not possible the request fails with 400 or 409. Responses served by translation to a provider without a Responses API are not stored and cannot be retrieved later. Deployment-style path built by older Azure OpenAI SDKs; for create, the deployment name is the model when the body has none, and it is otherwise ignored.\n\n**Gateway features on this route:** request guardrails, response guardrails (non-streaming), Guardian checks, hallucination check (non-streaming), attachment scanning, model access rules, routing groups, content routing, failover, limits, quotas and budgets, token saving, Prompt Store, universal system prompt.",
@@ -64354,6 +65067,10 @@
     {
       "description": "OpenAI Realtime API: a WebSocket session relayed to the app's OpenAI or Azure OpenAI realtime upstream. Point the OpenAI SDK at `wss://<gateway>/openai_realtime/v1` (or the AzureOpenAI SDK's `azure_endpoint` at `<gateway>/openai_realtime`). Every path is a WebSocket upgrade (`x-quilr-websocket: true`): route it with the `ws`/`wss` protocols and no response buffering.",
       "name": "OpenAI Realtime"
+    },
+    {
+      "description": "Gemini Live API (BidiGenerateContent): a real-time voice / video / text WebSocket session relayed to the app's Vertex AI Live (`vertex_ai_live`) or Gemini API Live (`gemini_live`) provider. Point the google-genai SDK's `http_options.base_url` at `https://<gateway>/vertex_ai` (it appends `/ws/<service>`), or, for a Vertex client in API-gateway-proxy mode, set `base_url` to `wss://<gateway>/vertex_ai/live`. Every path is a WebSocket upgrade (`x-quilr-websocket: true`): route it with the `ws`/`wss` protocols and no response buffering.",
+      "name": "Gemini Live"
     },
     {
       "description": "The OpenAI Assistants API (v2): assistants, threads, messages, runs and run steps. Point the OpenAI SDK at `<gateway>/openai_assistants/v1`, or the AzureOpenAI SDK at `<gateway>/openai_assistants` (or `<gateway>/openai_assistants/v1`). Each call is forwarded to the app's Assistants provider. Guardrails scan user content sent in threads, messages, runs and tool outputs, and scan message contents, run tool-call arguments and run step details read back. Assistant and run instructions are not scanned. Assistant, thread and run ids belong to the provider that created them, so later calls must use the same app.",
