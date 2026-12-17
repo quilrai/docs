@@ -12,20 +12,43 @@ import formatSupport from '@site/src/data/formatSupport';
 
 # Any-to-any formats
 
-**Keep the SDK you have, call the model you want.** The LLM Gateway accepts every major conversational API format and reaches every conversational provider from it: an OpenAI Agents SDK app on Responses can call Claude on Bedrock, Claude Code on Anthropic Messages can call GPT on Azure, and a Gemini SDK app can call OpenAI, all with no code change beyond the base URL and the model name.
+Use the same [regional gateway URL](../get-started/integration-guide#region) in each conversational SDK. Your app's enabled models, permissions and routing rules determine which models you can call. The request path selects the format. Quilr uses the provider's native API when available and translates supported requests, replies, streams, tool calls, system instructions and errors when needed.
 
-Your client keeps its own format end to end: requests, streams, tool calls, usage and errors all come back exactly as your SDK expects them.
+## One base URL for conversational APIs
 
-| Client format | Gateway path | Typical clients |
+For example, set both SDKs to the same host. Use your app's Quilr key and an enabled model ID. Replace the example region with yours.
+
+```bash
+export OPENAI_BASE_URL="https://guardrails.us.quilr.ai"
+export ANTHROPIC_BASE_URL="$OPENAI_BASE_URL"
+export OPENAI_API_KEY="$QUILR_API_KEY"
+export ANTHROPIC_AUTH_TOKEN="$QUILR_API_KEY"
+claude --model gpt-4.1-mini
+```
+
+The OpenAI SDK appends `/chat/completions` or `/responses`. Claude Code appends `/v1/messages`. Leave `/v1` out of the shared base URL so Claude Code adds it only once. Clients that already send a versioned OpenAI path can continue to do so.
+
+| Client format | Paths on the shared host | Existing prefixed example |
 |---|---|---|
-| OpenAI Chat Completions | `/openai_compatible/v1/chat/completions` | OpenAI SDKs, LangChain, LiteLLM, most frameworks |
-| OpenAI Responses | `/openai_responses/v1/responses` | OpenAI Agents SDK, Codex |
-| Anthropic Messages | `/anthropic_messages/v1/messages` | Anthropic SDKs, Claude Code |
-| Gemini generateContent | `/vertex_ai/...` | Google GenAI SDK, Vertex AI SDK |
-| Bedrock Converse | `/bedrock-runtime/model/{id}/converse` | boto3 `bedrock-runtime` |
-| Bedrock InvokeModel (Claude body) | `/bedrock-runtime/model/{id}/invoke` | boto3 `bedrock-runtime`, Anthropic Bedrock SDK |
+| OpenAI Chat Completions | `/chat/completions`, `/v1/chat/completions` | `/openai_compatible/v1/chat/completions` |
+| OpenAI Responses | `/responses`, `/v1/responses` | `/openai_responses/v1/responses` |
+| Anthropic Messages | `/v1/messages` | `/anthropic_messages/v1/messages` |
+| Gemini and Vertex AI | `/v1beta/models/{model}:generateContent`, `/v1/projects/{project}/locations/{location}/publishers/google/models/{model}:generateContent` | `/vertex_ai/v1/models/{model}:generateContent` |
+| Bedrock Converse | `/model/{id}/converse`, `/model/{id}/converse-stream` | `/bedrock-runtime/model/{id}/converse` |
+| Bedrock InvokeModel with a Claude body | `/model/{id}/invoke`, `/model/{id}/invoke-with-response-stream` | `/bedrock-runtime/model/{id}/invoke` |
 
-Combine a path with your [regional base URL](../get-started/integration-guide#region) and authenticate with your Quilr key as usual. Every operation, parameter and response of these paths is in the [Inference API reference](./inference-api).
+Existing prefixed URLs keep working. For embeddings, media, Assistants, Realtime, Gemini Live and other APIs, keep using their [documented endpoints](./inference-api). If you operate a reverse proxy, allow the paths and methods your clients use, including companion calls, and disable buffering for streams.
+
+### Model discovery and SDK companion requests
+
+- `GET /models` and `GET /v1/models` use OpenAI discovery by default. A nonempty `anthropic-version` header returns the Anthropic format and includes configured models eligible for Messages, including translated models. Append `/{model_id}` to retrieve a particular model. App permissions and listing rules still apply. Prefixed discovery keeps its original behavior.
+- Claude Code's [model picker](https://code.claude.com/docs/en/llm-gateway-protocol) filters IDs to names containing `claude` or `anthropic`. For GPT or an open-source model, set `ANTHROPIC_MODEL` or pass the actual ID with `claude --model`. The gateway returns the configured IDs without renaming them.
+- `POST /v1/messages/count_tokens` may return a local estimate for translated requests. Check for `x-quilr-token-count-source: estimate`.
+- Responses retrieval, cancellation, deletion and input items use the same base path as creation. Provider-held state requires a compatible upstream. For a translated response, send the conversation history on the next turn.
+- Google SDK paths also support `:streamGenerateContent` and `:countTokens`. Token counting requires a compatible provider. For model IDs containing `/` or `:`, use `POST /v1/generateContent` with `model` in the JSON body and set `stream` there if needed.
+- Azure clients can use the regional host as their endpoint. The gateway accepts `/openai/deployments/{deployment}/chat/completions`, `/openai/v1/chat/completions`, `/openai/responses` and `/openai/v1/responses`.
+
+See the [Inference API reference](./inference-api) for the full list of paths and operations.
 
 ## How the gateway reaches a provider
 
@@ -137,7 +160,7 @@ Per-model rules, applied only to translated requests:
 
 ### Chat Completions adapters {#chat-completions-adapters}
 
-The adapter step takes a Chat Completions request on `/openai_compatible/v1/chat/completions` straight to a provider's own chat API, without the translator:
+The adapter step takes a Chat Completions request on `/v1/chat/completions` straight to a provider's own chat API, without the translator:
 
 | Provider type | Models | Upstream call | Images and files |
 |---|---|---|---|
@@ -250,7 +273,7 @@ App provider: Anthropic on AWS Bedrock (`anthropic_messages_bedrock`) with a Cla
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://guardrails-usa-2.quilr.ai/openai_responses/v1",
+    base_url="https://guardrails-usa-2.quilr.ai",
     api_key="sk-quilr-xxx",
 )
 
@@ -269,7 +292,7 @@ Tools, streaming and multi-turn input work. Keep the conversation in `input` rat
 App provider: Azure OpenAI with a GPT deployment enabled. Point Claude Code at the gateway and name the deployment as the model:
 
 ```bash
-export ANTHROPIC_BASE_URL="https://guardrails-usa-2.quilr.ai/anthropic_messages"
+export ANTHROPIC_BASE_URL="https://guardrails-usa-2.quilr.ai"
 export ANTHROPIC_API_KEY="sk-quilr-xxx"
 export ANTHROPIC_MODEL="gpt-4.1"
 claude
