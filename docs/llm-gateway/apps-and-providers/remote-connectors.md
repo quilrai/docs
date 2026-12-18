@@ -58,6 +58,7 @@ A `201` response includes `connector`, `token` and `operation_id`. Save the toke
 | --- | --- |
 | `409 connector_creation_uncertain` | The gateway could not confirm whether creation succeeded. Check the list before creating another connector. If your connector exists, rotate its token in the console. |
 | `409 connector_name_taken` | Check the list for that name. If your earlier request created the connector and you lost its token, rotate the token in the console. To create a different connector, choose another name and a new `Idempotency-Key`. |
+| `503 connectors_unavailable` | The connector service is temporarily unavailable in this region. Retry later with the same `Idempotency-Key`. |
 
 ### Rotate a token or delete a connector {#connector-lifecycle}
 

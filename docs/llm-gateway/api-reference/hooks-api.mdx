@@ -154,6 +154,7 @@ Send only one of `remote_connector_name` and `remote_connector_id`. The gateway 
 | `422 connector_name_not_found` | Check the spelling, case and region. |
 | `422 connector_ambiguous` | Several connectors match. Copy **Connector ID** from the intended connector and use `remote_connector_id`. |
 | `422 connector_id_not_found` | Check that the ID still exists in your organization and region. |
+| `503 connectors_unavailable` | The connector list could not be read. Retry a name lookup later, or use `remote_connector_id`. |
 | `connector_id_unverified` warning | The gateway could not check the supplied ID. Preview or save can succeed. Verify the ID in the connector list and test the saved hook before relying on it. |
 
 Preview and save resolve the name to an ID. The gateway stores and returns `remote_connector_id`. Reusing a deleted connector's name cannot redirect a saved hook. To switch back to direct delivery, PATCH the hook with `{"remote_connector_id": null}` and ensure the destination uses HTTPS.
@@ -478,7 +479,7 @@ The client gets `403` with code `external_hook_blocked`, the request id, in its 
 
 A call fails on a timeout, a connection error (connecting is retried once within the timeout), a non-`2xx` or unreadable reply, a reply over 64 KB or nested deeper than 32 levels, or a hook that cannot run (for example its secrets cannot be read). The failure is recorded with an error code and `on_failure` applies. When a failure is allowed through, the response is not stored in the response cache.
 
-**Circuit breaker.** After 5 consecutive failures within the same breaker scope, the hook is skipped there for 30 seconds and its `on_failure` applies without a call. Then one call probes the endpoint; success closes the breaker. `GET /controls/hooks/{id}/stats` reports whether the breaker is open when its state is available.
+**Circuit breaker.** After 5 consecutive failures, the gateway skips the hook for 30 seconds and its `on_failure` applies without a call. Then one call probes the endpoint; success closes the breaker. `GET /controls/hooks/{id}/stats` reports whether the breaker is open when its state is available.
 
 ## on_complete export
 
@@ -575,7 +576,7 @@ Durable delivery is at least once. Records can arrive out of order.
 
 - Disabling a hook pauses pending deliveries and stops new capture. Re-enabling resumes the retained backlog. Retention continues during a pause. Deletion discards queued records. Changing the URL or connector redirects pending live records to the new destination, including records collected under earlier body settings. Review the queue before changing destinations.
 
-The queue defaults to seven days, 50,000 records and 256 MiB per hook per server. Capacity pressure can evict older records sooner. Until an attempt fails, the encrypted payload stays in the local queue. After failure, shared storage can keep an encrypted copy for up to 30 days by default. Acknowledgment retires the payload. Physical cleanup occurs asynchronously. Delivery history keeps the latest status and individual attempts for up to 90 days. Tenant retention can shorten these windows.
+The queue defaults to seven days, 50,000 records and 256 MiB per hook. Capacity pressure can evict older records sooner. Payloads are encrypted at rest, kept for up to 30 days for retries and removed after your receiver acknowledges them. Delivery history keeps the latest status and individual attempts for up to 90 days. Your retention policy can shorten these windows.
 
 **Check the delivery mode and history** with `GET /controls/hooks/{id}/stats`. For an `on_complete` hook, the gateway reports how your organization's retention policy affects delivery. **These fields are read-only.** Omit them from hook configuration and preview requests.
 
@@ -590,7 +591,7 @@ The queue defaults to seven days, 50,000 records and 256 MiB per hook per server
 | `zero_retention` | A retention rule prohibits storage for a data class. |
 | `policy_lookup_failed` | The gateway could not read the retention policy. |
 
-Automatic recovery checks for stale pending work and missing delivery entries only in the originating deployment. Events with unknown ownership require manual recovery. It uses a retained record when available and can reconstruct eligible missing entries from request logs when the hook revision matches. Records are written asynchronously. A crash before persistence, retention limits or missing request logs can leave gaps. Use the delivery history and backfill tools to investigate.
+Some deliveries can be missing after an outage or when retention limits apply. Use [delivery history and backfill](#inspect-and-recover-exports) to find and recover them.
 
 ### Python receiver example
 
@@ -654,13 +655,13 @@ Use the following paths under `/controls/hooks/{id}` for an `on_complete` hook. 
 | `GET /deliveries` | List current delivery states by latest update first. Filter by `status`, `request_id`, `start`, `end`. The response includes `total` and `next_cursor`. Pass that value as `cursor` until it is null. Use `limit` (default 100, maximum 1000). Offset remains available without a cursor. |
 | `GET /deliveries/{event_id}` | The response includes timestamps, next retry, source, error code and the read-only `attempt_history` array (latest 1000 attempts, newest first). |
 | `POST /redeliver` | Retry `failed`, `expired` or `dropped` events by default. To resend an acknowledged event, pass its `event_id` and `"dry_run":false`. An exact ID also matches `delivered` and searches retained history unless you supply a time window. To request an immediate retry, specify `"status":["pending","retrying"]` with `"dry_run":false`. For these states `queued` counts wake requests to the sender. Optionally filter by `status` (one value or an array), `event_id` or `request_id`. |
-| `POST /backfill` | Reconstruct historical records from retained gateway logs. By default, `only_missing: true` skips delivered events and pending or retrying events with an active sender or ownership that cannot be verified across deployments. Expired or delayed history can lead to duplicates. Use `only_missing: false` for an intentional replay. This can duplicate both delivered and in-flight events. Filter by `app`, `model` or `request_id`. |
+| `POST /backfill` | Reconstruct historical records from retained gateway logs. By default, `only_missing: true` skips delivered events and events that are still being delivered. Expired or delayed history can lead to duplicates. Use `only_missing: false` for an intentional replay. This can duplicate both delivered and in-flight events. Filter by `app`, `model` or `request_id`. |
 | `GET /jobs` | List the latest 100 jobs for this hook. |
 | `GET /jobs/{job_id}` | Inspect `status`, `total`, `total_is_estimate`, `waiting_for_capacity`, `scanned`, `matched`, `queued`, `skipped` and any error. |
 | `POST /jobs/{job_id}/resume` | Resume a failed job from its last checkpoint with the same enabled hook revision. |
 | `POST /jobs/{job_id}/cancel` | Stop further processing. Already queued or sent records can still arrive. |
 
-Use the same regional Management API endpoint for the original delivery, retry requests and job polling. Jobs require an enabled hook and shared recovery storage. If the store is unavailable, the API returns `503`.
+Use the same regional Management API endpoint for the original delivery, retry requests and job polling. Jobs require an enabled hook. The API returns `503` when recovery is temporarily unavailable.
 
 - **Time range.** Pass Unix seconds or ISO 8601 timestamps with a timezone. The range includes `start` and excludes `end`. Jobs default to the last 24 hours and accept up to 31 days. An exact `event_id` without a time range searches all retained history. The delivery list also defaults to all retained history. Redelivery and history use delivery creation times. Backfill uses request start times and never calls the model.
 - **Queue capacity.** Live records have priority. Backfill waits when the queue reaches half its record or byte limit.
@@ -726,7 +727,7 @@ Download the [v1 JSON Schema](/openapi/llm-gateway-on-complete-v1.schema.json) f
 
 - **Secrets are write-only.** Up to 10 per hook, named `[a-z][a-z0-9_]*`, up to 4096 characters each. Reads return `********`. Sending `********` back (or leaving `secrets` out of a PATCH) keeps the stored value. Secrets go only in headers, query values, auth and signing, never in the body (`422 secret_not_allowed_here`). A secret that is defined but never used saves with the warning `hook_secret_unused`.
 - **Connector destinations.** HTTP and HTTPS are supported, including private DNS names and private network addresses. Use HTTPS with a certificate the connector trusts. For an internal certificate authority, [install its root certificate on the connector](../apps-and-providers/remote-connectors#private-ca). HTTP leaves the connection from the connector to the receiver unencrypted. Quilr hosts and loopback literals remain blocked.
-- **Direct destinations.** Only `https://` URLs to public addresses. Quilr hosts, `localhost`, private or loopback addresses and numeric spellings of them (such as `2130706433` or `127.1`) are refused at save (`422 destination_not_allowed`). At save the gateway also resolves the `endpoint.url` and `export.url` host and refuses it when any address it resolves to is not public (a lookup that fails or takes longer than 2 seconds still saves). Every connection resolves the host again and connects only to a public address. Dedicated and on-premises deployments can allow private networks through deployment configuration, never through the API.
+- **Direct destinations.** Only `https://` URLs to public addresses. Quilr hosts, `localhost`, and private or loopback addresses in any spelling are refused at save (`422 destination_not_allowed`). The gateway also refuses a host that resolves to a non-public address, and every connection connects only to a public address. Dedicated and on-premises deployments can allow private networks through deployment configuration, never through the API.
 - **Credentials never leave the gateway.** The client's credential and identity headers can never be sent to a hook, in any setting.
 - **Loop protection.** Direct calls carry `X-Quilr-Hook-Request`. Connector calls carry `X-QuilrHook-Hook-Request`. If your endpoint calls the LLM Gateway itself (for example to ask a model), forward that header unchanged: hooks do not run on that inner request, so a hook cannot call itself in a loop. The value is signed for your organization and that request, so a forged or copied value never skips hooks.
 - **Control content explicitly.** Use `send.body: "none"` to omit request content. Metadata exclusions do not remove content inside a body. Review response capture and sensitive selections separately.
@@ -775,7 +776,7 @@ A test result:
 
 ## Errors
 
-For a failed connector test, check `error_code`. For `connector_offline`, check that the connector is running. For `connector_at_capacity`, add connector instances or move hooks to a separate connector. For `connector_not_found`, verify the ID and organization. For `connector_not_configured`, check the gateway tunnel configuration. For `connector_upstream_error`, check connectivity and certificate trust from the connector to the receiver.
+For a failed connector test, check `error_code`. For `connector_offline`, check that the connector is running. For `connector_at_capacity`, add connector instances or move hooks to a separate connector. For `connector_not_found`, verify the ID and organization. For `connector_not_configured`, contact Quilr support, or your gateway operator on a self-hosted deployment. For `connector_upstream_error`, check connectivity and certificate trust from the connector to the receiver.
 
 | Status | Code | Meaning |
 | --- | --- | --- |
@@ -816,7 +817,7 @@ Writes also return the usual control errors (`412 version_conflict`, `428 precon
 | Reply read from a hook | 64 KB, 32 levels deep |
 | Labels and metadata in a reply | 20 labels of 64 characters; 4 KB of metadata |
 | Export batch | 1000 records, 8 MB |
-| Export queue | Defaults of 50,000 records, 256 MiB and seven days per hook per server |
+| Export queue | Defaults of 50,000 records, 256 MiB and seven days per hook |
 | Preview and test | 10 a minute per organization |
 
 ## Endpoints
