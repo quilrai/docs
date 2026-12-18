@@ -11420,6 +11420,9 @@
           "central_service_required",
           "collection_changed",
           "complexity_rank_conflict",
+          "connector_ambiguous",
+          "connector_not_found",
+          "connectors_unavailable",
           "content_condition_conflict",
           "deprecated_field",
           "destination_in_use",
@@ -11553,6 +11556,18 @@
           "api_family_unsupported": {
             "description": "The API family is not supported by hooks.",
             "status": 422
+          },
+          "connector_ambiguous": {
+            "description": "Several connectors match. Specify remote_connector_id.",
+            "status": 422
+          },
+          "connector_not_found": {
+            "description": "No connector matches this name in this region.",
+            "status": 422
+          },
+          "connectors_unavailable": {
+            "description": "Connector lookup is unavailable in this region.",
+            "status": 503
           },
           "destination_not_allowed": {
             "description": "Scheme or host not permitted for this delivery route.",
@@ -15345,7 +15360,7 @@
       },
       "ControlsHooks": {
         "additionalProperties": false,
-        "description": "External hooks call your own API on gateway traffic. Set remote_connector_id on the hook for HTTP or HTTPS through a tenant connector (X-QuilrHook-* headers). Direct delivery requires HTTPS. A pre_call hook runs after Quilr's checks and before the model call and can allow, flag or block the request (observe mode logs without enforcing). A post_call hook runs on the final non-streaming response (after Quilr's response checks, before it is cached or returned) and can allow, flag or block it; streaming requests skip it. An on_complete hook exports finished requests in batches. You choose the fields sent, the method, URL, headers, auth and signing, the body shape and how the reply maps to a decision. Secrets are write-only.",
+        "description": "External hooks call your own API on gateway traffic. Set remote_connector_id or remote_connector_name for HTTP or HTTPS through a tenant connector (X-QuilrHook-* headers). Direct delivery requires HTTPS. A pre_call hook runs after Quilr's checks and before the model call and can allow, flag or block the request (observe mode logs without enforcing). A post_call hook runs on the final non-streaming response (after Quilr's response checks, before it is cached or returned) and can allow, flag or block it; streaming requests skip it. An on_complete hook exports finished requests in batches. You choose the fields sent, the method, URL, headers, auth and signing, the body shape and how the reply maps to a decision. Secrets are write-only.",
         "example": {
           "description": "ACME prompt policy check",
           "endpoint": {
@@ -15393,13 +15408,28 @@
           "stage": "pre_call"
         },
         "if": {
-          "properties": {
-            "remote_connector_id": {
-              "type": "string"
+          "anyOf": [
+            {
+              "required": [
+                "remote_connector_name"
+              ]
+            },
+            {
+              "properties": {
+                "remote_connector_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "remote_connector_id"
+              ]
             }
-          },
+          ]
+        },
+        "not": {
           "required": [
-            "remote_connector_id"
+            "remote_connector_id",
+            "remote_connector_name"
           ]
         },
         "properties": {
@@ -15540,7 +15570,7 @@
                     "type": "string"
                   },
                   "status_map": {
-                    "description": "With remote_connector_id, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
+                    "description": "With a connector, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
                     "type": "object"
                   },
                   "user_message_path": {
@@ -15610,7 +15640,8 @@
             "type": "object"
           },
           "export": {
-            "description": "on_complete only.",
+            "additionalProperties": false,
+            "description": "on_complete only. Delivery mode and history are reported by GET /controls/hooks/{id}/stats.",
             "properties": {
               "auth": {
                 "properties": {
@@ -15782,12 +15813,20 @@
             ]
           },
           "remote_connector_id": {
-            "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+            "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
             "pattern": "^[A-Za-z0-9_-]{1,128}$",
             "type": [
               "string",
               "null"
             ]
+          },
+          "remote_connector_name": {
+            "description": "Exact, case-sensitive tenant connector name. Must identify one connector. Resolved on save or preview. Reads return remote_connector_id. To switch to direct HTTPS, set remote_connector_id to null.",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string",
+            "writeOnly": true
           },
           "scope": {
             "properties": {
@@ -16003,13 +16042,28 @@
         "additionalProperties": false,
         "description": "JSON merge patch of ControlsHooks: send only the fields to change; null removes a field (nested objects merge, lists are replaced). The merged resource must be a valid ControlsHooks.",
         "if": {
-          "properties": {
-            "remote_connector_id": {
-              "type": "string"
+          "anyOf": [
+            {
+              "required": [
+                "remote_connector_name"
+              ]
+            },
+            {
+              "properties": {
+                "remote_connector_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "remote_connector_id"
+              ]
             }
-          },
+          ]
+        },
+        "not": {
           "required": [
-            "remote_connector_id"
+            "remote_connector_id",
+            "remote_connector_name"
           ]
         },
         "properties": {
@@ -16338,7 +16392,7 @@
                           "status_map": {
                             "anyOf": [
                               {
-                                "description": "With remote_connector_id, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
+                                "description": "With a connector, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
                                 "type": "object"
                               },
                               {
@@ -16513,7 +16567,8 @@
           "export": {
             "anyOf": [
               {
-                "description": "on_complete only.",
+                "additionalProperties": false,
+                "description": "on_complete only. Delivery mode and history are reported by GET /controls/hooks/{id}/stats.",
                 "properties": {
                   "auth": {
                     "anyOf": [
@@ -16899,7 +16954,7 @@
           "remote_connector_id": {
             "anyOf": [
               {
-                "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+                "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
                 "pattern": "^[A-Za-z0-9_-]{1,128}$",
                 "type": [
                   "string",
@@ -16910,6 +16965,14 @@
                 "type": "null"
               }
             ]
+          },
+          "remote_connector_name": {
+            "description": "Exact, case-sensitive tenant connector name. Must identify one connector. Resolved on save or preview. Reads return remote_connector_id. To switch to direct HTTPS, set remote_connector_id to null.",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string",
+            "writeOnly": true
           },
           "scope": {
             "anyOf": [
@@ -17223,13 +17286,28 @@
       "ControlsHooksView": {
         "description": "A hook as read: the resource plus read-only fields.",
         "if": {
-          "properties": {
-            "remote_connector_id": {
-              "type": "string"
+          "anyOf": [
+            {
+              "required": [
+                "remote_connector_name"
+              ]
+            },
+            {
+              "properties": {
+                "remote_connector_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "remote_connector_id"
+              ]
             }
-          },
+          ]
+        },
+        "not": {
           "required": [
-            "remote_connector_id"
+            "remote_connector_id",
+            "remote_connector_name"
           ]
         },
         "properties": {
@@ -17370,7 +17448,7 @@
                     "type": "string"
                   },
                   "status_map": {
-                    "description": "With remote_connector_id, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
+                    "description": "With a connector, only HTTP 200-299 can decide a request. Other statuses use endpoint.on_failure.",
                     "type": "object"
                   },
                   "user_message_path": {
@@ -17446,7 +17524,8 @@
             ]
           },
           "export": {
-            "description": "on_complete only.",
+            "additionalProperties": false,
+            "description": "on_complete only. Delivery mode and history are reported by GET /controls/hooks/{id}/stats.",
             "properties": {
               "auth": {
                 "properties": {
@@ -17630,7 +17709,7 @@
             "type": "boolean"
           },
           "remote_connector_id": {
-            "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+            "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
             "pattern": "^[A-Za-z0-9_-]{1,128}$",
             "type": [
               "string",
@@ -30386,9 +30465,11 @@
       "HookDelivery": {
         "properties": {
           "attempt_history": {
+            "description": "Delivery attempts returned by the event detail endpoint, newest first.",
             "items": {
               "type": "object"
             },
+            "readOnly": true,
             "type": "array"
           },
           "attempts": {
@@ -30476,7 +30557,7 @@
                 "type": "string"
               },
               "remote_connector_id": {
-                "description": "Tenant connector for HTTP or HTTPS delivery. Omit or use null for direct HTTPS.",
+                "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
                 "pattern": "^[A-Za-z0-9_-]{1,128}$",
                 "type": [
                   "string",
@@ -30713,13 +30794,17 @@
           "export": {
             "properties": {
               "delivery_history": {
+                "description": "Whether retention allows the gateway to record delivery outcomes. Returned in hook stats only. Omit this field from requests.",
+                "readOnly": true,
                 "type": "boolean"
               },
               "delivery_mode": {
+                "description": "Delivery mode determined by your retention policy.",
                 "enum": [
                   "durable",
                   "memory_only"
-                ]
+                ],
+                "readOnly": true
               },
               "reason": {
                 "enum": [
@@ -32080,6 +32165,7 @@
                 "budgets:policy",
                 "budgets:read",
                 "config:write",
+                "connectors:write",
                 "credentials:read",
                 "credentials:write",
                 "functions:write",
@@ -32154,6 +32240,7 @@
                 "budgets:policy",
                 "budgets:read",
                 "config:write",
+                "connectors:write",
                 "credentials:read",
                 "credentials:write",
                 "functions:write",
@@ -32243,6 +32330,7 @@
                 "budgets:policy",
                 "budgets:read",
                 "config:write",
+                "connectors:write",
                 "credentials:read",
                 "credentials:write",
                 "functions:write",
@@ -38800,6 +38888,157 @@
         "required": [
           "operation_id",
           "state"
+        ],
+        "type": "object"
+      },
+      "RemoteConnectorCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u0008\\u000b-\\u001f\\u007f-\\u009f]*$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "type": "string"
+          },
+          "region": {
+            "enum": [
+              "us",
+              "eu",
+              "in"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "RemoteConnectorIssued": {
+        "additionalProperties": false,
+        "properties": {
+          "connector": {
+            "additionalProperties": false,
+            "properties": {
+              "connected": {
+                "type": "boolean"
+              },
+              "description": {
+                "maxLength": 500,
+                "pattern": "^[^\\u0000-\\u0008\\u000b-\\u001f\\u007f-\\u009f]*$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "type": "string"
+              },
+              "region": {
+                "enum": [
+                  "us",
+                  "eu",
+                  "in"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "region",
+              "connected"
+            ],
+            "type": "object"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector",
+          "token",
+          "operation_id"
+        ],
+        "type": "object"
+      },
+      "RemoteConnectorList": {
+        "additionalProperties": false,
+        "properties": {
+          "connectors": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "description": {
+                  "maxLength": 500,
+                  "pattern": "^[^\\u0000-\\u0008\\u000b-\\u001f\\u007f-\\u009f]*$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+                  "type": "string"
+                },
+                "region": {
+                  "enum": [
+                    "us",
+                    "eu",
+                    "in"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "region",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "region": {
+            "enum": [
+              "us",
+              "eu",
+              "in"
+            ]
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "region",
+          "connectors"
         ],
         "type": "object"
       },
@@ -70551,6 +70790,7 @@
                     "budgets:policy",
                     "budgets:read",
                     "config:write",
+                    "connectors:write",
                     "credentials:read",
                     "credentials:write",
                     "functions:write",
@@ -100062,6 +100302,191 @@
         ]
       }
     },
+    "/llmgateway/management/v1/remote-connectors": {
+      "get": {
+        "description": "List your connectors in this region. Hooks can use the ID or a unique, case-sensitive name.",
+        "operationId": "List_remote_connectors",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connectors": [
+                    {
+                      "connected": false,
+                      "id": "rc_1",
+                      "name": "jenlogcollector",
+                      "region": "us"
+                    }
+                  ],
+                  "region": "us",
+                  "request_id": "req_example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RemoteConnectorList"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "List remote connectors",
+        "tags": [
+          "Providers"
+        ],
+        "x-scopes": [
+          "read"
+        ]
+      },
+      "post": {
+        "description": "Creates a connector in this region. Save the installation token now. Only a replay of this request within 24 hours can return it again. After a timeout check the list first.",
+        "operationId": "Create_remote_connector",
+        "parameters": [
+          {
+            "description": "Use one key per creation. Retry with the same key and body for up to 24 hours.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "jenlogcollector",
+                "region": "us"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RemoteConnectorCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connector": {
+                    "connected": false,
+                    "id": "rc_1",
+                    "name": "jenlogcollector",
+                    "region": "us"
+                  },
+                  "operation_id": "op_1",
+                  "request_id": "req_example",
+                  "token": "example_only"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RemoteConnectorIssued"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Create a remote connector",
+        "tags": [
+          "Providers"
+        ],
+        "x-scopes": [
+          "connectors:write"
+        ]
+      }
+    },
     "/llmgateway/management/v1/requests": {
       "get": {
         "description": "The tenant's individual gateway requests, newest first: app, key, user, requested and served model, session, provider, outcome, status and error code, latency, tokens, cost, response cache, failover and the guardrail categories and actions. Prompt and response text, detected values and provider error messages are never returned; follow `links.explain` for why one request behaved as it did.\n\n`from` defaults to 24 hours before `to` (or now); the range is at most 31 days. Requests refused by rate limits, quotas or access rules are included (see `outcome`), and so are the requests the gateway makes itself (background cache-refresh requests, conversation summary calls and model calls made by gateway functions). Filters combine with AND. Pages are ordered by time then request id and continue with `next_cursor`; new requests never shift a page, and a cursor only works with the same other parameters. Recent requests appear within a few minutes. Queries are limited to 20 seconds. 503 `query_timeout` when the query exceeds its time or read limits (narrow it and retry); 503 `data_unavailable` when the data cannot be read right now. 429 `report_busy` (with a Retry-After header) when too many reports are being computed at once; retry after that many seconds.",
@@ -105642,7 +106067,7 @@
       "name": "Access"
     },
     {
-      "description": "External hooks call your API directly over HTTPS or through a remote connector (remote_connector_id) over HTTP or HTTPS. Pre_call hooks can allow, flag or block a request before the model call; post_call hooks can allow, flag or block the final non-streaming response; on_complete hooks export finished requests in batches.",
+      "description": "External hooks call your API directly over HTTPS or through a remote connector (remote_connector_id or remote_connector_name) over HTTP or HTTPS. Pre_call hooks can allow, flag or block a request before the model call; post_call hooks can allow, flag or block the final non-streaming response; on_complete hooks export finished requests in batches.",
       "name": "Hooks"
     },
     {
@@ -105667,9 +106092,10 @@
     "budgets:policy": "Edit budgets, pricing, exemptions and alert destinations (publishes a policy revision).",
     "budgets:read": "Read budgets, usage, subjects, grants, pricing, exemptions, alerts and events.",
     "config:write": "Change app settings, attachments, prompts; roll back and recover app writes.",
+    "connectors:write": "Create remote connectors and receive their installation tokens.",
     "credentials:read": "Reveal the secret of an active gateway key.",
     "credentials:write": "Issue, change expiry of and revoke gateway keys.",
-    "hooks:write": "Create, change, delete and test external hooks that call your own HTTPS API on gateway traffic (each write publishes a policy revision; reading hooks needs read).",
+    "hooks:write": "Create, change, delete and test external hooks that call your API directly over HTTPS or through a connector on gateway traffic (each write publishes a policy revision; reading hooks needs read).",
     "incidents:read": "Read incident mark-downs and incident propagation status (read or incidents:write also allow these reads).",
     "incidents:write": "Mark providers down for an incident, preview the impact, restore them, reset cooldowns and drop session pins (tenant-wide, never a policy revision).",
     "keys:write": "Issue personal API keys on a person's behalf, rename them, change their expiry and revoke them (reading them needs read).",
@@ -105677,7 +106103,7 @@
     "limits:read": "Read rate limits, request guards, model limits, exemptions, limit responses, live usage, grants and effective limits.",
     "limits:write": "Change rate limits, request guards, model limits, exemptions and limit responses, and migrate legacy limits (each write publishes a policy revision).",
     "providers:write": "Create, update and delete shared providers and quota pools; run provider tests and model discovery.",
-    "read": "Read apps, providers, quota pools, credentials metadata, prompts, catalogs, history and this document.",
+    "read": "Read apps, providers, remote connectors, quota pools, credentials metadata, prompts, catalogs, history and this document.",
     "routing:constraints": "Change routing constraints (hard placement and capability limits).",
     "routing:read": "Read routing controls (routes, destinations, failover, routing constraints, model access), policy capacity and revision rollout, and run the routing diagnostics (effective route, test routing, target check, routing and failover summaries).",
     "routing:write": "Change routes, destinations, failover profiles, rules and default, and model access (each write publishes a policy revision)."

@@ -139,6 +139,12 @@ A quota pool names an upstream ceiling that several providers or models share, s
 
 <ApiReference tags={['Quota pools']} />
 
+## Remote connectors {#remote-connectors}
+
+[List or create a remote connector](../apps-and-providers/remote-connectors#connector-api) in the region that serves your gateway. Use the connector name or ID when you [set up a private hook](./hooks-api#private-endpoints). Save the installation token securely when you create the connector.
+
+<ApiReference tags={['Providers']} paths={['/remote-connectors']} />
+
 ## Outbound IPs {#outbound-ips}
 
 Quilr outbound IPs give a provider's calls fixed source addresses per region that you allowlist on the provider. See [Outbound IPs](../apps-and-providers/outbound-ips) for the addresses and the console steps.

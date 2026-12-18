@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Building2,
   Network,
   BrainCircuit,
   Rocket,
@@ -54,6 +55,7 @@ import {
 
 const iconMap = {
   BookOpen,
+  Building2,
   Network,
   BrainCircuit,
   Rocket,

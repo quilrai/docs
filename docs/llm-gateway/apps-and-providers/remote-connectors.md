@@ -3,7 +3,7 @@ sidebar_position: 2.5
 sidebar_label: "Remote connectors"
 sidebar_custom_props:
   icon: Route
-description: "Connect private LLM endpoints to the LLM Gateway through an outbound tunnel using the shared Quilr remote connector."
+description: "Create a remote connector in the console or Management API to reach private model endpoints and hook receivers."
 console_path: []
 aliases: [remote connectors, private models, private endpoints, self-hosted models]
 ---
@@ -17,12 +17,42 @@ The process is the same as [MCP Gateway remote connectors](../../mcp-gateway/ser
 ## 1. Create a connector
 
 1. Go to **Settings > AI Gateway > LLM Gateway** and open **Remote Connectors**.
-2. Create a remote connector and give it a name, such as `private-models`.
-3. Copy the generated `qrc_...` token.
+2. Select **New remote connector**. Enter a **Connector name**, such as `private-models`, and select the **Region** that serves your gateway. You cannot change the region later.
+3. Select **Create & issue token** and copy the generated `qrc_...` token.
+4. For a hook, use the connector name or copy **Connector ID** from the connector card. Keep the token for installation only.
 
 :::warning
-The token is shown once. Save it in your secret manager or environment configuration. It includes the gateway address, so no separate gateway URL is needed.
+The console shows the token once. Save it in your secret manager or environment configuration. It includes the gateway address, so no separate gateway URL is needed.
 :::
+
+### List or create connectors with the Management API {#connector-api}
+
+To automate setup, use a [management key and regional URL](../api-reference/management-api#1-prepare-access). The console can show several regions. The API lists and creates connectors only in the region you call.
+
+**List connectors** with a key that has `read`.
+
+```bash
+curl --fail-with-body "$MANAGEMENT_URL/llmgateway/management/v1/remote-connectors" \
+  --header "Authorization: Bearer $MANAGEMENT_KEY"
+```
+
+The response includes `region` and a `connectors` array. Each entry has `id`, `name`, `region`, `connected` and an optional `description`. Offline connectors appear with `connected: false`. The list never includes installation tokens.
+
+**Create a connector** with a key that has `connectors:write`. Choose a new `Idempotency-Key` for each connector.
+
+```bash
+curl --fail-with-body "$MANAGEMENT_URL/llmgateway/management/v1/remote-connectors" \
+  --header "Authorization: Bearer $MANAGEMENT_KEY" \
+  --header "Idempotency-Key: create-private-models-001" \
+  --header "Content-Type: application/json" \
+  --data '{"name":"private-models","description":"Internal model and policy services"}'
+```
+
+Supply a `name` of 1 to 120 characters. You can include a `description` of up to 500 characters and a `region` (`us`, `eu` or `in`) that matches the regional URL.
+
+A `201` response includes `connector`, `token` and `operation_id`. Save the token securely for the next step. If you lose the response, retry on the same server with the same management key, request body and `Idempotency-Key` within 24 hours to retrieve a completed response.
+
+If the API returns `409 connector_creation_uncertain`, check the list before creating another connector. If the connector exists and you cannot recover its token, select **Rotate token** in the console and use the new token to connect.
 
 ## 2. Download and run the connector
 
@@ -154,7 +184,7 @@ Your application continues to call the LLM Gateway with its Quilr key. Send a te
 
 ## Route a hook through the connector
 
-For a private policy service or export receiver, set `remote_connector_id` on the [hook resource](../api-reference/hooks-api#private-endpoints). You can use the same connector as a model provider or choose a different one.
+For a private policy service or export receiver, set `"remote_connector_name": "private-models"` or supply `remote_connector_id` on the [hook resource](../api-reference/hooks-api#private-endpoints). You can use the same connector as a model provider or choose a different one.
 
 ## Related
 

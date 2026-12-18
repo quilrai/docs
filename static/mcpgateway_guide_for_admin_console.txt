@@ -90,7 +90,8 @@ TASK -> WHERE
   Credentials > Tools & access (allow/deny path rules, per-operation Auto/On/Off, Test a request) > create.
   Steps: Connection > Credentials > Tools & access > Registered
 - Connect private MCP or REST API -> Remote Connectors (drawer "Remote Connectors") > New remote connector >
-  Name, Description > Create connector > copy qrc_... token and run quilr-connector; then select
+  Connector name, Region, optional Description > Create & issue token > copy qrc_... token and run quilr-connector.
+  The connector card shows a copyable Connector ID. Select
   "Via Remote Connector: <name>" under "Connection route" when adding a Remote server or API
 - Install from catalog -> Library (drawer "MCP Library", ~439 MCPs) > "Search by name or what it does", filters
   Status / Type / Sign-in > Install, Set up or Continue setup (OAuth apps ask client ID/secret, show callback URL)

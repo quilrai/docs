@@ -84,6 +84,9 @@ TASK -> WHERE
   Cohere / Jina / Voyage (rerank only), Oracle OCI, Custom endpoint. OpenAI asks "Which API does the
   gateway talk to?" (Chat completions | Responses | Assistants | Realtime). Same flow: Models > Add your own models
 - Change an app's providers/models/fallbacks -> app card > Configure > Providers (LLM Providers section)
+- Find a connector for an external hook -> LLM Gateway > Remote connectors > copy Connector ID.
+  Set remote_connector_id on the hook or use remote_connector_name with the unique case-sensitive name
+  in the gateway region. Keep the installation token private. The hook saves the resolved ID.
 - Connect a private model endpoint -> LLM Gateway > Remote connectors > create a connector and copy its
   qrc_... token (shown once). Run the shared quilr-connector binary or container in the private network.
   In Provider configuration, set the provider's private Base URL, then Network route > Remote connectors >
@@ -165,9 +168,11 @@ TASK -> WHERE
   (off = every key suspended), then "Issue a management key": Key name*, Expiry, Scopes (Read, Configure apps,
   Manage providers, Issue app keys, Reveal app keys, Read budgets, Manage budget grants, Configure budgets,
   Read routing, Manage routing, Manage routing constraints, Read limits, Manage limits, Grant limit raises,
-  Read incidents, Manage incidents, Manage hooks, Manage personal keys, Manage agents, Manage functions)
+  Read incidents, Manage incidents, Manage hooks, Create remote connectors, Manage personal keys, Manage agents, Manage functions)
   > Issue key. Table: Name, Scopes, Status, Created, Expires, Last used, Actions. The key value is shown once.
   Try the key from the browser: https://docs.quilrai.dev/llm-gateway-management-playground
+- List connectors with GET /llmgateway/management/v1/remote-connectors (Read). POST to the same path
+  with Create remote connectors (connectors:write) and an Idempotency-Key to issue an installation token.
 - Changes made through the Management API -> Management API tab > History: newest first, who (key or console
   admin), operation, resource, result; filter by operation or resource; Show changes; Load more.
 - Gateway functions (your own Python scripts or remote MCP servers run on requests) -> create and change only

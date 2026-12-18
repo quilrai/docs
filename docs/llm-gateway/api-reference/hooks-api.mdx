@@ -119,7 +119,8 @@ A hook is one resource under `/controls/hooks/{id}`. This hook checks every Chat
 | Field | Values |
 | --- | --- |
 | `stage` | `pre_call`, `post_call` or `on_complete`. Required. |
-| `remote_connector_id` | Optional. Use a [remote connector](#private-endpoints) for this hook. Omit or set to `null` for direct HTTPS. |
+| `remote_connector_name` | Optional. Use the exact name of a [remote connector](#private-endpoints) in your region. |
+| `remote_connector_id` | Optional. Use the connector ID instead of its name. Omit both fields for direct HTTPS. |
 | `mode` | `enforce` (default) or `observe`. `pre_call` and `post_call` only. |
 | `stream_mode` | `post_call` only: `skip` (the default and only value). Streaming requests never run `post_call` hooks. |
 | `enabled` | `true` (default) or `false`. A disabled hook stays saved and never runs. |
@@ -134,17 +135,21 @@ A hook is one resource under `/controls/hooks/{id}`. This hook checks every Chat
 
 ### Private endpoints
 
-[Run a remote connector](../apps-and-providers/remote-connectors) where it can reach the receiver. Set `remote_connector_id` on the hook using the connector ID. Keep the installation token on the connector.
+[Run a remote connector](../apps-and-providers/remote-connectors) where it can reach the receiver. Use the name shown in **Remote connectors** or [list connectors with the Management API](../apps-and-providers/remote-connectors#connector-api). Keep the installation token on the connector.
 
 ```json
 {
   "stage": "pre_call",
   "mode": "observe",
   "scope": {"apps": ["support-bot"]},
-  "remote_connector_id": "rc_1",
+  "remote_connector_name": "private-models",
   "endpoint": {"url": "https://guard.internal/check"}
 }
 ```
+
+Send only one of `remote_connector_name` and `remote_connector_id`. The gateway trims surrounding whitespace and matches the name exactly, including case, within your organization and region. If no connector matches (`422 connector_not_found`), check the spelling and region. If several match (`422 connector_ambiguous`), copy **Connector ID** from the intended connector and use `remote_connector_id`.
+
+Preview and save resolve the name to an ID. The gateway stores and returns `remote_connector_id`. Reusing a deleted connector's name cannot redirect a saved hook. To switch back to direct delivery, PATCH the hook with `{"remote_connector_id": null}` and ensure the destination uses HTTPS.
 
 The connector resolves the host for `endpoint.url` or `export.url`. The model provider can use a different connector. If the tunnel fails, the gateway applies the hook's failure or retry settings and never sends the call directly.
 
@@ -565,15 +570,18 @@ Durable delivery is at least once. Records can arrive out of order.
 
 The queue defaults to seven days, 50,000 records and 256 MiB per hook per server. Capacity pressure can evict older records sooner. Until an attempt fails, the encrypted payload stays in the local queue. After failure, shared storage can keep an encrypted copy for up to 30 days by default. Acknowledgment retires the payload. Physical cleanup occurs asynchronously. Delivery history keeps the latest status and individual attempts for up to 90 days. Tenant retention can shorten these windows.
 
-**Check the delivery mode** in `GET /controls/hooks/{id}/stats`. If `export.delivery_mode` is `memory_only`, each batch gets one attempt without durable retries. The save response includes a `hook_memory_only` warning.
+**Check the delivery mode and history** with `GET /controls/hooks/{id}/stats`. For an `on_complete` hook, the gateway reports how your organization's retention policy affects delivery. **These fields are read-only.** Omit them from hook configuration and preview requests.
+
+| Field in the stats response | Meaning |
+| --- | --- |
+| `export.delivery_mode` | `durable` allows queued retries. With `memory_only`, each batch gets one attempt and saving the hook returns a `hook_memory_only` warning. |
+| `export.delivery_history` | `true` means the gateway can retain delivery outcomes without storing content. With `false`, only aggregate counters remain and history-based alerts cannot see these events. |
 
 | Warning reason | Cause |
 | --- | --- |
 | `retention_redactions` | The tenant retention policy includes a redaction rule. |
 | `zero_retention` | A retention rule prohibits storage for a data class. |
 | `policy_lookup_failed` | The gateway could not read the retention policy. |
-
-When `export.delivery_history` is true, the gateway can retain outcomes without content. Otherwise, history-based alerts cannot see these events.
 
 Automatic recovery checks for stale pending work and missing delivery entries only in the originating deployment. Events with unknown ownership require manual recovery. It uses a retained record when available and can reconstruct eligible missing entries from request logs when the hook revision matches. Records are written asynchronously. A crash before persistence, retention limits or missing request logs can leave gaps. Use the delivery history and backfill tools to investigate.
 
@@ -637,7 +645,7 @@ Use the following paths under `/controls/hooks/{id}` for an `on_complete` hook. 
 | Method and suffix | Purpose |
 | --- | --- |
 | `GET /deliveries` | List current delivery states by latest update first. Filter by `status`, `request_id`, `start`, `end`. The response includes `total` and `next_cursor`. Pass that value as `cursor` until it is null. Use `limit` (default 100, maximum 1000). Offset remains available without a cursor. |
-| `GET /deliveries/{event_id}` | Inspect timestamps, next retry, source, error code and `attempt_history` (latest 1000, newest first). |
+| `GET /deliveries/{event_id}` | The response includes timestamps, next retry, source, error code and the read-only `attempt_history` array (latest 1000 attempts, newest first). |
 | `POST /redeliver` | Retry `failed`, `expired` or `dropped` events by default. To resend an acknowledged event, pass its `event_id` and `"dry_run":false`. An exact ID also matches `delivered` and searches retained history unless you supply a time window. To request an immediate retry, specify `"status":["pending","retrying"]` with `"dry_run":false`. For these states `queued` counts wake requests to the sender. Optionally filter by `status` (one value or an array), `event_id` or `request_id`. |
 | `POST /backfill` | Reconstruct historical records from retained gateway logs. By default, `only_missing: true` skips delivered events and pending or retrying events with an active sender or ownership that cannot be verified across deployments. Expired or delayed history can lead to duplicates. Use `only_missing: false` for an intentional replay. This can duplicate both delivered and in-flight events. Filter by `app`, `model` or `request_id`. |
 | `GET /jobs` | List the latest 100 jobs for this hook. |

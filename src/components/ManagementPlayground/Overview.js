@@ -7,7 +7,7 @@ import { Stats, daysAgo, num, usd } from './Usage';
 import styles from './styles.module.css';
 
 export const SCOPES = [
-  ['read', 'Capabilities and the spec, app, provider, quota pool and key metadata, prompts, history, audit, catalogs, operation status, usage, guardrail activity, provider health, request explanations, users and new-model reviews.'],
+  ['read', 'Capabilities and the spec, remote connectors, app, provider, quota pool and key metadata, prompts, history, audit, catalogs, operation status, usage, guardrail activity, provider health, request explanations, users and new-model reviews.'],
   ['config:write', 'App settings and availability, provider attachments and conversion, prompts, configuration rollback, operation recovery, and new-model decisions for providers an app holds with its own keys.'],
   ['providers:write', 'Create, update, enable, disable and delete shared providers, manage quota pools, run provider tests and model discovery, and approve or reject new models of shared providers.'],
   ['credentials:write', 'Issue gateway keys, change their expiry and revoke them. Creating an app needs this and config:write.'],
@@ -23,6 +23,7 @@ export const SCOPES = [
   ['limits:grant', 'Issue and revoke temporary rate limit raises.'],
   ['incidents:read', 'Read incident mark-downs and status (read or incidents:write also allow these reads).'],
   ['incidents:write', 'Mark providers down, preview, restore, reset cooldowns and drop session pins. Never a policy revision.'],
+  ['connectors:write', 'Create remote connectors in this region and receive installation tokens. Use read to list connectors.'],
   ['hooks:write', 'Configure and test external hooks and manage recovery jobs. Use read for delivery history, stats and job progress.'],
   ['keys:write', "Issue personal API keys on a user's behalf, rename them, change their expiry and revoke them. Reading them needs read."],
 ];

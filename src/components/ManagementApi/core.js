@@ -119,6 +119,7 @@ export function createApiReference(config) {
       if (schema[key] !== undefined) parts.push(`${label}: ${schema[key]}`);
     }
     if (schema.uniqueItems) parts.push('unique items');
+    if (schema.readOnly) parts.push('read only');
     if (schema.writeOnly) parts.push('write only');
     if (schema.default !== undefined) parts.push('default: '+JSON.stringify(schema.default));
     return parts.length ? <div className={styles.constraints}>{parts.map(p=><span key={p}>{p}</span>)}</div> : null;
