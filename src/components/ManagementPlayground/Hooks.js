@@ -58,7 +58,7 @@ const COLLECTION = {
   title: 'Hooks',
   editableBody: hookBody,
   subtitle:
-    'Your own HTTPS API, called on gateway traffic. pre_call and post_call hooks allow, flag or block; on_complete hooks export finished requests in batches. Secrets read back as ********.',
+    'Call your API directly over HTTPS or through a remote connector. pre_call and post_call hooks allow, flag or block; on_complete hooks export finished requests in batches. Secrets read back as ********.',
   path: '/controls/hooks',
   columns: [
     { label: 'Stage', render: (r) => fmt(r.stage) },
@@ -85,6 +85,8 @@ export default function Hooks() {
         Hooks apply while the Policy Engine is on for the LLM Gateway. Use <code>hooks:write</code> for configuration, tests and recovery jobs.
         Use <code>read</code> for previews, the field catalog, stats, delivery history and job progress. Create a
         new pre_call or post_call hook in <code>observe</code> mode first.
+        For a private endpoint, send <code>remote_connector_name</code> or <code>remote_connector_id</code>.
+        The name must be unique in this region. Saved hooks return the ID.
       </p>
       <Tabs label="Hooks area" value={view} onChange={(v) => setParam('view', v)} tabs={TABS} />
       {view === 'hooks' && <ControlCollection key={view} config={COLLECTION} extra={(id, resource) => <HookExtras id={id} resource={resource} />} />}
@@ -149,6 +151,7 @@ function HookExtras({ id, resource }) {
               ...(stats.stage === 'on_complete'
                 ? [
                     ['Delivery mode', stats.export?.delivery_mode ?? 'Unknown'],
+                    ['Delivery history (read-only)', stats.export?.delivery_history == null ? 'Unknown' : stats.export.delivery_history ? 'Available' : 'Unavailable'],
                     ['Queued', delivery?.queued == null ? 'Unknown' : fmt(delivery.queued)],
                     ['Delivery health', delivery?.paused_gone ? 'Paused (HTTP 410)' :
                       delivery?.healthy == null ? 'Unknown' : delivery.healthy ? 'Healthy' : 'Unhealthy'],

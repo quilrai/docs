@@ -3,7 +3,7 @@ sidebar_position: 2.5
 sidebar_label: "Remote connectors"
 sidebar_custom_props:
   icon: Route
-description: "Connect private LLM endpoints to the LLM Gateway through an outbound tunnel using the shared Quilr remote connector."
+description: "Create a remote connector in the console or Management API to reach private model endpoints and hook receivers."
 console_path: []
 aliases: [remote connectors, private models, private endpoints, self-hosted models]
 ---
@@ -17,12 +17,55 @@ The process is the same as [MCP Gateway remote connectors](../../mcp-gateway/ser
 ## 1. Create a connector
 
 1. Go to **Settings > AI Gateway > LLM Gateway** and open **Remote Connectors**.
-2. Create a remote connector and give it a name, such as `private-models`.
-3. Copy the generated `qrc_...` token.
+2. Select **New remote connector**. Enter a **Connector name**, such as `private-models`, and select the **Region** that serves your gateway. You cannot change the region later.
+3. Select **Create & issue token** and copy the generated `qrc_...` token.
+4. For a hook, use the connector name or copy **Connector ID** from the connector card. Keep the token for installation only.
 
 :::warning
-The token is shown once. Save it in your secret manager or environment configuration. It includes the gateway address, so no separate gateway URL is needed.
+The console shows the token once. Save it in your secret manager or environment configuration. It includes the gateway address, so no separate gateway URL is needed.
 :::
+
+### List or create connectors with the Management API {#connector-api}
+
+To automate setup, use a [management key and regional URL](../api-reference/management-api#1-prepare-access). The console can show several regions. The API lists and creates connectors only in the region you call.
+
+**List connectors** with a key that has `read`.
+
+```bash
+curl --fail-with-body "$MANAGEMENT_URL/llmgateway/management/v1/remote-connectors" \
+  --header "Authorization: Bearer $MANAGEMENT_KEY"
+```
+
+The response includes `region` and a `connectors` array. Each entry has `id`, `name`, `region`, `connected` and an optional `description`. Offline connectors appear with `connected: false`. The list never includes installation tokens.
+
+**Create a connector** with a key that has `connectors:write`. Choose a new `Idempotency-Key` for each connector.
+
+```bash
+curl --fail-with-body "$MANAGEMENT_URL/llmgateway/management/v1/remote-connectors" \
+  --header "Authorization: Bearer $MANAGEMENT_KEY" \
+  --header "Idempotency-Key: create-private-models-001" \
+  --header "Content-Type: application/json" \
+  --data '{"name":"private-models","description":"Internal model and policy services"}'
+```
+
+Choose a `name` of 1 to 120 characters that is unique within your organization and region. You can include a `description` of up to 500 characters and a `region` (`us`, `eu` or `in`) that matches the regional URL.
+
+A `201` response includes `connector`, `token` and `operation_id`. Save the token securely for the next step.
+
+**If the request times out**, check the connector list. To recover a completed response, retry within 24 hours using the same regional URL, management key, request body and `Idempotency-Key`. If you cannot recover the installation token, rotate it in the console.
+
+| Response | What to do |
+| --- | --- |
+| `409 connector_creation_uncertain` | The gateway could not confirm whether creation succeeded. Check the list before creating another connector. If your connector exists, rotate its token in the console. |
+| `409 connector_name_taken` | Check the list for that name. If your earlier request created the connector and you lost its token, rotate the token in the console. To create a different connector, choose another name and a new `Idempotency-Key`. |
+| `503 connectors_unavailable` | The connector service is temporarily unavailable in this region. Retry later with the same `Idempotency-Key`. |
+
+### Rotate a token or delete a connector {#connector-lifecycle}
+
+Use **Remote connectors** in the console for both actions. The Management API supports listing and creation only.
+
+- **Rotate token** disconnects all running instances immediately. Restart each instance with the new token to restore access for linked providers and hooks.
+- To delete a connector, move linked providers and hooks to another connector first. Select the trash icon and confirm **Delete connector**. Deletion disconnects all instances and invalidates the token. To create a replacement through the API, use a new `Idempotency-Key`. A replacement with the same name has a different ID.
 
 ## 2. Download and run the connector
 
@@ -133,6 +176,10 @@ The connector only makes outbound connections. If your network restricts outboun
 
 Allow outbound HTTPS and WebSocket (`wss://`) traffic on TCP port `443` to that host. No inbound rules are needed. If you are not sure which region you chose, allow all three hosts.
 
+### Trust a private certificate authority {#private-ca}
+
+If a private HTTPS endpoint uses a certificate signed by your own certificate authority (CA), use `quilr-connector` v0.1.2 or later. Install the CA's root certificate in the trust store of the machine or container running the connector. On Linux, you can also point `SSL_CERT_FILE` at a PEM bundle that includes your CA and the usual public roots. Restart the connector and test the endpoint. Keep TLS verification enabled.
+
 ## 3. Route a provider through the connector
 
 Once the connector shows **Connected** in the console:
@@ -154,7 +201,9 @@ Your application continues to call the LLM Gateway with its Quilr key. Send a te
 
 ## Route a hook through the connector
 
-For a private policy service or export receiver, set `remote_connector_id` on the [hook resource](../api-reference/hooks-api#private-endpoints). You can use the same connector as a model provider or choose a different one.
+For a private policy service or export receiver, set `"remote_connector_name": "private-models"` or supply `remote_connector_id` on the [hook resource](../api-reference/hooks-api#private-endpoints). You can use the same connector as a model provider or choose a different one.
+
+Each connector instance handles up to 128 concurrent streams. Model requests and hook calls share those slots. Long-running model streams can leave no room for hooks. If you see `connector_at_capacity`, run more instances or dedicate a separate connector to hooks.
 
 ## Related
 

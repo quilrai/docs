@@ -17,7 +17,7 @@ import {ManagementHero, ResourceCards, EndpointDirectory, ApiReference, SchemaRe
 
 Use a dedicated management key to configure the LLM Gateway from deployment pipelines, internal tools and administration scripts. Each key belongs to **one tenant**, carries explicit permissions, and works only when both deployment enablement and tenant opt-in are active.
 
-Use the Management API to configure LLM Gateway apps, shared providers, quota pools, credentials, prompts, budgets, routing and failover, rate limits, incident controls, external hooks, gateway functions and stored configuration, and to read usage, guardrail activity, provider health, users and the explanation of a single request. Explore complete input specifications and examples, download the OpenAPI reference, or send live calls from the [Management API playground](/llm-gateway-management-playground).
+Use the Management API to configure LLM Gateway apps, shared providers, remote connectors, quota pools, credentials, prompts, budgets, routing and failover, rate limits, incident controls, external hooks, gateway functions and stored configuration, and to read usage, guardrail activity, provider health, users and the explanation of a single request. Explore complete input specifications and examples, download the OpenAPI reference, or send live calls from the [Management API playground](/llm-gateway-management-playground).
 
 ## Enable in the console
 
@@ -33,7 +33,7 @@ Use the Management API to configure LLM Gateway apps, shared providers, quota po
 
 | Console scope | API scope | Grants |
 | --- | --- | --- |
-| **Read** | `read` | Apps, providers, quota pools, key metadata, prompts, catalogs, history, usage, guardrail activity, provider health, request explanations, users, self-service settings and reports, new-model reviews and the OpenAPI document |
+| **Read** | `read` | Apps, providers, remote connectors, quota pools, key metadata, prompts, catalogs, history, usage, guardrail activity, provider health, request explanations, users, self-service settings and reports, new-model reviews and the OpenAPI document |
 | **Configure apps** | `config:write` | Create apps and change their settings, availability, providers and prompts; configure self-service (access plans, model options, app templates, suspensions, app owners) and decide self-service requests |
 | **Manage providers** | `providers:write` | Create, update, delete and test shared providers and quota pools, and discover models |
 | **Issue app keys** | `credentials:write` | Issue, extend and revoke Quilr keys for apps |
@@ -41,6 +41,7 @@ Use the Management API to configure LLM Gateway apps, shared providers, quota po
 | **Read budgets** | `budgets:read` | Budgets, usage, subjects, grants, pricing, exemptions, alerts and events |
 | **Manage budget grants** | `budgets:grant` | Issue, change and revoke budget grants |
 | **Configure budgets** | `budgets:policy` | Edit budgets, pricing, exemptions and alert destinations |
+| **Create remote connectors** | `connectors:write` | Create a [remote connector](../apps-and-providers/remote-connectors#connector-api) and receive its installation token |
 | **Manage hooks** | `hooks:write` | Configure and test [external hooks](./hooks-api) and manage recovery jobs |
 | **Manage personal keys** | `keys:write` | Issue, rename, change the expiry of and revoke personal API keys on a user's behalf |
 | **Manage agents** | `agents:write` | Declare and undeclare [agents](./agents-api) and create, change and delete agent groups |
@@ -76,6 +77,7 @@ The **History** card on the same tab lists the changes made through the Manageme
 | Rate limits | Request and token rate limits, temporary raises, request guards, model limits, exemptions, custom limit responses, live usage and effective limits. | Counters are regional. Each limit write publishes a policy revision; raises do not. Needs the Policy Engine on. |
 | Access and gateway features | Access controls (block, require identity or a conversation ID, allowed source IPs) and gateway features: token saving, response cache, cache warm, model visibility, error messages, conversation headers and prompt enforcement. See the [Access and gateway features API](./gateway-features-api). | Each write publishes a policy revision. Needs the Policy Engine on. |
 | Incidents | Mark a provider down for every app or chosen apps with an expiry, preview, restore, reset cooldowns and drop session pins. | Not a policy change; works with the Policy Engine on or off. |
+| Remote connectors | [List or create connectors](../apps-and-providers/remote-connectors#connector-api) for private endpoints in your region. | Run the connector in your network. Rotate its token or delete it in the console. |
 | Hooks | Call your API directly over HTTPS or through a remote connector before the model call (`pre_call`) or before a non-streaming response is returned (`post_call`) to allow, flag or block, or export finished requests in batches (`on_complete`). Inspect delivery history and recover missing exports. See the [Hooks API](./hooks-api). | Requires the Policy Engine. Only configuration changes publish policy revisions. |
 | Functions | Create, version, validate and test-run Python functions and remote MCP server functions, store the data they read, list and erase what they remembered, and attach them to requests with function bindings. See the [Functions API](./functions-api). | A function does nothing until a binding or a console policy rule attaches it. Each binding write publishes a policy revision. Needs the Policy Engine on. |
 | Usage | Requests, outcomes, tokens and cost over all time or any range, by period and up to two of app, model, provider, user, key, source and outcome. Per-key last use. See the [Usage API](./usage-api). | Aggregates only; bulk request logs come from the [Log Export API](./log-export-api). |
@@ -315,7 +317,7 @@ All scopes listed for an operation are required. No scope implies another.
 
 | Scope | Grants |
 | --- | --- |
-| `read` | Read apps, providers, quota pools, credentials metadata, prompts, catalogs, history, operation status, usage (including per-key last use), guardrail activity, provider health, request explanations, users, self-service profiles, evaluate, coverage, requests, personal keys and the usage report, new-model reviews and the OpenAPI document. |
+| `read` | Read apps, providers, remote connectors, quota pools, credentials metadata, prompts, catalogs, history, operation status, usage (including per-key last use), guardrail activity, provider health, request explanations, users, self-service profiles, evaluate, coverage, requests, personal keys and the usage report, new-model reviews and the OpenAPI document. |
 | `config:write` | Change app settings, attachments and prompts; roll back and recover app writes; decide new-model reviews of providers an app holds with its own keys; change self-service profiles, settings (model options and app templates), suspensions and app owners, and approve, reject or revoke self-service requests. |
 | `providers:write` | Create, update and delete shared providers and quota pools; run provider tests and model discovery; decide new-model reviews of shared providers. |
 | `credentials:write` | Issue, change expiry of and revoke gateway keys. |
@@ -331,6 +333,7 @@ All scopes listed for an operation are required. No scope implies another.
 | `limits:grant` | Issue and revoke temporary rate limit raises. |
 | `incidents:read` | Read incident mark-downs and status. `read` and `incidents:write` also allow these reads. |
 | `incidents:write` | Mark providers down, preview, restore, reset cooldowns and drop session pins. Never a policy revision. |
+| `connectors:write` | Create [remote connectors](../apps-and-providers/remote-connectors#connector-api) and receive their installation tokens. Listing connectors requires `read`. |
 | `hooks:write` | Configure and test [external hooks](./hooks-api) and start, resume or cancel recovery jobs. Use `read` for previews, the field catalog, hook details, stats, delivery history and job progress. |
 | `keys:write` | Issue, rename, change the expiry of and revoke personal API keys on a user's behalf. Reading them needs `read` (see the [Self-service API](./self-service-api#personal-api-keys)). |
 | `agents:write` | Declare, change and undeclare agents, and create, change and delete agent groups (see the [Agents API](./agents-api)). Reading agents, groups and families needs `read`. |
@@ -394,7 +397,9 @@ Routing and limit controls are the exception: each resource has its own ETag, `I
 
 App, provider, quota-pool, gateway-key and management-key creation and app rollback require a distinct `Idempotency-Key` per intended operation. Reusing it with different input returns `409`. Completed responses are encrypted and replayable for 24 hours to the same principal. Expiry does not permit duplicate issuance using that token. Budget, exemption and grant creates also take an `Idempotency-Key`; see the [Budgets API](./budgets-api#how-writes-work). Routing and limit quick operations, batches, restores and grants, and incident resets and pin drops, require one; it is optional on control PUT, PATCH and DELETE and on mark-down PUT.
 
-A timeout or `503` does not prove that nothing changed. `503 operation_pending` includes `error.operation_id` when a configuration/creation operation remains incomplete. Configuration recovery uses `/operations/{operation_id}` and `/operations/{operation_id}/recover` with the initiating key. Creation recovery retries the original POST and token. See [operation recovery](./providers-and-configuration-api#operation-recovery).
+A timeout or `503` does not prove that nothing changed. `503 operation_pending` includes `error.operation_id` when a configuration/creation operation remains incomplete. Configuration recovery uses `/operations/{operation_id}` and `/operations/{operation_id}/recover` with the initiating key. For creation, retry the original POST with the same `Idempotency-Key`. See [operation recovery](./providers-and-configuration-api#operation-recovery).
+
+**Remote connector creation** requires an `Idempotency-Key`. Retry with the same management key, body and `Idempotency-Key` in the same region within 24 hours. If the outcome is uncertain (`409 connector_creation_uncertain`) or the name is taken (`409 connector_name_taken`), [check the connector list](../apps-and-providers/remote-connectors#connector-api) before creating another connector. [Rotate tokens or delete connectors](../apps-and-providers/remote-connectors#connector-lifecycle) in the console.
 
 Provider/credential PATCH and revocation, and provider conversion, have no idempotent replay contract. After a transport/storage error, read current state/version before deciding whether another mutation is needed.
 

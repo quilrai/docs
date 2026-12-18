@@ -76,6 +76,12 @@ const api = createApiReference({
   directoryNote: ({aliasCount}) => aliasCount>0 && <> (plus {aliasCount} <Link to="./management-api#names-and-pagination"><code>/app?app_name=</code> aliases</Link> for app names that contain <code>/</code> or <code>%</code>)</>,
   href: op => {
     const rest = shortPath(op.path);
+    if (/^\/(agents|agent-families|agent-groups)(\/|$)/.test(rest)) {
+      const section = rest.startsWith('/agent-groups') ? 'agent-groups' :
+        rest.startsWith('/agent-families') ? 'families' : rest.endsWith('/effective') ? 'effective' :
+        rest.endsWith('/_declare') ? 'declare' : 'agents';
+      return `./agents-api#${section}`;
+    }
     const page = rest.startsWith('/smart-groups') ? 'smart-groups-api' : /^\/(functions|function-data|function-memory)(\/|$)/.test(rest) ? 'functions-api' : rest.includes('self-service') ? 'self-service-api' : pageFor[op.tags[0]] || 'management-api';
     return `./${page}#${op.operationId}`;
   },
