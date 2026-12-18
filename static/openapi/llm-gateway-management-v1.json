@@ -11421,7 +11421,8 @@
           "collection_changed",
           "complexity_rank_conflict",
           "connector_ambiguous",
-          "connector_not_found",
+          "connector_id_not_found",
+          "connector_name_not_found",
           "connectors_unavailable",
           "content_condition_conflict",
           "deprecated_field",
@@ -11561,7 +11562,11 @@
             "description": "Several connectors match. Specify remote_connector_id.",
             "status": 422
           },
-          "connector_not_found": {
+          "connector_id_not_found": {
+            "description": "No connector matches this ID in this region.",
+            "status": 422
+          },
+          "connector_name_not_found": {
             "description": "No connector matches this name in this region.",
             "status": 422
           },
@@ -15813,7 +15818,7 @@
             ]
           },
           "remote_connector_id": {
-            "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
+            "description": "Tenant connector for HTTP or HTTPS delivery. New IDs are checked against the regional connector list. Unknown IDs are rejected. If lookup is unavailable, the response includes a connector_id_unverified warning. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
             "pattern": "^[A-Za-z0-9_-]{1,128}$",
             "type": [
               "string",
@@ -16954,7 +16959,7 @@
           "remote_connector_id": {
             "anyOf": [
               {
-                "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
+                "description": "Tenant connector for HTTP or HTTPS delivery. New IDs are checked against the regional connector list. Unknown IDs are rejected. If lookup is unavailable, the response includes a connector_id_unverified warning. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
                 "pattern": "^[A-Za-z0-9_-]{1,128}$",
                 "type": [
                   "string",
@@ -17709,7 +17714,7 @@
             "type": "boolean"
           },
           "remote_connector_id": {
-            "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
+            "description": "Tenant connector for HTTP or HTTPS delivery. New IDs are checked against the regional connector list. Unknown IDs are rejected. If lookup is unavailable, the response includes a connector_id_unverified warning. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
             "pattern": "^[A-Za-z0-9_-]{1,128}$",
             "type": [
               "string",
@@ -30557,7 +30562,7 @@
                 "type": "string"
               },
               "remote_connector_id": {
-                "description": "Tenant connector for HTTP or HTTPS delivery. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
+                "description": "Tenant connector for HTTP or HTTPS delivery. New IDs are checked against the regional connector list. Unknown IDs are rejected. If lookup is unavailable, the response includes a connector_id_unverified warning. For direct HTTPS, omit both connector fields on PUT or set remote_connector_id to null on PATCH.",
                 "pattern": "^[A-Za-z0-9_-]{1,128}$",
                 "type": [
                   "string",
@@ -100380,7 +100385,7 @@
         ]
       },
       "post": {
-        "description": "Creates a connector in this region. Save the installation token now. Only a replay of this request within 24 hours can return it again. After a timeout check the list first.",
+        "description": "Choose a name unused in this region (409 connector_name_taken). Save the installation token now. A replay of this request within 24 hours may return it again. After a timeout check the list first.",
         "operationId": "Create_remote_connector",
         "parameters": [
           {

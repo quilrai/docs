@@ -147,11 +147,18 @@ A hook is one resource under `/controls/hooks/{id}`. This hook checks every Chat
 }
 ```
 
-Send only one of `remote_connector_name` and `remote_connector_id`. The gateway trims surrounding whitespace and matches the name exactly, including case, within your organization and region. If no connector matches (`422 connector_not_found`), check the spelling and region. If several match (`422 connector_ambiguous`), copy **Connector ID** from the intended connector and use `remote_connector_id`.
+Send only one of `remote_connector_name` and `remote_connector_id`. The gateway trims surrounding whitespace and matches the name exactly, including case, within your organization and region.
+
+| Preview or save result | What to do |
+| --- | --- |
+| `422 connector_name_not_found` | Check the spelling, case and region. |
+| `422 connector_ambiguous` | Several connectors match. Copy **Connector ID** from the intended connector and use `remote_connector_id`. |
+| `422 connector_id_not_found` | Check that the ID still exists in your organization and region. |
+| `connector_id_unverified` warning | The gateway could not check the supplied ID. Preview or save can succeed. Verify the ID in the connector list and test the saved hook before relying on it. |
 
 Preview and save resolve the name to an ID. The gateway stores and returns `remote_connector_id`. Reusing a deleted connector's name cannot redirect a saved hook. To switch back to direct delivery, PATCH the hook with `{"remote_connector_id": null}` and ensure the destination uses HTTPS.
 
-The connector resolves the host for `endpoint.url` or `export.url`. The model provider can use a different connector. If the tunnel fails, the gateway applies the hook's failure or retry settings and never sends the call directly.
+The connector resolves the host for `endpoint.url` or `export.url`. Hooks and model requests on the same connector share a limit of 128 concurrent streams per instance. For busy endpoints, consider a dedicated connector for hooks. If the tunnel fails, the gateway applies the hook's failure or retry settings and never sends the call directly.
 
 Connector delivery uses `X-QuilrHook-*` in place of `X-Quilr-*` for the generated headers below. For example, verify `X-QuilrHook-Signature` and forward `X-QuilrHook-Hook-Request` on callbacks. Preview shows the selected connector and the headers your receiver will see.
 
@@ -718,7 +725,7 @@ Download the [v1 JSON Schema](/openapi/llm-gateway-on-complete-v1.schema.json) f
 ## Security
 
 - **Secrets are write-only.** Up to 10 per hook, named `[a-z][a-z0-9_]*`, up to 4096 characters each. Reads return `********`. Sending `********` back (or leaving `secrets` out of a PATCH) keeps the stored value. Secrets go only in headers, query values, auth and signing, never in the body (`422 secret_not_allowed_here`). A secret that is defined but never used saves with the warning `hook_secret_unused`.
-- **Connector destinations.** HTTP and HTTPS are supported, including private DNS names and private network addresses. Use HTTPS with a certificate the connector trusts. HTTP leaves the connection from the connector to the receiver unencrypted. Quilr hosts and loopback literals remain blocked.
+- **Connector destinations.** HTTP and HTTPS are supported, including private DNS names and private network addresses. Use HTTPS with a certificate the connector trusts. For an internal certificate authority, [install its root certificate on the connector](../apps-and-providers/remote-connectors#private-ca). HTTP leaves the connection from the connector to the receiver unencrypted. Quilr hosts and loopback literals remain blocked.
 - **Direct destinations.** Only `https://` URLs to public addresses. Quilr hosts, `localhost`, private or loopback addresses and numeric spellings of them (such as `2130706433` or `127.1`) are refused at save (`422 destination_not_allowed`). At save the gateway also resolves the `endpoint.url` and `export.url` host and refuses it when any address it resolves to is not public (a lookup that fails or takes longer than 2 seconds still saves). Every connection resolves the host again and connects only to a public address. Dedicated and on-premises deployments can allow private networks through deployment configuration, never through the API.
 - **Credentials never leave the gateway.** The client's credential and identity headers can never be sent to a hook, in any setting.
 - **Loop protection.** Direct calls carry `X-Quilr-Hook-Request`. Connector calls carry `X-QuilrHook-Hook-Request`. If your endpoint calls the LLM Gateway itself (for example to ask a model), forward that header unchanged: hooks do not run on that inner request, so a hook cannot call itself in a loop. The value is signed for your organization and that request, so a forged or copied value never skips hooks.
@@ -768,7 +775,7 @@ A test result:
 
 ## Errors
 
-For a failed connector test, check `error_code`. For `connector_offline`, check that the connector is running. For `connector_not_found`, verify the ID and organization. For `connector_not_configured`, check the gateway tunnel configuration. For `connector_upstream_error`, check connectivity and certificate trust from the connector to the receiver.
+For a failed connector test, check `error_code`. For `connector_offline`, check that the connector is running. For `connector_at_capacity`, add connector instances or move hooks to a separate connector. For `connector_not_found`, verify the ID and organization. For `connector_not_configured`, check the gateway tunnel configuration. For `connector_upstream_error`, check connectivity and certificate trust from the connector to the receiver.
 
 | Status | Code | Meaning |
 | --- | --- | --- |

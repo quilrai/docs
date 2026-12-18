@@ -48,11 +48,23 @@ curl --fail-with-body "$MANAGEMENT_URL/llmgateway/management/v1/remote-connector
   --data '{"name":"private-models","description":"Internal model and policy services"}'
 ```
 
-Supply a `name` of 1 to 120 characters. You can include a `description` of up to 500 characters and a `region` (`us`, `eu` or `in`) that matches the regional URL.
+Choose a `name` of 1 to 120 characters that is unique within your organization and region. You can include a `description` of up to 500 characters and a `region` (`us`, `eu` or `in`) that matches the regional URL.
 
-A `201` response includes `connector`, `token` and `operation_id`. Save the token securely for the next step. If you lose the response, retry on the same server with the same management key, request body and `Idempotency-Key` within 24 hours to retrieve a completed response.
+A `201` response includes `connector`, `token` and `operation_id`. Save the token securely for the next step.
 
-If the API returns `409 connector_creation_uncertain`, check the list before creating another connector. If the connector exists and you cannot recover its token, select **Rotate token** in the console and use the new token to connect.
+**If the request times out**, check the connector list. To recover a completed response, retry within 24 hours using the same regional URL, management key, request body and `Idempotency-Key`. If you cannot recover the installation token, rotate it in the console.
+
+| Response | What to do |
+| --- | --- |
+| `409 connector_creation_uncertain` | The gateway could not confirm whether creation succeeded. Check the list before creating another connector. If your connector exists, rotate its token in the console. |
+| `409 connector_name_taken` | Check the list for that name. If your earlier request created the connector and you lost its token, rotate the token in the console. To create a different connector, choose another name and a new `Idempotency-Key`. |
+
+### Rotate a token or delete a connector {#connector-lifecycle}
+
+Use **Remote connectors** in the console for both actions. The Management API supports listing and creation only.
+
+- **Rotate token** disconnects all running instances immediately. Restart each instance with the new token to restore access for linked providers and hooks.
+- To delete a connector, move linked providers and hooks to another connector first. Select the trash icon and confirm **Delete connector**. Deletion disconnects all instances and invalidates the token. To create a replacement through the API, use a new `Idempotency-Key`. A replacement with the same name has a different ID.
 
 ## 2. Download and run the connector
 
@@ -163,6 +175,10 @@ The connector only makes outbound connections. If your network restricts outboun
 
 Allow outbound HTTPS and WebSocket (`wss://`) traffic on TCP port `443` to that host. No inbound rules are needed. If you are not sure which region you chose, allow all three hosts.
 
+### Trust a private certificate authority {#private-ca}
+
+If a private HTTPS endpoint uses a certificate signed by your own certificate authority (CA), use `quilr-connector` v0.1.2 or later. Install the CA's root certificate in the trust store of the machine or container running the connector. On Linux, you can also point `SSL_CERT_FILE` at a PEM bundle that includes your CA and the usual public roots. Restart the connector and test the endpoint. Keep TLS verification enabled.
+
 ## 3. Route a provider through the connector
 
 Once the connector shows **Connected** in the console:
@@ -185,6 +201,8 @@ Your application continues to call the LLM Gateway with its Quilr key. Send a te
 ## Route a hook through the connector
 
 For a private policy service or export receiver, set `"remote_connector_name": "private-models"` or supply `remote_connector_id` on the [hook resource](../api-reference/hooks-api#private-endpoints). You can use the same connector as a model provider or choose a different one.
+
+Each connector instance handles up to 128 concurrent streams. Model requests and hook calls share those slots. Long-running model streams can leave no room for hooks. If you see `connector_at_capacity`, run more instances or dedicate a separate connector to hooks.
 
 ## Related
 
