@@ -47,6 +47,8 @@ A **platform provider** is a provider connection you set up once for the whole t
 
 :::warning The choice is fixed when the app is created
 An app uses either platform providers or app-only credentials, never both. You cannot convert an app later. To switch, create a new app.
+
+Stored credentials are encrypted with the Quilr-managed key by default. To keep them under an AWS KMS key in your own AWS account, see [Key management](../../console/settings-ai-gateway/key-management).
 :::
 
 ## Your models

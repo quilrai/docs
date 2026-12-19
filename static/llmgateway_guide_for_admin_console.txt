@@ -12,6 +12,8 @@ WHERE
   Model Ops: /settings/llm-gateway/model-ops (opens Replays, /settings/llm-gateway/model-ops/replays)
 - Header button Approvals (top right): settings changes developers asked for, waiting for an admin
 - Sibling: Settings > AI Gateway > Models              /settings/models (opens /settings/models/models)
+- Sibling: Settings > AI Gateway > Key management     /settings/key-management (connect your own AWS KMS key,
+  Default key; a provider or app picks its key under "Encryption key")
 - Not visible? The user lacks LLM Gateway access; a warning banner means management is disabled for the organization.
 
 PAGE LAYOUT (Applications tab, top to bottom)
