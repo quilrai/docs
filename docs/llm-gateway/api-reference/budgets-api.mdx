@@ -105,7 +105,7 @@ The best-ranked group is, among the person's groups in the set, the one with the
 | [`POST /budget-sets`](#Create_a_budget_set) | `label`, `metric`, `limit`, `window` and `groups` are required; optional `id` (default `set_<12 hex>`), `per`, `mode`, `alerts`, `adjustments`, `kind`, `applies_to.apps` and `resolve` (default `strongest`). `groups` lists 1 to 32 group names, or `{group, limit}` to give one group its own limit. Creates one budget per group, labelled `<label> · <group>`. Returns `201` with `set`, `budgets`, `revision` and `etag`. |
 | `POST /budget-sets/_combine` | `{budget_ids, resolve?, label?, id?, pause_budget_ids?}`: makes one set of 2 to 64 existing budgets. See [Combine separate budgets](#combine-budgets). |
 | [`PATCH /budget-sets/{set_id}`](#Switch_budget_set_resolution) | `{"resolve": "strongest" \| "strictest", acknowledgements?}`. Works on every set, including console-written ones. Counters are kept. |
-| [`POST /budget-sets/{set_id}/groups`](#Add_a_group_to_a_budget_set) | `{group, limit?, acknowledgements?}`: copies the first group's budgets (every window) for the new group; `limit` defaults to the first group's, but is required on a console-made set whose groups have different limits (`422 limit_required`). |
+| [`POST /budget-sets/{set_id}/groups`](#Add_a_group_to_a_budget_set) | `{group, limit?, acknowledgements?}`: copies the first group's budgets (every window) for the new group; `limit` defaults to the first group's, but is required on a console-made set whose groups have different limits (`422 limit_required`). Alerts and grant settings are copied too. Refused on a console-made set whose budgets have different modes. |
 | [`DELETE /budget-sets/{set_id}/groups/{group}`](#Remove_a_group_from_a_budget_set) | Removes that group's budgets. URL-encode the name (`virtual%3Asales`). Removing the last group deletes the set. |
 | [`DELETE /budget-sets/{set_id}`](#Delete_a_budget_set) | Deletes every budget in the set. |
 
@@ -153,6 +153,8 @@ Budgets that can't be combined answer `409 budgets_not_combinable`, with every p
 In a `strongest` set, a person exempt from their group's budget does not fall back to another group's. If an exemption covers only some of the set's budgets, that person can end up with no limit. Make it cover all of them or none.
 
 Switching a set to `strongest` or adding a group is then refused with `409 partly_exempt` and `reasons`. To save anyway, send `"acknowledgements": ["partly_exempt"]`; the response then has a `partly_exempt` entry in `warnings`. `_combine` has no such override. A set that was already partly exempt only gets the warning.
+
+A paused or alert-only budget in a `strongest` set still takes the people whose strongest group it is, so no budget in the set blocks them. Writes that leave a set like this return a `quota_group_set_unenforced` entry in `warnings`.
 
 ### Change the group of a console budget {#change-group}
 

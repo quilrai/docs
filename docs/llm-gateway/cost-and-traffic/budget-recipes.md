@@ -83,7 +83,7 @@ If you add one budget for the access group and another for each department, ever
 
 ### Already have separate budgets? {#combine-budgets}
 
-When people are in the groups of several separate budgets, the list says so: "Some usage counts toward more than one budget: $1,240 in the last 30 days". A row says who, for example "70 of 112 people are also in Engineering's budget". This does not change what you pay your provider.
+When people are in the groups of several separate budgets, the list says so: "Some usage counts toward more than one budget, which added $1,240 to budget totals in the last 30 days". A row says who, for example "70 of 112 people are also in Engineering's budget". This does not change what you pay your provider.
 
 To fix it in one publish:
 
