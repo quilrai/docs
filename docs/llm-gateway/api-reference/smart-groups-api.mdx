@@ -92,9 +92,13 @@ curl -X POST "$API/smart-groups" \
 
 Emails match case-insensitively and are stored lowercase.
 
+## Compare groups {#overlap}
+
+`POST /smart-groups/_overlap` with `{"groups": ["finance", "legal"]}` returns how many people each pair shares, as counts only. Add `quota_ids` to see what those budgets counted twice in the last 30 days (needs `budgets:read` too). Nothing is saved. See [Combine separate budgets](./budgets-api#combine-budgets).
+
 ## Preview a rank change {#priority-preview}
 
-Before saving a `priority`, send the changes to `POST /smart-groups/_priority-preview`. Nothing is saved.
+Before saving a `priority`, send the changes to `POST /smart-groups/_priority-preview`. Nothing is saved. `separate_budgets` counts the budgets that name a changed group but are not in a `strongest` set: rank does not affect them.
 
 ```json
 {"changes": [{"group_name": "executives", "priority": 1}, {"group_name": "virtual:sales leads", "priority": 20}]}

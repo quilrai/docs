@@ -16,6 +16,7 @@ Set these up in **Govern > Policy Engine > LLM Gateway > Controls > Budgets & Us
 |---|---|
 | The same monthly allowance for everyone | [**Each person**](#per-person) |
 | A pool for each team, sized per team | [**Each group gets its own pool**](#group-pool) |
+| A pool for each department in an app, when people are also in an access group | [**Each group in an app**](#departments-and-access-group) |
 | A per-person allowance that depends on the person's group | [**Each person in a group**, or a group budget set](#per-person-per-group) |
 | A cap on one app, and per person inside it | [**A specific app** + **Each person in an app**](#per-app) |
 | Per group, per app | [**Each group in an app** and related shapes](#per-group-per-app) |
@@ -59,7 +60,7 @@ Requests without a user email are not counted by a per-person budget. To cap the
 **Sales may spend $2,000 a month in total, Engineering $8,000.**
 
 1. Choose **Set a spending budget**, then **Each group gets its own pool**. Pick **All apps** or the apps, then the Smart groups under **Which groups each get their own pool?** (up to 32).
-2. Enter the limit most groups should get. Each group gets its own budget row with that limit. After **Save to draft**, use **Edit** on a group's row to change its amount.
+2. Enter the limit most groups should get. To give groups different amounts, choose **Set for each group** and change them. Each group gets its own budget row.
 3. Choose what happens for a person in several of these groups:
    - **Their strongest group's budget applies (by rank)**: only the person's best-ranked group's pool is charged.
    - **Every group's budget applies (strictest wins)**: every pool they belong to is charged.
@@ -67,6 +68,28 @@ Requests without a user email are not counted by a per-person budget. To cap the
 ![Each group gets its own pool, with the choice for people in several groups](/img/llm-gateway/ui/budget-group-pool.png)
 
 Group order is the **Rank** in the **Groups** section (lower wins). See [Budgets for several groups](./rate-token-and-budget-limits#budgets-for-several-groups).
+
+## A pool for each department, when people are also in an access group {#departments-and-access-group}
+
+**Finance $10,000 and Legal $5,000 a month on Support Copilot. Everyone who uses it is also in a "Support Copilot users" group.**
+
+1. Choose **Set a spending budget**, then **Each group in an app**. Pick **Support Copilot** and the department groups, all in **one** budget. Leave the access group out: it only says who may use the app.
+2. Keep **Their strongest group's budget applies (by rank)**, so a person in two departments is charged to one.
+3. To cap the app as a whole, add a second budget with **A specific app**. Leave this out if you only want department limits.
+
+:::warning Separate budgets add up
+If you add one budget for the access group and another for each department, every request is charged to both. Changing a group's **Rank** does not stop that: rank only chooses between groups inside the same budget. A budget also counts nothing if its group name does not match a group in **Groups**.
+:::
+
+### Already have separate budgets? {#combine-budgets}
+
+A budget row shows when its people are also counted by another budget, and what was counted twice in the last 30 days. To fix it:
+
+1. Select **Combine into one budget** on that row and choose the department budgets. Budgets that don't fit show why, for example a different period.
+2. Leave the access group's budget out, or rank its group below the departments. The form tells you when a stronger group would take people away from a department's budget.
+3. **Save to draft**, then **Review & publish**. If you left the access group's budget out, delete it, or it still counts everyone.
+
+Limits, names and usage so far stay. Only budgets with the same app, measure, period and counting can be combined, each for a different group. From scripts, use [`POST /budget-sets/_combine`](../api-reference/budgets-api#combine-budgets).
 
 ## A per-person allowance by group {#per-person-per-group}
 
