@@ -268,7 +268,7 @@ curl "https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/ge
 
 For server-sent events, replace `:generateContent` with `:streamGenerateContent?alt=sse`. Native thinking levels are `MINIMAL`, `LOW`, `MEDIUM`, `HIGH` (default) and `XHIGH`. With Vertex Chat Completions, set `reasoning_effort` to the lowercase equivalent, for example `"low"`.
 
-In a native media part, put processing options alongside `inlineData` or `fileData`. Video defaults to `"mediaProcessing": "AUTO"`. PDFs default to page images. To include extracted text too, add `"documentMetadata": {"contentLayers": ["PAGE_IMAGE", "PAGE_TEXT"]}` to the PDF part. Google bills the extra text as input.
+In a native media part, put processing options alongside `inlineData` or `fileData`. Video defaults to `"mediaProcessing": "AUTO"`. For PDFs, the Gemini API defaults to page images only. On Vertex AI, Google documents page images plus embedded text as the Gemini 4 default. To get the same input on both, set the layers yourself: add `"documentMetadata": {"contentLayers": ["PAGE_IMAGE", "PAGE_TEXT"]}` to the PDF part for both, or `["PAGE_IMAGE"]` for images only. Google bills requested text as input.
 
 The 1,048,576-token window includes input, thinking and output. Standard [Gemini API pricing](https://aistudio.google.com/docs/pricing#gemini-helium) is $1.50 per million input tokens, $0.075 per million cached input tokens and $7.50 per million output tokens including thinking.
 
