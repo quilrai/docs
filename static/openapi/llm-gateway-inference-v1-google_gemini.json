@@ -4512,7 +4512,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -4743,7 +4743,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -5151,7 +5151,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -5382,7 +5382,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -5826,7 +5826,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -6075,7 +6075,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -6519,7 +6519,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -6768,7 +6768,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -7232,7 +7232,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -7491,7 +7491,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -7919,7 +7919,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -8160,7 +8160,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -8568,7 +8568,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -8799,7 +8799,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -9001,7 +9001,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -9422,7 +9422,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -9653,7 +9653,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -10097,7 +10097,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -10346,7 +10346,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -10790,7 +10790,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -11039,7 +11039,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -11503,7 +11503,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -11762,7 +11762,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -12190,7 +12190,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -12431,7 +12431,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -12839,7 +12839,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -13070,7 +13070,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -13478,7 +13478,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -13709,7 +13709,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -14153,7 +14153,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -14402,7 +14402,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -14846,7 +14846,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -15095,7 +15095,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -15559,7 +15559,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -15818,7 +15818,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -16246,7 +16246,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -16487,7 +16487,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -16895,7 +16895,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -17126,7 +17126,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -17534,7 +17534,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -17765,7 +17765,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -18209,7 +18209,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -18458,7 +18458,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -18902,7 +18902,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -19151,7 +19151,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -19615,7 +19615,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -19874,7 +19874,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -20302,7 +20302,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -20543,7 +20543,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -20951,7 +20951,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -21182,7 +21182,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -21590,7 +21590,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -21821,7 +21821,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -22265,7 +22265,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -22514,7 +22514,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -22958,7 +22958,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -23207,7 +23207,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -23671,7 +23671,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -23930,7 +23930,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -24358,7 +24358,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -24599,7 +24599,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -25439,7 +25439,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -25679,7 +25679,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -26868,7 +26868,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -27604,7 +27604,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -28044,7 +28044,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,

@@ -36,7 +36,7 @@ Configuration, keys and limits apply per region: use the regional host your orga
 
 For conversations, use the regional host directly in the OpenAI SDK, Claude Code, the Anthropic SDK, Google GenAI or the Bedrock Runtime SDK. For example, set both `OPENAI_BASE_URL` and `ANTHROPIC_BASE_URL` to `https://guardrails.us.quilr.ai` for an app in the USA region. Each SDK adds its own request path. Use the actual enabled model ID, such as `claude --model gpt-4.1-mini`.
 
-See [one base URL for conversational APIs](../api-reference/any-to-any-formats#one-base-url-for-conversational-apis) for supported operations and model discovery. The format-specific paths in the table and examples below remain supported.
+See [one base URL for conversational APIs](../api-reference/any-to-any-formats#one-base-url-for-conversational-apis) for supported operations and model discovery. If multiple connections serve the same model, [select a provider](#5-selecting-a-provider) in your request. The prefixed paths below still work.
 
 | Format | Path | Auth header |
 |--------|------|-------------|
@@ -1033,14 +1033,20 @@ response = client.chat.completions.create(
 
 ## 5. Selecting a Provider
 
-On an app with several providers, pick one per request by provider type or label. The fields for each endpoint are in [Selecting a Provider on Multi-Provider Apps](../apps-and-providers/provider-support#selecting-a-provider-on-multi-provider-apps).
+If [several providers share a model ID](../api-reference/any-to-any-formats#choose-a-provider-when-model-ids-overlap), set `provider_label` to the connection you want. The OpenAI Python SDK sends it in the JSON body through `extra_body`. The same option works with a shared or prefixed base URL. See [selectors by endpoint](../apps-and-providers/provider-support#selecting-a-provider-on-multi-provider-apps).
 
 ```python
-# Responses: pick a specific additional provider
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url=os.environ["OPENAI_BASE_URL"],
+    api_key=os.environ["QUILR_API_KEY"],
+)
 response = client.responses.create(
-    model='gpt-5',
-    input=[{'role': 'user', 'content': 'Hello!'}],
-    extra_body={'provider_label': 'azure-westus'},
+    model="gpt-4.1-mini",
+    input="Hello!",
+    extra_body={"provider_label": "azure-east"},
 )
 ```
 

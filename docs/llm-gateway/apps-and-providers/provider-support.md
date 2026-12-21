@@ -1184,11 +1184,14 @@ Guardrails are not yet applied to live Realtime events. Session logging (handsha
 
 ## Selecting a Provider on Multi-Provider Apps
 
-When an app has several providers that can serve a request, choose one by provider type or label. Without a selector, the gateway uses the one enabled provider that has the requested model; if several have it, one is selected at random.
+You can enable one model ID on multiple connections. To select a specific connection, use its label on the app. A provider type alone can be ambiguous when the app has several connections of that type.
+
+Shared and prefixed URLs accept the same selectors. See [how to choose between OpenAI and Azure OpenAI for the same model](../api-reference/any-to-any-formats#choose-a-provider-when-model-ids-overlap) and what happens when you omit the selector.
 
 | Endpoint | Body field | Header | Query parameter |
 |----------|-----------|--------|-----------------|
 | Chat Completions, Anthropic Messages, Vertex AI, Embeddings, Rerank, Responses, Decision models | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
+| Bedrock Converse and Claude-format InvokeModel when no Bedrock connection lists the model | - | `X-Provider-Name` / `X-Provider-Label` | - |
 | Sarvam native (multipart routes: as a form field) | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Realtime | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
 
