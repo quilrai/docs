@@ -73,8 +73,8 @@ Group order is the **Rank** in the **Groups** section (lower wins). See [Budgets
 
 **Finance $10,000 and Legal $5,000 a month on Support Copilot. Everyone who uses it is also in a "Support Copilot users" group.**
 
-1. Choose **Set a spending budget**, then **Each group in an app**. Pick **Support Copilot** and the department groups, all in **one** budget. Leave the access group out: it only says who may use the app.
-2. Keep **Their strongest group's budget applies (by rank)**, so a person in two departments is charged to one.
+1. Choose **Department budgets for one app**. Pick **Support Copilot** and the departments. Leave the access group out: it only says who may use the app. If a group you pick takes people from the others, the form says so and offers **Remove it**.
+2. Enter each department's limit. A person in two departments is charged to one: their strongest group's budget applies, by rank.
 3. To cap the app as a whole, add a second budget with **A specific app**. Leave this out if you only want department limits.
 
 :::warning Separate budgets add up
