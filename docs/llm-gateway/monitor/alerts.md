@@ -3,9 +3,9 @@ sidebar_position: 3
 sidebar_label: "Alerts"
 sidebar_custom_props:
   icon: Activity
-description: "Set up channels and rules in LLM Gateway Alerts to get notified about failures, spikes, provider and gateway health, spend, budgets and key expiry."
+description: "Set up channels and rules in LLM Gateway Alerts to get notified about failures, spikes, provider and gateway health, spend, budgets, key expiry and self-service change requests."
 console_path: [/settings/llm-gateway/alerts, /settings/llm-gateway/alerts/rules, /settings/llm-gateway/alerts/coverage, /settings/llm-gateway/alerts/channels, /settings/llm-gateway/alerts/activity]
-aliases: [central alerts, alert rules, alert channels, failure rate alerts, spend alerts, budget alerts, key expiry, webhook signature]
+aliases: [central alerts, alert rules, alert channels, failure rate alerts, spend alerts, budget alerts, key expiry, webhook signature, change request alerts, change request notifications]
 ---
 
 # Alerts
@@ -181,6 +181,29 @@ An app's API key is about to expire. Each named key of an app is checked on its 
 
 Example: with the default points, a key that expires on 1 March sends a warning when 120, 90, 60 and 30 days are left, and a last message on 1 March.
 
+#### Self-service settings changes
+
+A self-service user asks to change an app's settings, its shared keys or a platform provider, and the change needs an admin's approval. You get one message for each new request, with the app, who asked, when, what it changes and a **Review in console** link that opens the request. Requests for access-plan exceptions (more budget, a better model, app access) are not included; see [Self-service](../self-service/admin-guide#requests).
+
+| Setting | Default | Options |
+|---------|---------|---------|
+| **Send when** | Someone asks for a change | Also, or instead: **An admin approves a request**, **An admin rejects a request** |
+| **Also email the person who asked when their request is decided** | Off | On: they get one email when their request is approved, rejected or can't be applied |
+
+What is sent:
+
+- **Only requests that wait for approval.** A change made directly by someone allowed to make it sends nothing.
+- **One message per request, never a summary.** Each new request is its own message, even when many arrive at once.
+- **What changed, in plain words**: the settings sections (for example **Security Guardrails: 2 settings**), model names added or removed, and a key's name and new expiry date. Setting values, secrets, keys and the request's comments are never included.
+- **Rejection reasons** are not sent to channels (Slack, webhooks, team email), because they are free text. Admins read them in the console from the link. The person who asked sees the reason in their own email.
+- **Platform provider requests** are sent only by rules that cover **All apps**, because a provider serves many apps.
+- **Only new events.** A rule sends what happens after it is turned on. A channel added later, or the requester email turned on later, gets only newer requests. Nothing older than 24 hours is sent.
+- **Removing the setup stops it.** Turning the rule off, deleting it, removing a channel or an app from its scope also stops messages that were still waiting to be sent.
+
+The requester email is sent to the address on the request, never to anyone else. It is not sent when the request could not be applied because the person lost access, or when the person is suspended from self-service.
+
+Messages usually arrive within 2 minutes. Times are in UTC.
+
 ## Choose which apps a rule covers
 
 Rules that watch apps have three scope options:
@@ -277,6 +300,64 @@ A webhook channel receives a JSON `POST`. Slack channels get a formatted Slack m
 
 The request also has the headers `X-Quilr-Event-Id` and `X-Quilr-Delivery-Id`.
 
+### Change request payload
+
+A **Self-service settings changes** rule sends one `POST` per request event. The fields that are always there are the same as above; `kind` is the request event.
+
+```json
+{
+  "schema_version": "1",
+  "event_id": "evt_6e1d0b3a9c2f4a71",
+  "delivery_id": "dlv_0f3a92c4d1b8e675",
+  "type": "change_request",
+  "kind": "submitted",
+  "severity": "info",
+  "tenant_id": "acme",
+  "rules": [{ "id": "rul_7c41", "name": "Settings change requests" }],
+  "subject": {
+    "request_id": "c3f1b2a4e5d6",
+    "requester_email": "ravi@example.com",
+    "app_id": "9f2c...",
+    "app_name": "support-bot"
+  },
+  "text": "ravi@example.com asked to change support-bot: Update configuration. It is waiting for review.\n\nChanges:\n• Security Guardrails: 2 settings",
+  "data": {
+    "event": "submitted",
+    "audience": "admin",
+    "sequence": 1,
+    "request_id": "c3f1b2a4e5d6",
+    "target_type": "app",
+    "app_id": "9f2c...",
+    "app_name": "support-bot",
+    "action": "update_config",
+    "action_label": "Update configuration",
+    "requester_email": "ravi@example.com",
+    "status": "pending",
+    "requested_at": "2026-12-21T10:04:12.381Z",
+    "changes": [
+      { "label": "Security Guardrails", "change": "updated", "detail": "2 settings" }
+    ],
+    "changes_total": 1,
+    "console_url": "https://console.example.com/settings/llm-gateway/self-service/requests?tab=settings&request=c3f1b2a4e5d6"
+  },
+  "occurred_at": "2026-12-21T10:04:12.381Z"
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `kind`, `data.event` | `submitted` (a new request), `approved` or `rejected`. |
+| `data.request_id` | The request. Use it with `event_id` to drop duplicates. |
+| `data.target_type` | `app` (then `app_id` and `app_name`) or `provider` (then `provider_label`). |
+| `data.action`, `data.action_label` | What was asked, as a code and in words, for example `app_key_create` / **Add shared key**. |
+| `data.changes` | Up to 10 items: `label` (a settings section, **Models added**, **API Keys** and so on), `change` (`added`, `removed` or `updated`) and an optional `detail`. `changes_total` is the full count. |
+| `data.status` | The request's status in this event: `pending`, `approved` or `rejected`. |
+| `data.decided_at`, `data.decided_by` | On `approved` and `rejected` only. |
+| `data.sequence` | `1` for the new request, `2` for its decision, so a receiver can order the two. |
+| `data.console_url` | Opens the request in the console. Present when your deployment has a console address set. |
+
+Delivery is at least once: if a send is retried, the receiver can get the same `event_id` twice. A request and its decision have different `event_id` values.
+
 A summary has `"subject": { "digest": true, "count": 12 }`. Its `data` has `count`, `app_ids`, and `subjects`: up to 100 items, each with its `title`, `kind` and the item's own `details` (the same fields a single alert's `data` has).
 
 ### Verify the signature
@@ -371,6 +452,7 @@ Users whose access covers only some apps cannot open Alerts.
 | Apps per rule | 500 |
 | Tags per rule | 20 |
 | Email recipients per channel | 50 |
+| Change request events read per organization per day | 50,000 |
 
 ## Related
 
