@@ -83,13 +83,21 @@ If you add one budget for the access group and another for each department, ever
 
 ### Already have separate budgets? {#combine-budgets}
 
-A budget row shows when its people are also counted by another budget, and what was counted twice in the last 30 days. To fix it:
+When people are in the groups of several separate budgets, the list says so: "Some usage counts toward more than one budget: $1,240 in the last 30 days". A row says who, for example "70 of 112 people are also in Engineering's budget". This does not change what you pay your provider.
 
-1. Select **Combine into one budget** on that row and choose the department budgets. Budgets that don't fit show why, for example a different period.
-2. Leave the access group's budget out, or rank its group below the departments. The form tells you when a stronger group would take people away from a department's budget.
-3. **Save to draft**, then **Review & publish**. If you left the access group's budget out, delete it, or it still counts everyone.
+To fix it in one publish:
 
-Limits, names and usage so far stay. Only budgets with the same app, measure, period and counting can be combined, each for a different group. From scripts, use [`POST /budget-sets/_combine`](../api-reference/budgets-api#combine-budgets).
+1. Select **Combine budgets**, on a row or above the list. Budgets that don't fit show why, for example a different period.
+2. Keep only the department budgets ticked. Leave the access group's budget out. **People counted here** shows how many people each budget will count.
+3. The form says that the access group's budget will still count these people. Choose **Pause it**.
+4. **Save to draft**, then **Review & publish**.
+
+:::note What pausing and combining do
+- A paused budget still counts usage, but it never blocks and sends no alerts. People in none of the combined groups then have no limit from it. To keep a cap on them, choose **Keep it as a separate cap** instead.
+- Limits and names stay. Usage so far stays on each budget until it resets, and still counts against that group's limit.
+:::
+
+Only budgets with the same app, measure, period, counting and mode can be combined, each for a different group. From scripts, use [`POST /budget-sets/_combine`](../api-reference/budgets-api#combine-budgets).
 
 ## A per-person allowance by group {#per-person-per-group}
 

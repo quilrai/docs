@@ -94,7 +94,21 @@ Emails match case-insensitively and are stored lowercase.
 
 ## Compare groups {#overlap}
 
-`POST /smart-groups/_overlap` with `{"groups": ["finance", "legal"]}` returns how many people each pair shares, as counts only. Add `quota_ids` to see what those budgets counted twice in the last 30 days (needs `budgets:read` too). Nothing is saved. See [Combine separate budgets](./budgets-api#combine-budgets).
+`POST /smart-groups/_overlap` shows how many people groups share. It returns counts only, never emails, and saves nothing. It needs `read`.
+
+```json
+{"groups": ["finance", "legal"], "quota_ids": ["finance-monthly", "legal-monthly"]}
+```
+
+| Response field | Meaning |
+| --- | --- |
+| `groups[]` | `name`, `known`, `member_count`, `governed_members` and `stronger_groups`. |
+| `governed_members` | Members whose best-ranked group in this request is this one: the people its budget would count in a `strongest` set. `null` for an unknown group, `0` for a disabled one. |
+| `stronger_groups` | Groups in this request that take members from this one, most members first. |
+| `pairs`, `shared_members_total` | People each pair shares, and people in more than one of the groups. |
+| `spend` | With `quota_ids` (spend budgets) and the `budgets:read` scope: usage that counted toward more than one of those budgets in the last 30 days. When `null`, `spend_unavailable` says why. |
+
+Send 1 to 32 `groups` and up to 64 `quota_ids`. To fix an overlap, see [Combine separate budgets](./budgets-api#combine-budgets).
 
 ## Preview a rank change {#priority-preview}
 

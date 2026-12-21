@@ -57,8 +57,9 @@ Try every operation with your own key in the [Management API playground](/llm-ga
 | Alert destinations | Replaces the whole webhook list. Stored targets are redacted on read; send the redacted value back to keep a stored URL. |
 
 - **Preview first.** Budget, pricing and exemption writes accept `?dry_run=true` and return the policy diff, diagnostics and the impact on current usage (subjects newly over the limit, newly blocked or unblocked) without publishing. Grant and alert-destination writes do not support `dry_run`.
-- **Versions.** Read a budget or grant to get its ETag, then send it quoted in `If-Match`. Budget ETags look like `"r<revision>-<budget_id>"`, so any publish can make them stale (`412`).
-- **Creates take an `Idempotency-Key`.** Budget, batch, exemption and grant creation replay the original result for the same key.
+- **Versions.** Send the quoted ETag from your latest read in `If-Match`: `428` when a required one is missing, `412 version_conflict` when stale. A dry run may leave it out. Budget (`"b<16 hex>"`) and set (`"s<16 hex>"`) ETags change only when that budget or set changes. The policy ETag `"r<revision>"` goes stale on any publish.
+- **Retries.** Every `POST` that is not a dry run needs an `Idempotency-Key`. For 24 hours, the same key and body return the stored first response unchanged. `replayed: true` appears only when the first request published but its response was never stored; `previous_revision`, `also_counting` and `pause` are then missing. The same key with another body is `409 idempotency_conflict`; after 24 hours a retry is `409 idempotency_replay_expired` or `409 operation_expired`.
+- **From dry run to publish.** For a batch, combine or exemption, send the dry run's revision as `If-Match: "r<revision>"`. A `412` means the policy changed since, so run the dry run again. Any write that publishes a policy revision can answer `409 policy_conflict` when another publish lands at the same moment.
 - **API-managed vs hand-written.** Budgets created here go into an API-managed policy. Budgets written in the console or the policy editor can have their limit, label, mode, alerts and adjustments changed, but cannot be deleted. Their Smart group can be changed only in [simple cases](#change-group); any other scope change is `409 budget_not_api_managed`. The same applies to exemptions (`409 exemption_not_api_managed`).
 - **Lifetime budgets need `one_time`.** A budget with `window: {"kind": "lifetime"}` never resets, so creating one requires `"one_time": true` (`422 lifetime_requires_one_time`, also on a dry run). `one_time` on any other window, or a value that is not a boolean, is `422 invalid_quota_one_time`. Budget records include `one_time: true` only when it is set. Rate limits do not take lifetime windows; use a budget.
 - **Removing a budget revokes its grants.** Any publish that removes a budget id revokes that budget's active and scheduled grants, each with a `grant.revoked` event: deleting a budget, a budget set or one of its groups here, editing the policy in the console, restoring an older revision or changing rate limits. API deletes list the revoked ids in `grants_revoked`. A budget created again with the same `id`, or brought back by a restore, starts without the old grants. A budget that moves to another policy or is paused keeps its id, so its grants stay.
@@ -66,6 +67,26 @@ Try every operation with your own key in the [Management API playground](/llm-ga
 - **Grouping names.** `per` takes the same short names as rate limits (`user`, `app`, `smart_group`, `model`, `provider`, ...) or the full field names (`user.email`, `application.group_key`, ...). `application.name` is accepted as another name for `app`. Budgets store and return the full names.
 - **New exemptions.** `POST /budget-exemptions` returns the new entry as `exemption` and its `exemption_id` in `ids`.
 - **Events.** `GET /budget-events` types are past tense: `grant.created`, `grant.updated`, `grant.revoked`, `grant.superseded`, `budget.created`, `budget.updated`, `budget.deleted`, `budget.batch_applied`, `exemption.created`, `exemption.deleted`, `token_rate.updated`, `token_rate.deleted` and `unpriced_models.updated`. Filter with `type`.
+
+### Write rules per endpoint {#write-rules}
+
+| Endpoint | `If-Match` | `Idempotency-Key` | `dry_run` | Which budgets |
+| --- | --- | --- | --- | --- |
+| `POST /budgets`, `POST /budget-sets` | - | Required | Yes | Creates API-managed budgets |
+| `PATCH /budgets/{id}` | Budget, required | - | Yes | Any; [scope changes are limited](#change-group) |
+| `DELETE /budgets/{id}` | Budget, required | - | Yes | API-managed |
+| `POST /budgets/_batch` | Policy, optional; `if_match` per op | Required | Yes | As each op; can't change a console budget's group |
+| `POST /budget-sets/_combine` | Policy, optional | Required | Yes | Console or API-managed, not mixed |
+| `PATCH /budget-sets/{id}` | Set, required | - | Yes | Any set |
+| `DELETE /budget-sets/{id}` | Set, required | - | Yes | API-managed |
+| `POST /budget-sets/{id}/groups` | Set; required on console sets, else optional | Required | Yes | API-managed or [simple console sets](#change-group) |
+| `DELETE /budget-sets/{id}/groups/{group}` | Set, required | - | Yes | API-managed or simple console sets |
+| `POST /budget-exemptions` | Policy, optional | Required | Yes | Creates API-managed exemptions |
+| `DELETE /budget-exemptions/{id}` | Policy, optional | - | Yes | API-managed exemptions |
+| `PATCH /budget-pricing`, `PUT` and `DELETE` on its rates | Policy, optional | - | Yes | - |
+| `POST /budgets/{id}/grants`, `/_bulk` | - | Required | No | Budgets with `adjustments` |
+| `PATCH` and `DELETE /budget-grants/{id}` | Grant, required | - | No | - |
+| `PUT /budget-alert-destinations` | Its own ETag, optional | - | No | - |
 
 ## Group budget sets {#group-budget-sets}
 
@@ -82,9 +103,9 @@ The best-ranked group is, among the person's groups in the set, the one with the
 | --- | --- |
 | [`GET /budget-sets`](#List_budget_sets), [`GET /budget-sets/{set_id}`](#Read_a_budget_set) | Every set, including per-group budgets written before sets existed. |
 | [`POST /budget-sets`](#Create_a_budget_set) | `label`, `metric`, `limit`, `window` and `groups` are required; optional `id` (default `set_<12 hex>`), `per`, `mode`, `alerts`, `adjustments`, `kind`, `applies_to.apps` and `resolve` (default `strongest`). `groups` lists 1 to 32 group names, or `{group, limit}` to give one group its own limit. Creates one budget per group, labelled `<label> · <group>`. Returns `201` with `set`, `budgets`, `revision` and `etag`. |
-| `POST /budget-sets/_combine` | `{budget_ids, resolve?, label?, id?}`: makes one set of 2 to 64 existing budgets. See [Combine separate budgets](#combine-budgets). |
-| [`PATCH /budget-sets/{set_id}`](#Switch_budget_set_resolution) | `{"resolve": "strongest" \| "strictest"}` only. Works on every set, including console-written ones. Counters are kept. |
-| [`POST /budget-sets/{set_id}/groups`](#Add_a_group_to_a_budget_set) | `{group, limit?}`: copies the first group's budgets (every window) for the new group; `limit` defaults to the first group's. |
+| `POST /budget-sets/_combine` | `{budget_ids, resolve?, label?, id?, pause_budget_ids?}`: makes one set of 2 to 64 existing budgets. See [Combine separate budgets](#combine-budgets). |
+| [`PATCH /budget-sets/{set_id}`](#Switch_budget_set_resolution) | `{"resolve": "strongest" \| "strictest", acknowledgements?}`. Works on every set, including console-written ones. Counters are kept. |
+| [`POST /budget-sets/{set_id}/groups`](#Add_a_group_to_a_budget_set) | `{group, limit?, acknowledgements?}`: copies the first group's budgets (every window) for the new group; `limit` defaults to the first group's, but is required on a console-made set whose groups have different limits (`422 limit_required`). |
 | [`DELETE /budget-sets/{set_id}/groups/{group}`](#Remove_a_group_from_a_budget_set) | Removes that group's budgets. URL-encode the name (`virtual%3Asales`). Removing the last group deletes the set. |
 | [`DELETE /budget-sets/{set_id}`](#Delete_a_budget_set) | Deletes every budget in the set. |
 
@@ -106,13 +127,32 @@ Separate budgets on overlapping groups each count the same request. `POST /budge
 curl -X POST "$API/budget-sets/_combine?dry_run=true" \
   -H "Authorization: Bearer $MANAGEMENT_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"budget_ids": ["finance-monthly", "legal-monthly"], "resolve": "strongest"}'
+  -d '{"budget_ids": ["finance-monthly", "legal-monthly"], "resolve": "strongest",
+       "pause_budget_ids": ["copilot-users-monthly"]}'
 ```
 
-- **What stays:** budget ids, limits, usage and grants. Names stay too unless you send `label`, which renames them `<label> · <group>`.
-- **What can be combined:** budgets with the same apps, metric, grouping, windows and mode, each for one different Smart group. Otherwise the call answers `409 budgets_not_combinable`, with every problem in `reasons` (`budget_id`, `code`, `message`).
-- **Who pays under `strongest`:** the person's best-ranked group. Check ranks first: an access group ranked above the departments takes everyone's usage.
-- **See the overlap first:** `POST /smart-groups/_overlap` with `{"groups": [...], "quota_ids": [...]}` returns how many people the groups share and what the budgets counted twice in the last 30 days. It returns counts only. It needs `read`; the amounts also need `budgets:read`.
+- **What stays:** budget ids, limits, grants and usage so far, which counts against that group's limit until the reset. Names stay too unless you send `label`, which renames them `<label> · <group>`.
+- **What still counts:** `also_counting` in the response lists active budgets outside the set that can count the same requests: `budget_id`, `label`, `groups`, `whole_app` (limited to no group) and `conditional` (counts only some of the requests).
+- **Pause them in the same revision:** list up to 64 budgets outside the set in `pause_budget_ids`. A paused budget still counts usage but never blocks and sends no alerts, so people in none of the combined groups have no limit from it. `pause` in the response lists what was paused, own-limit exceptions included.
+- **Who pays under `strongest`:** the person's best-ranked group. An access group ranked above the departments takes everyone's usage. [Compare the groups](./smart-groups-api#overlap) first.
+
+Budgets that can't be combined answer `409 budgets_not_combinable`, with every problem in `reasons` (`budget_id`, `code`, `message`). `budget_id` is `null` when the problem is the whole request.
+
+| `code` | Problem |
+| --- | --- |
+| `different_metric`, `different_group_by`, `different_window`, `different_mode`, `different_scope`, `different_expiry` | The budgets must match in all of these. |
+| `not_one_group`, `only_one_group`, `too_many_groups`, `duplicate_group_window` | Each budget needs exactly one Smart group, with 2 to 32 groups in all and one budget per group and window. |
+| `already_in_set`, `partial_group_budget` | The budget is in another set, or is one part of a per-group budget whose other parts are not listed. |
+| `own_limit_exception`, `exception_spans_budgets` | An own-limit exception was listed without its budget, or covers budgets of different groups. |
+| `mixed_ownership`, `managed_by_controls` | Console and API-managed budgets were mixed, or the entry is a rate limit managed through this API. |
+| `partly_exempt` | An exemption covers only some of the budgets (see below). |
+| `pause_in_set`, `pause_in_other_set` | A budget to pause is also being combined, or belongs to another `strongest` set. |
+
+### Exemptions that cover part of a set {#partly-exempt}
+
+In a `strongest` set, a person exempt from their group's budget does not fall back to another group's. If an exemption covers only some of the set's budgets, that person can end up with no limit. Make it cover all of them or none.
+
+Switching a set to `strongest` or adding a group is then refused with `409 partly_exempt` and `reasons`. To save anyway, send `"acknowledgements": ["partly_exempt"]`; the response then has a `partly_exempt` entry in `warnings`. `_combine` has no such override. A set that was already partly exempt only gets the warning.
 
 ### Change the group of a console budget {#change-group}
 
@@ -127,7 +167,7 @@ curl -X PATCH "$API/budgets/$BUDGET_ID" \
 ```
 
 - Send `applies_to` alone, with `apps` exactly as the budget has them now. Only the group can change.
-- `If-Match` is required, also when adding a group.
+- `If-Match` is required, also when adding a group. A batch can't change the group of a console budget.
 - The budget keeps its name and its usage so far, so the new group starts with what the old one used. Change `label` separately.
 - Removing a group deletes its budget and revokes its grants. The last group of a console set can't be removed.
 - Anything else is refused with a `reason`, for example extra conditions (`condition_not_simple`), several periods or budgets in one rule (`several_budgets_in_rule`), own-limit exceptions (`own_limit`) or active grants (`live_grants`). Nothing is changed.
@@ -138,8 +178,8 @@ curl -X PATCH "$API/budgets/$BUDGET_ID" \
 
 - **Who can edit a set.** `managed_by: "management_api"` means the set was created through this API: it is editable only here, and the console shows it read-only with **Managed by API**. `managed_by: "console"` sets were written in the console; this API can read them, switch `resolve` and, for simple sets, [add or remove groups](#change-group). Deleting one answers `409 budget_set_not_api_managed`.
 - **Budgets from before sets.** Per-group budgets created in the console before sets existed are listed with `inferred: true` and `resolve: strictest`, which is how they always behaved. Nothing changes until you switch one with `PATCH`.
-- **Writes.** Every write accepts `?dry_run=true` and `message`, and publishes one policy revision. `PATCH`, `DELETE` and removing a group need `If-Match` with the set's `etag` (`"s<16 hex>"`; `428` / `412 version_conflict`); it is optional when adding a group. `POST` calls take an `Idempotency-Key`; a retry after the publish landed returns the original result with `replayed: true`. A dry run lists sets whose resolution or groups change under `not_simulated.group_sets_changed`, because usage per bucket cannot show which people a switch would newly block.
-- **Who is governed.** `GET /budget-subjects/user/{email}` marks each set budget with `group_set: {id, resolve, inferred, group, governing_group, governs}`. `governs: false` means the budget does not apply to that person under `strongest`; `"conditional"` (with `possible_groups`) means it depends on the app, so pass `?app=` for a definite answer.
+- **Writes.** Every write accepts `message` and publishes one policy revision. See the [write rules](#write-rules). A dry run lists sets whose resolution or groups change under `not_simulated.group_sets_changed`, because usage per bucket cannot show which people a switch would newly block.
+- **Who is governed.** `GET /budget-subjects/user/{email}` marks each set budget with `group_set: {id, resolve, inferred, group, governing_group, governs}`. `governs: false` means the budget does not apply to that person under `strongest`; `"conditional"` (with `possible_groups`) means it depends on the app, so pass `?app=` for a definite answer. `GET /budget-subjects` and `GET /budget-forecast` rows carry the same `group_set`. Usage left on a budget with `governs: false` is never the subject's `tightest`, and is not in the forecast.
 - **At the limit.** A `429 quota_exceeded` from a set budget names it in `quota` and `blocked_by[]` with `group_set: {id, group, resolve}`, where `group` is the governing group under `strongest`. A person's own usage view lists only the budgets that govern them.
 
 | Status | Code | When |
@@ -148,7 +188,10 @@ curl -X PATCH "$API/budgets/$BUDGET_ID" \
 | `404` | `budget_set_not_found`, `budget_set_group_not_found` | No such set, or the group is not in it. |
 | `409` | `budget_set_exists`, `budget_set_group_exists` | The set id or the group is already taken. |
 | `409` | `budget_in_group_set` | `PATCH /budgets/{id}` tried to change the smart-group scope of a budget that belongs to a set. Add or remove the group through the set instead. |
+| `409` | `budgets_not_combinable` | The budgets can't form one set; see [`reasons`](#combine-budgets). |
+| `409` | `partly_exempt` | [An exemption covers only part of the set](#partly-exempt). |
 | `409` | `budget_set_not_api_managed` | The set was written in the console and this change can't be made here; `reason` says why. Edit it in the console (switching `resolve` still works here). |
+| `422` | `limit_required` | The console-made set has different limits per group; send the new group's `limit`. |
 
 Publishing also checks that every budget of a set shares `resolve`, metric and grouping (`quota_group_set_mismatch`), that each group has one budget per window (`quota_group_set_duplicate_group`) and that a set has at most 32 groups (`quota_group_set_exceeds_cap`).
 
