@@ -10,6 +10,15 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## Red Teaming pages offer only what your role can do, and ML monitoring keeps its own permissions (2026-12-21)
+
+- Opening a schedule from the **Next 7 days** overview opens its edit form only for roles that can run scans. Other roles see the schedule's details instead
+- **Start a red-teaming run** in the command palette shows only to roles that can run scans
+- **Run** and **Review** need **View** in the pages too, so a role without **View** is no longer shown links to Red Teaming pages it cannot open
+- In a run report, **Remediate & verify** shows only to roles that can run scans. Other roles can still read the suggested fixes with **Explore remediation**
+- Empty pages no longer ask a role to do something it cannot. For example, a role that cannot start Drift & Bias runs reads that runs appear once someone starts one
+- Drift & Bias ML monitoring still uses the detection-model permissions, not the Red Teaming ones. Seeing ML models needs detection-model read. Checking models, changing their settings and editing ML alert rules need detection-model create. Without read, the ML models tab and the ML parts of Overview, Baselines and Alerts are hidden
+
 ## Save an agent's connection as a profile, and fill it in from a curl command (2026-12-17)
 
 - On the agent step, the HTTP and WebSocket forms have a **Saved profile** picker. A profile holds the endpoint URL, method, headers, request body, reply mapping and timeout, so you set up an agent once and reuse it
