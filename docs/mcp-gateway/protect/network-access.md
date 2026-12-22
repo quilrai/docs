@@ -3,12 +3,12 @@ sidebar_position: 13
 sidebar_label: "Network access"
 sidebar_custom_props:
   icon: Globe
-description: "Restrict MCP servers to approved source IP addresses and CIDR ranges, for the whole organization or one server."
+description: "Restrict MCP servers to approved source IP addresses and CIDR ranges, and see what the gateway blocks automatically."
 ---
 
 # Network access
 
-Updated on 4 December 2026.
+Updated on 22 December 2026.
 
 Limit which networks can reach your MCP servers. When a restriction is on, the gateway answers only requests that come from the IP addresses and CIDR ranges you list, for example your corporate egress, VPN or ZPA ranges. A request from anywhere else is refused before it reaches the MCP server, even when it carries a valid token.
 
@@ -48,7 +48,11 @@ Go to **Settings > AI Gateway > MCP Gateway**, click **Configure** on the server
 | **Use this server's own list** | Only the networks listed for this server can reach it, whatever the organization list says. |
 | **No restriction for this server** | The server is reachable from any network, even when the organization restricts access. |
 
-A server with its own list is also left out of OneMCP for callers that list excludes. A server with no restriction is still reached through OneMCP only from the organization's networks, because OneMCP itself follows the organization list.
+The same rule applies when people reach the server through OneMCP:
+
+- From a network on the organization list, OneMCP shows every server except those whose own list excludes that network.
+- From any other network, OneMCP shows only the servers with **No restriction for this server** and those whose own list includes that network. If there are none, OneMCP returns `403`.
+- OneMCP's built-in memory and helper tools always need a network on the organization list.
 
 ## Entry format
 
@@ -57,9 +61,22 @@ A server with its own list is also left out of OneMCP for callers that list excl
 - A range that allows every address (`0.0.0.0/0` or `::/0`) is not accepted. Turn the restriction off instead.
 - Saved entries are shown in standard form: a single address becomes `/32` (IPv4) or `/128` (IPv6).
 
+## Blocked automatically
+
+You do not need to set anything up for these protections. They are separate from your own lists.
+
+| Protection | Applies to | What the caller sees |
+|---|---|---|
+| Known bad networks: Tor exit addresses and networks on the Spamhaus DROP list | Every request to the gateway, including MCP calls | `403` with the code `network_blocked` |
+| Request limits | Log export, log and administration APIs. MCP tool calls are not counted. | `429` with the code `api_rate_limited` and a `Retry-After` header |
+
+If a script gets a `429`, wait the number of seconds in `Retry-After`, then try again.
+
+On a self-hosted gateway, your operator can change or turn off these protections.
+
 ## See refused requests
 
-Each refused request is recorded with the source IP, the server, the time and, when it is already known, the user. The reason is `ip_not_allowed`. Administrators also see every change to a list, with the previous and the new entries, in the audit log.
+Each request refused by one of your lists is recorded with the source IP, the server, the time and, when it is already known, the user. The reason is `ip_not_allowed`. Administrators also see every change to a list, with the previous and the new entries, in the audit log.
 
 ## If the list cannot be checked
 

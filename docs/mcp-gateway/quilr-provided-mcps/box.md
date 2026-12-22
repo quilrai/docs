@@ -9,7 +9,7 @@ aliases: [Box, Box MCP, Box folder rules, X-Box-Folder-Rules]
 
 # Box (folder rules)
 
-Updated on 8 December 2026.
+Updated on 22 December 2026.
 
 <div className="mcp-product-hero compact"><span className="mcp-product-kicker">CONTENT ACCESS</span><h2>Box for AI apps, limited to the folders you choose.</h2><p>Ten tools for search, reading, Box AI, uploads and folders, with folder rules per Smart Group.</p></div>
 
@@ -207,6 +207,7 @@ The new rules apply to the next call. Nobody needs to reconnect.
 | Every tool says the folder rules are invalid | `X-Box-Folder-Rules` is not valid JSON | Clear the value and paste the rules again. All tools stay blocked until it is fixed. |
 | Calls are refused after a rules change | `X-Quilr-Gateway-Key` was removed or changed | Enter the gateway key from Quilr support and save again. |
 | `smart_groups_received` is `false` | **Forward user claims** is off or not saved | Turn it on and click **Save settings**. |
+| A call was blocked and you need to know which rule did it | A folder rule matched | Open the call in the server's **Inspect > Logs**. The banner names the item and the rule. See [See why a call was blocked](../monitor/analytics-and-insights#see-why-a-call-was-blocked). |
 | A group rule doesn't apply | The group name doesn't match, or the person isn't in the group | Check the name in **Smart Groups**. |
 | Folders shared with someone are missing, even outside denied folders | No folder-path app, so `shared_content_check` is `hidden_when_unverified` | Set up the [folder-path app](#6-add-the-folder-path-app). |
 | `shared_content_check` is `path_app_wrong_enterprise` | The `enterprise_id` in `X-Box-Folder-Path-App` is wrong | Copy the Enterprise ID again from the app's **General Settings** and save the header. |

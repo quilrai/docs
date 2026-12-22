@@ -10,7 +10,7 @@ aliases: [MCP analytics, MCP insights, overall analytics, tool usage, MCP reliab
 
 # Analytics and insights
 
-Updated on 3 November 2026.
+Updated on 22 December 2026.
 
 **MCP Gateway Insights** shows how AI clients use your servers, what they touch, and why calls fail. Open **Settings > AI Gateway > MCP Gateway**, then select **Overall analytics**.
 
@@ -83,6 +83,12 @@ See [Tool lists](../protect/tool-lists) and [Token saving](../protect/token-savi
 **Overall analytics** opens Insights. For one server's call log, return to its card and select **Inspect > Logs**. The operational **Activity** view contains **Tool calls**, **Interactions**, and **Findings**. Select a call for its details.
 
 Use the server card's **Configure** actions to change settings. The Insights tabs are for investigation; viewing a recommendation does not approve a tool, apply an input alias, or change policy.
+
+### See why a call was blocked
+
+Open the call and read **What happened, step by step** on the **Overview** tab. It lists each stage in order, such as sign-in and access, policy, the data checks and the MCP server, and shows which one stopped the call. Later stages read **Not reached**.
+
+Some servers also report their own decisions. With [Box (folder rules)](../quilr-provided-mcps/box), a blocked call shows **Blocked by Box folder rules** with the item, the reason and the name of the rule. The same decisions are listed on the **Policy & findings** tab, under **MCP server decisions**.
 
 ## Related
 
