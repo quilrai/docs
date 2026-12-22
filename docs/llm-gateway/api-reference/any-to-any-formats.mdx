@@ -75,7 +75,9 @@ See the [Inference API reference](./inference-api) for the full list of paths an
 
 When a provider stores a response, Quilr remembers which connection served it, including after failover. For example, if a request to `POST /v1/responses` runs on your `azure-west` connection, you can call `GET /openai_responses/v1/responses/resp_123` with the same app credentials. Quilr uses `azure-west` automatically while the mapping is available. Changes to routing weights do not move the response.
 
-- The mapping lasts up to one hour by default. Provider retention is separate. If the mapping is unavailable and several connections could own the ID, the gateway returns `400 response_provider_required`. Retry with `X-Provider-Label: azure-west` if that connection created the response.
+- By default, Quilr remembers the serving connection for up to seven days. Reading a response does not extend that period. The provider decides how long it keeps the actual response.
+- Self-hosted deployments can set `LLMGATEWAY_RESPONSE_OWNERSHIP_TTL_SECONDS` (60 to 604800 seconds). This setting applies only to stored response IDs. Conversation routing, including weighted and content-based routing, keeps its existing timeout.
+- If the mapping is unavailable and several connections could own the ID, the gateway returns `400 response_provider_required`. Retry with `X-Provider-Label: azure-west` if that connection created the response.
 - If a selector conflicts with a remembered owner or the original connection has changed, the gateway can return `409 response_provider_conflict`. Check the connection configuration before retrying.
 - Provider permissions and operation support still apply. Translated responses are stateless. Send the conversation history on the next turn.
 
