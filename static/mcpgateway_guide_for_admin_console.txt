@@ -126,7 +126,10 @@ TASK -> WHERE
 - API MCP rules after creation -> Configure > API (base URL, connection route, spec, rules)
 - Direct-connection tokens -> Configure > API tokens (not on OAuth servers; e.g. QuilrAI Web Search) >
   "Create a token": Token name + Agent (Add agent registers a custom one) > Create token; Tokens table with Revoke.
-  Clients send the token in Authorization plus their own mcpuser email header
+  Clients send the token in Authorization plus their own mcpuser email header (an AI agent can leave
+  mcpuser out; the call then runs as the token's agent)
+- Allowed source IPs -> Network access (Restrict MCP access by source IP, Allowed networks); one server ->
+  Configure > Network access
 - Which clients may connect -> Allowed Agents (matched by User-Agent keyword; open an agent to pick servers; Add agent)
 - OneMCP settings -> OneMCP endpoint (dialog "OneMCP") > Dynamic tool calling (User preference / Always on /
   Always off); Memories > "Memories enabled" switch (OneMCP and workflow agents)
@@ -136,7 +139,8 @@ TASK -> WHERE
 - Who is connected (per user per MCP) -> "..." > Connections (Users, MCPs, Connected, Tool calls; "MCP users" table)
 - Rejected requests -> workspace Health: REJECTED REQUESTS, ACCESS DENIED, AUTH CHALLENGES, TOKEN-AUTH REQUESTS,
   OAUTH REFRESHES, UPSTREAM SERVER ERRORS; Rejection reasons, Upstream server errors, Recent rejections (gateway-wide)
-- One server's logs -> card Inspect > Logs
+- One server's logs -> card Inspect > Logs. Why a call was blocked -> open the call > Overview >
+  What happened, step by step
 - Server inventory/usage -> card Open in Inventory, or sidebar Inventory (filter asset type MCP server)
 
 POLICY ENGINE (MCP)
