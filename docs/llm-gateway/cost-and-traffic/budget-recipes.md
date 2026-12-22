@@ -16,8 +16,9 @@ Set these up in **Govern > Policy Engine > LLM Gateway > Controls > Budgets & Us
 |---|---|
 | The same monthly allowance for everyone | [**Each person**](#per-person) |
 | A pool for each team, sized per team | [**Each group gets its own pool**](#group-pool) |
-| A pool for each department in an app, when people are also in an access group | [**Each group in an app**](#departments-and-access-group) |
-| A per-person allowance that depends on the person's group | [**Each person in a group**, or a group budget set](#per-person-per-group) |
+| A pool for each department in an app, when people are also in an access group | [**Department budgets for one app**](#departments-and-access-group) |
+| To stop separate budgets counting the same people twice | [**Combine budgets**](#combine-budgets) |
+| A per-person allowance that depends on the person's group | [**Each person in a group**](#per-person-per-group) |
 | A cap on one app, and per person inside it | [**A specific app** + **Each person in an app**](#per-app) |
 | Per group, per app | [**Each group in an app** and related shapes](#per-group-per-app) |
 | A temporary raise or cut for one person | [A grant](#grant) |
@@ -63,7 +64,7 @@ Requests without a user email are not counted by a per-person budget. To cap the
 2. Enter the limit most groups should get. To give groups different amounts, choose **Set for each group** and change them. Each group gets its own budget row.
 3. Choose what happens for a person in several of these groups:
    - **Their strongest group's budget applies (by rank)**: only the person's best-ranked group's pool is charged.
-   - **Every group's budget applies (strictest wins)**: every pool they belong to is charged.
+   - **Every group's budget applies (usage counts in each)**: every pool they belong to is charged.
 
 ![Each group gets its own pool, with the choice for people in several groups](/img/llm-gateway/ui/budget-group-pool.png)
 
@@ -71,57 +72,92 @@ Group order is the **Rank** in the **Groups** section (lower wins). See [Budgets
 
 ## A pool for each department, when people are also in an access group {#departments-and-access-group}
 
-**Finance $10,000 and Legal $5,000 a month on Support Copilot. Everyone who uses it is also in a "Support Copilot users" group.**
+**Finance $10,000 and Legal $5,000 a month on Support Copilot. Everyone who uses it is also in a "Support Copilot Users" group.**
 
-1. Choose **Department budgets for one app**. Pick **Support Copilot** and the departments. Leave the access group out: it only says who may use the app. If a group you pick takes people from the others, the form says so and offers **Remove it**.
-2. Enter each department's limit. A person in two departments is charged to one: their strongest group's budget applies, by rank.
-3. To cap the app as a whole, add a second budget with **A specific app**. Leave this out if you only want department limits.
+1. Under **Common setups**, choose **Department budgets for one app**. Pick **Support Copilot**, then **Finance** and **Legal**.
+2. Leave **Support Copilot Users** out. That group only says who may use the app. If you pick it, the form warns that it takes people from the departments and offers **Leave Support Copilot Users out**.
 
-:::warning Separate budgets add up
-If you add one budget for the access group and another for each department, every request is charged to both. Changing a group's **Rank** does not stop that: rank only chooses between groups inside the same budget. A budget also counts nothing if its group name does not match a group in **Groups**.
+   ![The form warns that Support Copilot Users takes people from Finance and Legal](/img/llm-gateway/ui/budget-departments-access-group-warning.png)
+
+3. Enter each department's limit, then **Save to draft** and **Review & publish**. Someone in both departments counts only in their strongest group's budget, by **Rank**.
+
+   ![Finance at $10,000 and Legal at $5,000, with how many people each limit counts](/img/llm-gateway/ui/budget-departments-form.png)
+
+To cap the whole app as well, add a second budget with **A specific app**. Both then apply.
+
+Already made a separate budget for each group? [Combine them](#combine-budgets) instead of starting again.
+
+## Combine separate budgets {#combine-budgets}
+
+Budgets you add one at a time do not know about each other. If Dana is in Finance and in Support Copilot Users, and each group has its own budget, every request Dana sends counts in both, and either one can block Dana. **Combine budgets** joins them into one budget with a limit for each group, so each person counts in only one.
+
+```mermaid
+flowchart LR
+    subgraph before["Separate budgets"]
+      D1["Dana spends $10"] --> A1["Support Copilot Users: +$10"]
+      D1 --> F1["Finance: +$10"]
+    end
+    subgraph after["Finance and Legal combined, access budget paused"]
+      D2["Dana spends $10"] --> F2["Finance: +$10<br/>can block"]
+      D2 -.-> A2["Support Copilot Users: +$10<br/>paused, never blocks"]
+    end
+```
+
+Double counting changes budget totals and who gets blocked. It does not change what you pay your provider.
+
+### When to combine {#when-to-combine}
+
+| Your situation | What to do |
+|---|---|
+| Separate Finance and Legal budgets, and some people are in both | **Combine them.** Each person counts in their strongest group |
+| Finance and Legal budgets, plus one for a group that only gives access to the app | **Combine Finance and Legal only.** Then pause the access group's budget, or keep it as a separate cap |
+| A separate $50 per-person budget for Employees and $500 for Executives | **Combine them**, with Executives ranked stronger. Executives then get $500 |
+| You are starting fresh | No need. Use [**Department budgets for one app**](#departments-and-access-group) or [**Each group gets its own pool**](#group-pool) |
+| You also want a cap on the whole app | Don't combine it. Keep a separate **A specific app** budget |
+| You want every budget to apply, so the first to run out blocks | Don't combine. Separate budgets already do this |
+| Nobody is in more than one of the groups | No need. Nothing is counted twice |
+
+You can combine budgets only when each covers one different Smart group, and they have the same apps, measure, period, mode and way of counting (all shared, or all per person). A monthly and a daily budget, or a shared and a per-person budget, stay separate and both apply. The form says why a budget does not fit.
+
+### Example: Finance, Legal and an access group {#combine-example}
+
+Three budgets were added one by one for Support Copilot: **Support Copilot access** $15,000, **Finance monthly** $10,000 and **Legal monthly** $5,000. The list shows who is in more than one, and how much was counted twice.
+
+![Three separate budgets. All 40 people in Finance and all 25 in Legal are also in the Support Copilot Users budget](/img/llm-gateway/ui/budget-combine-before.png)
+
+1. Select **Combine budgets**, above the list or on one of the budgets. Enter a **Budget name**; each limit is renamed to it plus the group, for example "Department budget · Finance". Clear the name to keep the current ones.
+2. Untick **Support Copilot access**. Keep **Finance monthly** and **Legal monthly** ticked.
+3. Keep **Their strongest group's budget applies (by rank)**. **People counted here** shows the result: three people are in both departments, so they count in Finance and Legal counts 22 of its 25. If that is right, choose **Keep Finance in**. If not, change the **Rank** in **Groups** first.
+4. Choose what happens to **Support Copilot access**, which still counts the same people:
+   - **Pause it** if you only want the department limits. It keeps counting but never blocks and sends no alerts.
+   - **Keep it as a separate cap** if you also want a limit across everyone with access.
+
+   ![Combine budgets with Finance and Legal ticked and the access group's budget paused](/img/llm-gateway/ui/budget-combine-form.png)
+
+5. **Save to draft**, then **Review & publish**. The review shows how many people each budget counts today and from publish, and who is left without a limit.
+
+   ![Review: Legal goes from 25 people to 22, and 50 people are in none of these groups](/img/llm-gateway/ui/budget-combine-review.png)
+
+The list now shows one budget with a limit for each department. The **Edited** tags go away once you publish:
+
+![Department budget with Finance and Legal limits, and Support Copilot access paused](/img/llm-gateway/ui/budget-combine-after.png)
+
+:::warning Check who has no limit
+In this example, 50 people have access but are in neither department. Once the access budget is paused, none of these budgets limits them. Keep it as a separate cap, or give their group a budget too.
 :::
 
-### Already have separate budgets? {#combine-budgets}
+**What stays the same:** each limit, and the usage so far. Someone's earlier usage stays where it was counted until the budget resets, so totals can still look doubled until then.
 
-When people are in the groups of several separate budgets, the list says so: "Some usage counts toward more than one budget, which added $1,240 to budget totals in the last 30 days". A row says who, for example "70 of 112 people are also in Engineering's budget". This does not change what you pay your provider.
-
-To fix it in one publish:
-
-1. Select **Combine budgets**, on a row or above the list. Budgets that don't fit show why, for example a different period.
-2. Keep only the department budgets ticked. Leave the access group's budget out. **People counted here** shows how many people each budget will count.
-3. The form says that the access group's budget will still count these people. Choose **Pause it**.
-4. **Save to draft**, then **Review & publish**.
-
-:::note What pausing and combining do
-- A paused budget still counts usage, but it never blocks and sends no alerts. People in none of the combined groups then have no limit from it. To keep a cap on them, choose **Keep it as a separate cap** instead.
-- Limits and names stay. Usage so far stays on each budget until it resets, and still counts against that group's limit.
-:::
-
-Only budgets with the same app, measure, period, counting and mode can be combined, each for a different group. From scripts, use [`POST /budget-sets/_combine`](../api-reference/budgets-api#combine-budgets).
+From scripts, use [`POST /budget-sets/_combine`](../api-reference/budgets-api#combine-budgets).
 
 ## A per-person allowance by group {#per-person-per-group}
 
 **Employees $50 each, Engineering $200 each, Executives $500 each, per month.**
 
 - **Same allowance for several groups:** choose **Each person in a group**, choose **All apps** (or pick apps), pick the groups and enter the amount. One budget covers everyone in those groups.
-- **Different allowance per group, no overlap:** add one **Each person in a group** budget per group. All of them apply, so someone in both Employees and Executives is stopped by the $50 budget first. Use this when each person is in only one of the groups.
-- **Different allowance per group, with overlap:** create a group budget set counted per person with the [Budgets API](../api-reference/budgets-api#group-budget-sets). With `resolve: "strongest"`, an executive who is also in Employees gets $500, provided Executives is ranked ahead of the other groups in **Groups** (the order in `groups` does not matter). The call needs the `budgets:policy` scope and publishes immediately; the console shows the set as **Managed by API**. Use the group names the [Smart groups API](../api-reference/smart-groups-api) returns; virtual groups start with `virtual:`. Add `?dry_run=true` first to see the policy change.
+- **Different allowance per group:** add one **Each person in a group** budget for each group. If someone can be in more than one of them, [combine the budgets](#combine-budgets). Otherwise all of them apply, and an executive who is also in Employees is stopped at $50. Check that Executives has the strongest **Rank** in **Groups**.
 
-```bash
-curl -X POST "$QUILR_BASE/llmgateway/management/v1/budget-sets" \
-  -H "Authorization: Bearer $QUILR_MANAGEMENT_KEY" \
-  -H "Idempotency-Key: monthly-ai-spend-v1" \
-  -H "Content-Type: application/json" \
-  -d '{
-        "label": "Monthly AI spend",
-        "metric": "spend_usd",
-        "window": {"kind": "calendar", "unit": "month"},
-        "per": ["user.email"],
-        "limit": "50",
-        "groups": ["Employees", {"group": "Engineering", "limit": "200"}, {"group": "Executives", "limit": "500"}],
-        "resolve": "strongest"
-      }'
-```
+To create the whole set in one call, use the [Budgets API](../api-reference/budgets-api#group-budget-sets).
 
 ## A cap on one app {#per-app}
 

@@ -10,6 +10,15 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Combine budgets for people in several groups (2026-12-22)
+
+- **New: Combine budgets.** Joins separate group budgets into one, so each person counts in only one. Limits and usage so far stay
+- The budgets list shows who is in more than one budget and how much usage was counted twice
+- **New recipe: Department budgets for one app**, with a different limit for each department in one form
+- **Review & publish** shows how many people each budget counts today and from publish, and who is left without a limit
+- **Budgets API:** `POST /budget-sets/_combine`. **Smart groups API:** `POST /smart-groups/_overlap`
+- Details: [When to combine budgets](../cost-and-traffic/budget-recipes#when-to-combine)
+
 ## GPT-6.3 Astra and Gemini Nano Banana 3 (2026-12-14)
 
 - **New: `gpt-6.3-astra`.** Priced from the catalog, with audio and video input on the Responses API. Inline audio is covered by attachment scanning
