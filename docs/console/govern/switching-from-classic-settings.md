@@ -116,8 +116,6 @@ This table is the reference for every page that mentions classic settings under 
 | **Disable Policy Engine** | Become live again, as currently stored | Classic settings | Kept in the revision store; not applied |
 | **Enable** again later | Kept as they are now and locked | A fresh conversion of the current settings | The fresh conversion becomes a new revision; it does not resume your last published revision |
 
-**Turning the LLM Gateway engine off and on again drops work done in the console.** Policies and budgets you wrote in the console are not in the fresh conversion. Budgets and controls made through the Management API are carried over. Turn the engine off only if you mean to go back to classic settings; to undo a change, restore an earlier version from **History** instead.
-
 On disable, the classic settings resume as they are stored at that moment, which is the activation values plus anything saved since through **Edit anyway** or the Management API. Work published in the engine is never copied back into the classic settings.
 
 ### Example

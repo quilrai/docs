@@ -49,10 +49,6 @@ App limits apply to the whole app, across all of its Quilr keys. Classic app set
 
 Open **Govern > Policy Engine > LLM Gateway > Controls > Budgets & Usage Limits**. This one panel owns budgets, rate limits and request guards; there is no separate Rate, Token & Timeout Limits control on the overview.
 
-:::warning Turning the Policy Engine off and on
-If you turn the Policy Engine off and on again, budgets made in the console are not brought back. See [What happens to classic settings](../../console/govern/switching-from-classic-settings#what-happens-to-classic-settings).
-:::
-
 Start from a recipe or use **Custom**, choose the scope and the limit, then **Save to draft**. Use **Test** before **Review & publish**. **Search limits** and the All/Budgets/Rate limits filters help find existing configurations.
 
 | Panel tab | What it covers |

@@ -339,7 +339,7 @@ POLICY ENGINE (LLM)
   above the list): tick the budgets to join, leave a broad access group out and "Pause it" > Save to draft > Review &
   publish. Paused budgets keep counting but limit no one. Combine only when people are in several groups that each
   have a budget and should count once; same apps, measure, period and mode. Not needed for new budgets: use the
-  "Department budgets for one app" recipe. Turning the Policy Engine off and on drops budgets made in the console.
+  "Department budgets for one app" recipe.
   Who also offers Agent group | Each agent in a group | Each conversation | Each agent | Each agent run (one-time allowance by default; ids from
   x-conversation-id / x-quilr-agent-id / x-quilr-agent-run-id). More options > Allow grants: Highest allowed limit,
   Longest grant, No end date allowed, Raise the limit automatically (+% each time, up to N per period, At the limit |
