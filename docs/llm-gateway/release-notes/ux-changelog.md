@@ -10,6 +10,12 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Gemini Helium (2026-12-21)
+
+- Select `gemini-helium` on a Gemini API or global Vertex AI connection for Chat Completions and native Gemini requests, including streaming.
+- Vertex AI Chat Completions accepts five `reasoning_effort` levels on Helium, from `minimal` to `xhigh`.
+- See [Gemini Helium](../apps-and-providers/provider-support#gemini-helium) for setup, access checks, PDF and video options, and pricing.
+
 ## GPT-6.3 Astra and Gemini Nano Banana 3 (2026-12-14)
 
 - **New: `gpt-6.3-astra`.** Priced from the catalog, with audio and video input on the Responses API. Inline audio is covered by attachment scanning

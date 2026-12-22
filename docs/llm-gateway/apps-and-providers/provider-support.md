@@ -242,6 +242,38 @@ curl https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/gem
 | Live sessions | Send 16-bit PCM with its rate in `mimeType` (for example `audio/pcm;rate=16000`). A session that asks for `AUDIO` responses is closed by Google with 1007. |
 | Vertex AI | Not supported yet: Vertex AI serves these models only in the `us` and `eu` multi-regions, which the `vertex_ai` provider type cannot use. |
 
+## Gemini Helium
+
+Open **Settings > AI Gateway > Models**. Helium works with **Gemini (OpenAI-compatible)** (`gemini_chatcompletions`) or **Vertex AI** (`vertex_ai`) in the `global` region. The Live API connections do not serve Helium.
+
+- If you already have one of these two connections, open it and choose **Add models**.
+- For a new connection, choose **Add provider > Google**, select the API, enter the credentials and select **Test & continue**.
+
+Select `gemini-helium`, review the rates against your provider agreement and save. Send a short request through a linked app to confirm access.
+
+In custom routing, the **Vertex AI** tab covers native Gemini requests. With a Gemini API key and Google's default endpoint, the gateway can send Helium requests directly to `generateContent` using that same key. If the connection uses a custom proxy URL, the gateway converts the request to Chat Completions instead.
+
+Google can list a model even when the account cannot run it. If Vertex AI returns `403` with a billing or region message, check whether the project has an eligible paid billing account in a supported region. If the Gemini API returns `429`, check the project's Helium quota and retry after the indicated delay or quota reset.
+
+Use the model ID in Chat Completions or send a native request through the gateway. Both support streaming. The gateway does not expose Google's Interactions API.
+
+```bash
+curl "https://guardrails-usa-2.quilr.ai/vertex_ai/v1/publishers/google/models/gemini-helium:generateContent" \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{
+    "contents": [{"role": "user", "parts": [{"text": "What causes a solar eclipse?"}]}],
+    "generationConfig": {"thinkingConfig": {"thinkingLevel": "MINIMAL"}}
+  }'
+```
+
+For server-sent events, replace `:generateContent` with `:streamGenerateContent?alt=sse`. Native thinking levels are `MINIMAL`, `LOW`, `MEDIUM`, `HIGH` (default) and `XHIGH`. With Vertex Chat Completions, set `reasoning_effort` to the lowercase equivalent, for example `"low"`.
+
+In a native media part, put processing options alongside `inlineData` or `fileData`. Video defaults to `"mediaProcessing": "AUTO"`. For PDFs, the Gemini API defaults to page images only. On Vertex AI, Google documents page images plus embedded text as the Gemini 4 default. To get the same input on both, set the layers yourself: add `"documentMetadata": {"contentLayers": ["PAGE_IMAGE", "PAGE_TEXT"]}` to the PDF part for both, or `["PAGE_IMAGE"]` for images only. Google bills requested text as input.
+
+The 1,048,576-token window includes input, thinking and output. Standard [Gemini API pricing](https://aistudio.google.com/docs/pricing#gemini-helium) is $1.50 per million input tokens, $0.075 per million cached input tokens and $7.50 per million output tokens including thinking.
+
+For native `generateContent` and `streamGenerateContent` requests, the gateway estimates Google Search and Maps charges at $14 per thousand queries before account-level free allowances. It counts distinct non-empty web queries and adds one query when a response includes Maps results. Google can run several Maps queries without reporting their count, so the estimate can be low.
+
 ## Gemini Image Models
 
 `gemini-nano-banana-3` (and `gemini-nano-banana-2.1`) generate and edit images on a `vertex_ai` provider set to the `global` region, or on a paid Gemini API key. Enable the model on the provider before you call it.
