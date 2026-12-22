@@ -65,11 +65,19 @@ For a controlled split, use a [routing group](../cost-and-traffic/routing-and-fa
 - `GET /models` and `GET /v1/models` use OpenAI discovery by default. A nonempty `anthropic-version` header returns the Anthropic format and includes configured models eligible for Messages, including translated models. Append `/{model_id}` to retrieve a particular model. App permissions and listing rules still apply. Prefixed discovery keeps its original behavior.
 - Claude Code's [model picker](https://code.claude.com/docs/en/llm-gateway-protocol) filters IDs to names containing `claude` or `anthropic`. For GPT or an open-source model, set `ANTHROPIC_MODEL` or pass the actual ID with `claude --model`. The gateway returns the configured IDs without renaming them.
 - `POST /v1/messages/count_tokens` may return a local estimate for translated requests. Check for `x-quilr-token-count-source: estimate`.
-- Responses retrieval, cancellation, deletion and input items use the same base path as creation. If several connections can store a response, send `X-Provider-Label` with the label of the connection that created it. Otherwise, the gateway can return `400 response_provider_required`. For a translated response, send the conversation history on the next turn.
+- For stored Responses, you can retrieve, cancel, delete or list input items using either URL format. See [how the gateway finds a stored response](#stored-responses).
 - Vertex AI also accepts project paths such as `/v1/projects/{project}/locations/{location}/publishers/google/models/{model}:generateContent`. Google SDK paths support `:streamGenerateContent` and `:countTokens`. Token counting requires a compatible provider. For model IDs containing `/` or `:`, use `POST /v1/generateContent` with `model` in the JSON body and set `stream` there if needed.
 - Azure clients can use the regional host as their endpoint. The gateway accepts `/openai/deployments/{deployment}/chat/completions`, `/openai/v1/chat/completions`, `/openai/responses` and `/openai/v1/responses`.
 
 See the [Inference API reference](./inference-api) for the full list of paths and operations.
+
+## Stored Responses
+
+When a provider stores a response, Quilr remembers which connection served it, including after failover. For example, if a request to `POST /v1/responses` runs on your `azure-west` connection, you can call `GET /openai_responses/v1/responses/resp_123` with the same app credentials. Quilr uses `azure-west` automatically while the mapping is available. Changes to routing weights do not move the response.
+
+- The mapping lasts up to one hour by default. Provider retention is separate. If the mapping is unavailable and several connections could own the ID, the gateway returns `400 response_provider_required`. Retry with `X-Provider-Label: azure-west` if that connection created the response.
+- If a selector conflicts with a remembered owner or the original connection has changed, the gateway can return `409 response_provider_conflict`. Check the connection configuration before retrying.
+- Provider permissions and operation support still apply. Translated responses are stateless. Send the conversation history on the next turn.
 
 ## How the gateway reaches a provider
 

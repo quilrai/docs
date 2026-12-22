@@ -5464,7 +5464,7 @@
             }
           },
           {
-            "description": "Sends the request to one specific provider configured on the app (its label), instead of the app's routing. Also accepted as `provider_label` in the body (or the query string on job-style routes); the selector is removed before the upstream call. An explicitly selected provider is never moved by failover.",
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
             "in": "header",
             "name": "X-Provider-Label",
             "required": false,
@@ -5674,6 +5674,15 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5866,7 +5875,7 @@
             }
           },
           {
-            "description": "Sends the request to one specific provider configured on the app (its label), instead of the app's routing. Also accepted as `provider_label` in the body (or the query string on job-style routes); the selector is removed before the upstream call. An explicitly selected provider is never moved by failover.",
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
             "in": "header",
             "name": "X-Provider-Label",
             "required": false,
@@ -6101,6 +6110,15 @@
                 "type": "string"
               },
               "type": "array"
+            }
+          },
+          {
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -8814,7 +8832,7 @@
             }
           },
           {
-            "description": "Sends the request to one specific provider configured on the app (its label), instead of the app's routing. Also accepted as `provider_label` in the body (or the query string on job-style routes); the selector is removed before the upstream call. An explicitly selected provider is never moved by failover.",
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
             "in": "header",
             "name": "X-Provider-Label",
             "required": false,
@@ -9025,6 +9043,15 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9218,7 +9245,7 @@
             }
           },
           {
-            "description": "Sends the request to one specific provider configured on the app (its label), instead of the app's routing. Also accepted as `provider_label` in the body (or the query string on job-style routes); the selector is removed before the upstream call. An explicitly selected provider is never moved by failover.",
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
             "in": "header",
             "name": "X-Provider-Label",
             "required": false,
@@ -9454,6 +9481,15 @@
                 "type": "string"
               },
               "type": "array"
+            }
+          },
+          {
+            "description": "The gateway automatically uses the remembered serving connection, including after failover. If the mapping is missing or expired and several connections could own the ID, supply its original label (`primary` for the primary) or receive `400 response_provider_required`. A conflicting selector or unavailable known owner returns `409 response_provider_conflict`. The gateway also accepts `X-Provider-Name`.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
