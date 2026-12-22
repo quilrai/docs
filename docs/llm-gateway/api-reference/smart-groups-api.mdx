@@ -92,9 +92,27 @@ curl -X POST "$API/smart-groups" \
 
 Emails match case-insensitively and are stored lowercase.
 
+## Compare groups {#overlap}
+
+`POST /smart-groups/_overlap` shows how many people groups share. It returns counts only, never emails, and saves nothing. It needs `read`.
+
+```json
+{"groups": ["finance", "legal"], "quota_ids": ["finance-monthly", "legal-monthly"]}
+```
+
+| Response field | Meaning |
+| --- | --- |
+| `groups[]` | `name`, `known`, `member_count`, `governed_members` and `stronger_groups`. |
+| `governed_members` | Members whose best-ranked group in this request is this one: the people its budget would count in a `strongest` set. `null` for an unknown group, `0` for a disabled one. |
+| `stronger_groups` | Groups in this request that take members from this one, most members first. |
+| `pairs`, `shared_members_total` | People each pair shares, and people in more than one of the groups. |
+| `spend` | With `quota_ids` (spend budgets) and the `budgets:read` scope: usage that counted toward more than one of those budgets in the last 30 days. When `null`, `spend_unavailable` says why. |
+
+Send 1 to 32 `groups` and up to 64 `quota_ids`. To fix an overlap, see [Combine separate budgets](./budgets-api#combine-budgets).
+
 ## Preview a rank change {#priority-preview}
 
-Before saving a `priority`, send the changes to `POST /smart-groups/_priority-preview`. Nothing is saved.
+Before saving a `priority`, send the changes to `POST /smart-groups/_priority-preview`. Nothing is saved. `separate_budgets` counts the budgets that name a changed group but are not in a `strongest` set: rank does not affect them.
 
 ```json
 {"changes": [{"group_name": "executives", "priority": 1}, {"group_name": "virtual:sales leads", "priority": 20}]}

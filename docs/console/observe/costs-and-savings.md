@@ -47,6 +47,11 @@ saved**) and group by **Applications**, **Users**, **Models**, **Tools**,
 **Agents**, **Departments**, **Smart Groups**, **Sources**, **Usage types**,
 **Topics** or **Repositories**.
 
+By smart group, a figure covers everyone in that group today. Someone in
+several groups appears in each, so the rows do not add up to the total. To see
+what was charged to a group's budget, use **Budgets & Usage Limits** in the
+Policy Engine.
+
 The table shows each entry with a daily pattern sparkline and its change in
 spend. The **Unassigned usage** panel shows usage that could not be tied to a
 person or app. Use **Filters** to narrow the table.

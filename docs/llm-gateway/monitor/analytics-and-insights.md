@@ -80,6 +80,8 @@ Find who uses the gateway, which applications identify their callers, and where 
 
 Switch between **People** and **Smart groups**, search for a person, and compare **Requests**, **Est. cost**, **Sensitive data**, or **Redacted or blocked**. **Coverage by app** helps you assess identified usage. **Sensitive data by person** separates prompts from replies, and **People → agents → tools** connects callers with observed configurations and tools.
 
+By smart group, a figure covers everyone in that group today. Someone in several groups appears in each, so the rows do not add up to the total. To see what was charged to a group's budget, use [Budgets & Usage Limits](../cost-and-traffic/rate-token-and-budget-limits#budgets-for-several-groups).
+
 Identity-based views depend on the caller information supplied with requests. See [Identity and network trust](../protect/identity-and-network-trust) and [Agent monitoring](./agent-monitoring) to improve correlation.
 
 ## Read the figures in context

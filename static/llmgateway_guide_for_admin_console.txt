@@ -334,7 +334,12 @@ POLICY ENGINE (LLM)
 - Budgets & Usage Limits: Budgets & rate limits | Usage | Grants | Request guards | Alerts & response |
   Exemptions | Model prices. Search limits; there is no separate Rate, Token & Timeout Limits area.
   Per-group budgets: "When someone is in several of these groups" > Their strongest group's budget applies (by rank)
-  (default for new) | Every group's budget applies (strictest wins). Sets created via the API show "Managed by API".
+  (default for new) | Every group's budget applies (usage counts in each). Sets created via the API show "Managed by API".
+  Separate budgets on groups that share people all count the same usage; the list says so. "Combine budgets" (row or
+  above the list): tick the budgets to join, keep a broad access group in only if it has the weakest rank, else untick it and "Pause it" > Save to draft > Review &
+  publish. Paused budgets keep counting but limit no one. Combine only when people are in several groups that each
+  have a budget and should count once; same apps, measure, period and mode. Not needed for new budgets: use the
+  "Department budgets for one app" recipe.
   Who also offers Agent group | Each agent in a group | Each conversation | Each agent | Each agent run (one-time allowance by default; ids from
   x-conversation-id / x-quilr-agent-id / x-quilr-agent-run-id). More options > Allow grants: Highest allowed limit,
   Longest grant, No end date allowed, Raise the limit automatically (+% each time, up to N per period, At the limit |

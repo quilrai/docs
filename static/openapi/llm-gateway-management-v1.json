@@ -4845,6 +4845,35 @@
       },
       "BudgetEditResult": {
         "properties": {
+          "also_counting": {
+            "description": "Combine only: active budgets left outside the set that can count the same requests, judged by their scope.",
+            "items": {
+              "properties": {
+                "budget_id": {
+                  "type": "string"
+                },
+                "conditional": {
+                  "description": "Has other conditions too, so it counts only some requests.",
+                  "type": "boolean"
+                },
+                "groups": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "whole_app": {
+                  "description": "Limited to no smart group.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "budget": {
             "oneOf": [
               {
@@ -4923,6 +4952,23 @@
             },
             "type": "array"
           },
+          "pause": {
+            "description": "Combine only: the budgets paused with it, their own-limit exceptions included. They still count usage.",
+            "items": {
+              "properties": {
+                "budget_id": {
+                  "type": "string"
+                },
+                "mode": {
+                  "enum": [
+                    "paused"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "previous_revision": {
             "type": "integer"
           },
@@ -4940,6 +4986,7 @@
             ]
           },
           "warnings": {
+            "description": "Non-blocking. quota_smart_group_unknown (quota_id, smart_group): a written budget names a Smart group that has not synced; it counts nobody from that group until the group exists (not said when the groups cannot be read). partly_exempt, group_named_in_adjustments (quota_id): see the set routes. Omitted when there is nothing to say.",
             "items": {
               "type": "object"
             },
@@ -5234,6 +5281,47 @@
                         },
                         "mode": {
                           "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "group_set": {
+                      "description": "Only on budgets of a group budget set, as in GET /budget-subjects/{kind}/{value}. Absent for a limit its group shares: no one person counts there.",
+                      "properties": {
+                        "governing_group": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "governs": {
+                          "description": "false: usage left on a budget that another group's budget now replaces for this person. conditional: it depends on the request.",
+                          "enum": [
+                            true,
+                            false,
+                            "conditional"
+                          ]
+                        },
+                        "group": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "inferred": {
+                          "type": "boolean"
+                        },
+                        "possible_groups": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "resolve": {
+                          "enum": [
+                            "strongest",
+                            "strictest"
+                          ]
                         }
                       },
                       "type": "object"
@@ -7022,6 +7110,16 @@
       "BudgetSetGroupAdd": {
         "additionalProperties": false,
         "properties": {
+          "acknowledgements": {
+            "description": "Accept a strongest set that an exemption covers only partly (otherwise 409 partly_exempt): an exempt person can then have no limit at all.",
+            "items": {
+              "enum": [
+                "partly_exempt"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "group": {
             "maxLength": 256,
             "minLength": 1,
@@ -7086,6 +7184,16 @@
       "BudgetSetPatch": {
         "additionalProperties": false,
         "properties": {
+          "acknowledgements": {
+            "description": "Accept a strongest set that an exemption covers only partly (otherwise 409 partly_exempt): an exempt person can then have no limit at all.",
+            "items": {
+              "enum": [
+                "partly_exempt"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "message": {
             "maxLength": 500,
             "type": "string"
@@ -7149,7 +7257,7 @@
             "type": "boolean"
           },
           "managed_by": {
-            "description": "management_api: created through this API and editable only here (the console shows it read-only); console: written in the console policy editor (this API can read it and switch resolve).",
+            "description": "management_api: created through this API and editable only here (the console shows it read-only); console: written in the console policy editor (this API can read it, switch resolve and, on simple sets, add or remove groups).",
             "enum": [
               "management_api",
               "console"
@@ -7307,6 +7415,47 @@
                     }
                   ]
                 },
+                "group_set": {
+                  "description": "Only on budgets of a group budget set, as in GET /budget-subjects/{kind}/{value}. Absent for a limit its group shares: no one person counts there.",
+                  "properties": {
+                    "governing_group": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "governs": {
+                      "description": "false: usage left on a budget that another group's budget now replaces for this person. conditional: it depends on the request.",
+                      "enum": [
+                        true,
+                        false,
+                        "conditional"
+                      ]
+                    },
+                    "group": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "inferred": {
+                      "type": "boolean"
+                    },
+                    "possible_groups": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "resolve": {
+                      "enum": [
+                        "strongest",
+                        "strictest"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
                 "pct": {
                   "type": "number"
                 },
@@ -7357,6 +7506,7 @@
             "type": "object"
           },
           "tightest": {
+            "description": "Never a budget with group_set.governs false.",
             "properties": {
               "budget_id": {
                 "type": "string"
@@ -47016,6 +47166,42 @@
             "description": "Set when budget sets could not be read (budget_moves empty).",
             "type": "string"
           },
+          "separate_budgets": {
+            "description": "Budgets that name a group whose priority changes but are not in a strongest group budget set. Priority does not affect them: each one still counts. null when the policy could not be read.",
+            "properties": {
+              "count": {
+                "description": "Distinct budgets.",
+                "type": "integer"
+              },
+              "groups": {
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "group": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "count"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "count",
+              "groups"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "ties": {
             "items": {
               "additionalProperties": true,
@@ -47052,7 +47238,8 @@
           "affected_users",
           "affected_count",
           "truncated",
-          "ties"
+          "ties",
+          "separate_budgets"
         ],
         "type": "object"
       },
@@ -47928,6 +48115,242 @@
         "required": [
           "code",
           "message"
+        ],
+        "type": "object"
+      },
+      "SmartGroupOverlap": {
+        "additionalProperties": true,
+        "properties": {
+          "groups": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Present (false) only on a disabled group, which shares no members.",
+                  "type": "boolean"
+                },
+                "governed_members": {
+                  "description": "Members whose best-ranked group among the requested groups is this one: who would count here if only the strongest group's budget applied. Null for an unknown group, 0 for a disabled one.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "known": {
+                  "description": "false: no group with this name has synced yet.",
+                  "type": "boolean"
+                },
+                "member_count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "stronger_groups": {
+                  "description": "Requested groups that take members from this one, most members first.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "known",
+                "member_count",
+                "governed_members",
+                "stronger_groups"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "pairs": {
+            "description": "Pairs that share people, largest first.",
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "groups": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "shared_members": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "groups",
+                "shared_members"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "shared_members_total": {
+            "description": "Distinct people in two or more groups.",
+            "type": "integer"
+          },
+          "spend": {
+            "properties": {
+              "cost_usd": {
+                "description": "Extra cost counted: everything charged minus each request's largest single charge.",
+                "type": "number"
+              },
+              "pairs": {
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "cost_usd": {
+                      "description": "The smaller of the two charges, summed per request.",
+                      "type": "number"
+                    },
+                    "quota_ids": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "requests": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "quota_ids",
+                    "requests",
+                    "cost_usd"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "requests": {
+                "description": "Requests that cost something and were charged to two or more of the budgets.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requests",
+              "cost_usd",
+              "pairs"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "spend_unavailable": {
+            "description": "Why spend is null.",
+            "enum": [
+              null,
+              "no_quota_ids",
+              "usage_unavailable",
+              "budgets_read_required"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "window_days": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "groups",
+          "pairs",
+          "shared_members_total",
+          "window_days",
+          "spend",
+          "spend_unavailable"
+        ],
+        "type": "object"
+      },
+      "SmartGroupOverlapRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "groups": {
+            "description": "1 to 32 distinct full group names (case-insensitive; repeats are ignored).",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "quota_ids": {
+            "description": "Up to 64 budget ids to compare. Only budgets of the active policy that limit cost are used.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "type": "object"
+      },
+      "BudgetSetCombine": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ids": {
+            "description": "Existing budgets, each limited to one smart group. Own-limit exceptions join with their budget.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 2,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "description": "Default set_<12 hex>.",
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "type": "string"
+          },
+          "label": {
+            "description": "Renames the members \"<label> · <group>\". Omit to keep their names.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "pause_budget_ids": {
+            "description": "Budgets outside the set to pause in the same revision. A paused budget still counts usage; it never blocks and sends no alerts.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "resolve": {
+            "default": "strongest",
+            "description": "strongest: a person in several of the set's groups gets only their best-ranked group's budget (smart-group rank: lowest priority, then name). strictest: every group's budget applies (stacking; the tightest blocks first).",
+            "enum": [
+              "strongest",
+              "strictest"
+            ]
+          }
+        },
+        "required": [
+          "budget_ids"
         ],
         "type": "object"
       }
@@ -65282,7 +65705,7 @@
         "operationId": "Replace_budget_alert_destinations",
         "parameters": [
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -65772,7 +66195,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -65945,7 +66368,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -66467,7 +66890,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -66701,7 +67124,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -66921,7 +67344,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -67072,7 +67495,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -67210,7 +67633,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -67620,6 +68043,168 @@
         ]
       }
     },
+    "/llmgateway/management/v1/budget-sets/_combine": {
+      "post": {
+        "description": "Turns separate budgets, each limited to one smart group, into one group budget set, so a person in several of the groups counts only against their best-ranked group's budget (resolve strongest, the default). Works on budgets written in the console and on API-managed ones, but not on a mix. Budget ids, limits, windows, usage and grants are kept, and own-limit exceptions join with their budget. The budgets must share metric, per, mode, expiry and every condition besides the group, with one budget per group and window and the same windows for every group, and none may already be in a set of two or more groups. With strongest, an exemption must cover all of them or none. Otherwise 409 budgets_not_combinable lists every problem in `reasons` (budget_id or null, code, message). An unknown id is 404 budget_not_found. `also_counting` names active budgets left outside the set that can count the same requests; list them in pause_budget_ids to pause them in the same revision. A paused budget still counts usage: it no longer limits anyone and sends no alerts, and it can be resumed. To publish what a dry run showed, send its revision as If-Match `\"r<revision>\"`. Publishes one policy revision (201; 200 with dry_run). To go back to every budget counting, switch the set to strictest.",
+        "operationId": "Combine_budgets_into_a_set",
+        "parameters": [
+          {
+            "description": "Return the policy diff, diagnostics and impact without publishing.",
+            "in": "query",
+            "name": "dry_run",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "example": "\"r12\"",
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical write. A retry with the same key and body replays the original result for 24 hours; the same key with a different body is a 409. Not needed with dry_run=true.",
+            "example": "create-support-bot-001",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "budget_ids": [
+                  "bgt_1a2b3c4d5e6f",
+                  "bgt_6f5e4d3c2b1a"
+                ],
+                "label": "Monthly AI spend",
+                "resolve": "strongest"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/BudgetSetCombine"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetEditResult"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "changed": true,
+                  "etag": "\"r13\"",
+                  "ids": [
+                    "set_9c2e4b1a7f30"
+                  ],
+                  "ops": [
+                    "combine_set"
+                  ],
+                  "previous_revision": 12,
+                  "request_id": "req_example",
+                  "revision": 13
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetEditResult"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/VersionConflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Combine existing budgets into a group budget set",
+        "tags": [
+          "Budgets"
+        ],
+        "x-scopes": [
+          "budgets:policy"
+        ]
+      }
+    },
     "/llmgateway/management/v1/budget-sets/{set_id}": {
       "delete": {
         "description": "Deletes every member budget (API-managed sets only; 409 budget_set_not_api_managed). If-Match required.",
@@ -67645,7 +68230,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"s0f1e2d3c4b5a6978\"",
             "in": "header",
             "name": "If-Match",
@@ -67869,7 +68454,7 @@
         ]
       },
       "patch": {
-        "description": "Sets resolve on every member budget (counters are kept). Works on any set, also an inferred one (its group_set keys are written into the policy). If-Match (set etag) is required.",
+        "description": "Sets resolve on every member budget (counters are kept). Works on any set, also an inferred one (its group_set keys are written into the policy). If-Match (set etag) is required. Switching to strongest is 409 partly_exempt, with `reasons`, when an exemption covers only some of the set's budgets, unless acknowledgements names it.",
         "operationId": "Switch_budget_set_resolution",
         "parameters": [
           {
@@ -67892,7 +68477,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"s0f1e2d3c4b5a6978\"",
             "in": "header",
             "name": "If-Match",
@@ -68003,7 +68588,7 @@
     },
     "/llmgateway/management/v1/budget-sets/{set_id}/groups": {
       "post": {
-        "description": "Copies the set's first group's budgets (every window) for the new group, with an optional limit. API-managed sets only. Optional If-Match (set etag).",
+        "description": "Copies the set's first group's budgets (every window) for the new group, with an optional limit. Works on API-managed sets and on simple console-written sets (one budget per rule, limited to one smart group and optionally an app list); any other console set is 409 budget_set_not_api_managed with a `reason`. If-Match (set etag) is optional on API-managed sets and required on console-written ones. 422 limit_required when a console-written set's groups have different limits and none is sent. 409 partly_exempt as on the PATCH of a set.",
         "operationId": "Add_a_group_to_a_budget_set",
         "parameters": [
           {
@@ -68026,7 +68611,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"s0f1e2d3c4b5a6978\"",
             "in": "header",
             "name": "If-Match",
@@ -68172,7 +68757,7 @@
     },
     "/llmgateway/management/v1/budget-sets/{set_id}/groups/{group}": {
       "delete": {
-        "description": "Deletes that group's budgets (API-managed sets only). If-Match (set etag) required. Removing the last group deletes the set.",
+        "description": "Deletes that group's budgets and revokes their grants (`deleted_budget_ids`, `grants_revoked`). Works on API-managed sets, where removing the last group deletes the set, and on simple console-written sets, where the last group is refused (409 budget_set_not_api_managed with a `reason`). If-Match (set etag) required.",
         "operationId": "Remove_a_group_from_a_budget_set",
         "parameters": [
           {
@@ -68205,7 +68790,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"s0f1e2d3c4b5a6978\"",
             "in": "header",
             "name": "If-Match",
@@ -69128,7 +69713,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"r12\"",
             "in": "header",
             "name": "If-Match",
@@ -69292,7 +69877,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"b3f9c0a1b2c4d5e6f\"",
             "in": "header",
             "name": "If-Match",
@@ -69537,7 +70122,7 @@
             }
           },
           {
-            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group); optional policy etag \"r<revision>\" on pricing, exemption and batch writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
+            "description": "Budget etag \"b<16 hex>\" (required on PATCH/DELETE of a budget; the legacy \"r<revision>-<id>\" is accepted while the revision is unchanged); grant etag \"<version>\" (required on PATCH/DELETE of a grant); budget set etag \"s<16 hex>\" (required on PATCH/DELETE of a set and DELETE of a set group, optional on adding a group to an API-managed set, required for a console-written one); optional policy etag \"r<revision>\" on pricing, exemption, batch and set-combine writes; optional alert-destinations etag on PUT /budget-alert-destinations.",
             "example": "\"b3f9c0a1b2c4d5e6f\"",
             "in": "header",
             "name": "If-Match",
@@ -104208,9 +104793,148 @@
         ]
       }
     },
+    "/llmgateway/management/v1/smart-groups/_overlap": {
+      "post": {
+        "description": "How many people are in more than one of these groups, how many would count in each if only their best-ranked one applied and, with quota_ids, how much those cost budgets counted more than once in the last 30 days. Separate budgets on overlapping groups each count the same request. Returns counts only, never member emails; nothing is saved. Needs the read scope; spend also needs budgets:read, otherwise it is null with spend_unavailable budgets_read_required. 503 smart_groups_unavailable when the groups cannot be read or are still syncing.",
+        "operationId": "Compare_smart_group_members",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "groups": [
+                  "ai-users",
+                  "engineering"
+                ],
+                "quota_ids": [
+                  "ai-users-monthly",
+                  "engineering-monthly"
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/SmartGroupOverlapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "groups": [
+                    {
+                      "governed_members": 20,
+                      "known": true,
+                      "member_count": 40,
+                      "name": "ai-users",
+                      "stronger_groups": [
+                        "engineering"
+                      ]
+                    },
+                    {
+                      "governed_members": 25,
+                      "known": true,
+                      "member_count": 25,
+                      "name": "engineering",
+                      "stronger_groups": []
+                    }
+                  ],
+                  "pairs": [
+                    {
+                      "groups": [
+                        "ai-users",
+                        "engineering"
+                      ],
+                      "shared_members": 20
+                    }
+                  ],
+                  "request_id": "req_example",
+                  "shared_members_total": 20,
+                  "spend": {
+                    "cost_usd": 12.5,
+                    "pairs": [
+                      {
+                        "cost_usd": 12.5,
+                        "quota_ids": [
+                          "ai-users-monthly",
+                          "engineering-monthly"
+                        ],
+                        "requests": 300
+                      }
+                    ],
+                    "requests": 300
+                  },
+                  "spend_unavailable": null,
+                  "window_days": 30
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/SmartGroupOverlap"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "$ref": "#/components/responses/BodyTimeout"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagementKey": []
+          }
+        ],
+        "summary": "Compare smart group members",
+        "tags": [
+          "Catalogs"
+        ],
+        "x-scopes": [
+          "read"
+        ]
+      }
+    },
     "/llmgateway/management/v1/smart-groups/_priority-preview": {
       "post": {
-        "description": "Who would change active group if these priorities were applied, plus the priority ties the change creates (a changed group lands on another enabled group's priority and they share members; existing ties are not listed), and budget_moves: people whose governing budget in a strongest group budget set would move to another group's budget (its own counter; usage is not carried over). Nothing is saved. Lists at most 500 people per list (truncated / budget_moves_truncated).",
+        "description": "Who would change active group if these priorities were applied, plus the priority ties the change creates (a changed group lands on another enabled group's priority and they share members; existing ties are not listed), and budget_moves: people whose governing budget in a strongest group budget set would move to another group's budget (its own counter; usage is not carried over). separate_budgets counts the budgets naming a changed group that priority does not affect, because they are not in a strongest group budget set. Nothing is saved. Lists at most 500 people per list (truncated / budget_moves_truncated).",
         "operationId": "Preview_smart_group_priorities",
         "parameters": [],
         "requestBody": {
@@ -104245,6 +104969,15 @@
                     }
                   ],
                   "request_id": "req_example",
+                  "separate_budgets": {
+                    "count": 1,
+                    "groups": [
+                      {
+                        "count": 1,
+                        "group": "virtual:contractors"
+                      }
+                    ]
+                  },
                   "ties": [],
                   "truncated": false
                 },
