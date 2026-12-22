@@ -76,23 +76,23 @@ One row per provider type. The type is what you select in the console and what y
 
 ## Endpoints
 
-Combine a [regional base URL](../get-started/integration-guide#region) with a path below.
+Use the [regional base URL](../get-started/integration-guide#region) directly for conversational SDKs. See [shared URLs and SDK companion calls](../api-reference/any-to-any-formats#one-base-url-for-conversational-apis) for the full list. Existing prefixed paths still work.
 
 | Surface | Path | Auth |
 |---------|------|------|
-| Chat Completions | `/openai_compatible/v1/chat/completions` | `Authorization: Bearer <Quilr key>` |
+| Chat Completions | `/v1/chat/completions` or `/openai_compatible/v1/chat/completions` | `Authorization: Bearer <Quilr key>` |
 | Embeddings | `/openai_compatible/v1/embeddings` | `Authorization: Bearer <Quilr key>` |
 | Speech | `/openai_compatible/v1/audio/speech`, `/audio/transcriptions`, `/audio/translations` | `Authorization: Bearer <Quilr key>` |
 | Endpoint families | `/openai_compatible/v1/moderations`, `/images/*`, `/completions`, `/files`, `/batches`, `/videos` | `Authorization: Bearer <Quilr key>` |
 | Mistral vendor routes | `/mistral/v1/ocr`, `/mistral/v1/fim/completions` | `Authorization: Bearer <Quilr key>` |
 | xAI vendor routes | `/xai/v1/responses`, `/xai/v1/images/*`, `/xai/v1/videos/*`, `/xai/v1/batches/*` | `Authorization: Bearer <Quilr key>` |
 | Cohere vendor routes | `/cohere/v2/embed`, `/cohere/v2/rerank`, `/cohere/v2/parse`, `/cohere/v1/tokenize`, `/cohere/v1/detokenize`, `/cohere/v2/batches/*`, `/cohere/v1/embed-jobs/*`, `/cohere/v1/datasets/*` | `Authorization: Bearer <Quilr key>` |
-| Anthropic Messages | `/anthropic_messages/v1/messages` | `x-api-key: <Quilr key>` |
-| Responses | `/openai_responses/v1/responses` | `Authorization: Bearer <Quilr key>` |
+| Anthropic Messages | `/v1/messages` or `/anthropic_messages/v1/messages` | `x-api-key: <Quilr key>` |
+| Responses | `/v1/responses` or `/openai_responses/v1/responses` | `Authorization: Bearer <Quilr key>` |
 | Assistants | `/openai_assistants/` | `Authorization: Bearer <Quilr key>` |
 | Realtime | `wss://<base>/openai_realtime/v1/realtime` | `Authorization: Bearer <Quilr key>` |
-| Bedrock Runtime (boto3) | `/bedrock-runtime/model/{model_id}/converse` and related operations | AWS SigV4 with the Quilr key |
-| Vertex AI | `/vertex_ai/` | `Authorization: Bearer <Quilr key>` |
+| Bedrock Runtime (boto3) | `/model/{model_id}/converse` or `/bedrock-runtime/model/{model_id}/converse` and related operations | AWS SigV4 with the Quilr key |
+| Vertex AI | `/v1/models/{model}:generateContent` or `/vertex_ai/` | `Authorization: Bearer <Quilr key>` |
 | Rerank | `/rerank/v2/rerank`, `/rerank/v1/rerank`, `/rerank/rerank` | `Authorization: Bearer <Quilr key>` |
 | Sarvam native | `/sarvam/...` | `Authorization: Bearer <Quilr key>` |
 | Decision models | `/openai_compatible/v1/decisions`, `/typesafe/v1/systemone` | `Authorization: Bearer <Quilr key>` |
@@ -1184,11 +1184,14 @@ Guardrails are not yet applied to live Realtime events. Session logging (handsha
 
 ## Selecting a Provider on Multi-Provider Apps
 
-When an app has several providers that can serve a request, choose one by provider type or label. Without a selector, the gateway uses the one enabled provider that has the requested model; if several have it, one is selected at random.
+You can enable one model ID on multiple connections. To select a specific connection, use its label on the app. A provider type alone can be ambiguous when the app has several connections of that type.
+
+Shared and prefixed URLs accept the same selectors. See [how to choose between OpenAI and Azure OpenAI for the same model](../api-reference/any-to-any-formats#choose-a-provider-when-model-ids-overlap) and what happens when you omit the selector.
 
 | Endpoint | Body field | Header | Query parameter |
 |----------|-----------|--------|-----------------|
 | Chat Completions, Anthropic Messages, Vertex AI, Embeddings, Rerank, Responses, Decision models | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
+| Bedrock Converse and Claude-format InvokeModel when no Bedrock connection lists the model | - | `X-Provider-Name` / `X-Provider-Label` | - |
 | Sarvam native (multipart routes: as a form field) | `provider` or `provider_label` | `X-Provider-Name` / `X-Provider-Label` | - |
 | Realtime | - | `X-Provider-Name` / `X-Provider-Label` | `provider` or `provider_label` |
 

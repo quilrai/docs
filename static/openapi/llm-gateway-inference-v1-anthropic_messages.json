@@ -4195,7 +4195,7 @@
             }
           },
           {
-            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` is more specific and wins when both are sent.",
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
             "in": "header",
             "name": "X-Provider-Name",
             "required": false,
@@ -4900,6 +4900,404 @@
         "tags": [
           "Anthropic Messages"
         ]
+      }
+    },
+    "/v1/messages": {
+      "post": {
+        "description": "Anthropic Messages API. Runs the app's guardrails, routing, failover and limits, then calls the provider serving `model`. With `stream: true` the response is a server-sent event stream in Anthropic's event format. Other client headers are forwarded to the provider.\n\n**Gateway features on this route:** request guardrails, response guardrails (non-streaming), Guardian checks, hallucination check (non-streaming), attachment scanning, model access rules, routing groups, content routing, failover, limits, quotas and budgets, token saving, Prompt Store, universal system prompt, response cache, conversation compaction.\n\n**Gateway features on this route:** request guardrails, response guardrails (non-streaming), Guardian checks, hallucination check (non-streaming), attachment scanning, model access rules, routing groups, content routing, failover, limits, quotas and budgets, token saving, Prompt Store, universal system prompt, response cache, conversation compaction.",
+        "operationId": "Anthropic_create_message_global_v1_messages",
+        "parameters": [
+          {
+            "description": "Anthropic API version, forwarded to the provider. When absent, the gateway sends the version configured for the provider (by default `2023-06-01`).",
+            "in": "header",
+            "name": "anthropic-version",
+            "required": false,
+            "schema": {
+              "example": "2023-06-01",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma separated Anthropic beta feature names. Repeated headers are joined. Forwarded to the provider; betas a provider does not support may be dropped for that provider.",
+            "in": "header",
+            "name": "anthropic-beta",
+            "required": false,
+            "schema": {
+              "example": "prompt-caching-2024-07-31",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sends the request to one specific provider configured on the app (its label), instead of the app's routing. Also accepted as `provider_label` in the body (or the query string on job-style routes); the selector is removed before the upstream call. An explicitly selected provider is never moved by failover.",
+            "in": "header",
+            "name": "X-Provider-Label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one selector. To choose between connections of the same type, use `provider_label` in the JSON body or `X-Provider-Label` instead.",
+            "in": "header",
+            "name": "X-Provider-Name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "JSON object of Prompt Store variable values keyed by prompt reference, e.g. `{\"<prompt reference>\": {\"tone\": \"formal\"}}`. Fills `{{variable}}` placeholders of stored prompts.",
+            "in": "header",
+            "name": "X-Prompt-Variables",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "max_tokens": 1024,
+                "messages": [
+                  {
+                    "content": "Hello",
+                    "role": "user"
+                  }
+                ],
+                "model": "claude-sonnet-4-5"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/AnthropicMessagesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnthropicMessage"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnthropicStreamEvent"
+                }
+              }
+            },
+            "description": "Success; a server-sent event stream when the request asks to stream.",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/AnthropicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/AnthropicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnthropicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnthropicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/AnthropicError409"
+          },
+          "413": {
+            "$ref": "#/components/responses/AnthropicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/AnthropicError415"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnthropicError422"
+          },
+          "429": {
+            "$ref": "#/components/responses/AnthropicError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/AnthropicError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/AnthropicError502"
+          },
+          "503": {
+            "$ref": "#/components/responses/AnthropicError503"
+          },
+          "504": {
+            "$ref": "#/components/responses/AnthropicError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Create a message",
+        "tags": [
+          "Anthropic Messages"
+        ],
+        "x-quilr-alias-of": "/anthropic_messages/v1/messages",
+        "x-quilr-gateway-features": [
+          "request_dlp",
+          "response_dlp",
+          "guardian",
+          "hallucination",
+          "attachments",
+          "model_access",
+          "group_routing",
+          "context_routing",
+          "failover",
+          "limits",
+          "token_saving",
+          "prompt_store",
+          "universal_system_prompt",
+          "response_cache",
+          "context_compaction"
+        ]
+      }
+    },
+    "/v1/messages/count_tokens": {
+      "post": {
+        "description": "Counts input tokens with the provider serving `model`. Provider errors are returned as the provider sent them. When the provider has no counting endpoint the gateway returns a local estimate and sets the response header `x-quilr-token-count-source: estimate`.",
+        "operationId": "Anthropic_count_message_tokens_global_v1_messages_count_tokens",
+        "parameters": [
+          {
+            "description": "Anthropic API version, forwarded to the provider. When absent, the gateway sends the version configured for the provider (by default `2023-06-01`).",
+            "in": "header",
+            "name": "anthropic-version",
+            "required": false,
+            "schema": {
+              "example": "2023-06-01",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma separated Anthropic beta feature names. Repeated headers are joined. Forwarded to the provider; betas a provider does not support may be dropped for that provider.",
+            "in": "header",
+            "name": "anthropic-beta",
+            "required": false,
+            "schema": {
+              "example": "prompt-caching-2024-07-31",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "in": "header",
+            "name": "X-User-Email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "in": "header",
+            "name": "X-Conversation-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnthropicCountTokensRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnthropicCountTokensResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              },
+              "X-Quilr-Token-Count-Source": {
+                "$ref": "#/components/headers/X-Quilr-Token-Count-Source"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/AnthropicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/AnthropicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnthropicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnthropicError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/AnthropicError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/AnthropicError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/AnthropicError502"
+          },
+          "503": {
+            "$ref": "#/components/responses/AnthropicError503"
+          },
+          "504": {
+            "$ref": "#/components/responses/AnthropicError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Count message tokens",
+        "tags": [
+          "Anthropic Messages"
+        ],
+        "x-quilr-alias-of": "/anthropic_messages/v1/messages/count_tokens"
       }
     }
   },

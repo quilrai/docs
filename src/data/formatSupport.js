@@ -120,12 +120,12 @@ const MANTLE_SOON = 'Claude models served only through Bedrock Mantle (such as C
 
 export default {
   formats: [
-    { id: 'chat', label: 'Chat Completions', endpoint: 'POST /openai_compatible/v1/chat/completions' },
-    { id: 'responses', label: 'Responses', endpoint: 'POST /openai_responses/v1/responses' },
-    { id: 'messages', label: 'Anthropic Messages', endpoint: 'POST /anthropic_messages/v1/messages' },
-    { id: 'gemini', label: 'Gemini generateContent', endpoint: 'POST /vertex_ai/.../models/{model}:generateContent' },
-    { id: 'converse', label: 'Bedrock Converse', endpoint: 'POST /bedrock-runtime/model/{modelId}/converse' },
-    { id: 'invoke', label: 'Bedrock InvokeModel', endpoint: 'POST /bedrock-runtime/model/{modelId}/invoke' },
+    { id: 'chat', label: 'Chat Completions', endpoint: 'POST /v1/chat/completions' },
+    { id: 'responses', label: 'Responses', endpoint: 'POST /v1/responses' },
+    { id: 'messages', label: 'Anthropic Messages', endpoint: 'POST /v1/messages' },
+    { id: 'gemini', label: 'Gemini generateContent', endpoint: 'POST /v1beta/models/{model}:generateContent' },
+    { id: 'converse', label: 'Bedrock Converse', endpoint: 'POST /model/{modelId}/converse' },
+    { id: 'invoke', label: 'Bedrock InvokeModel', endpoint: 'POST /model/{modelId}/invoke' },
   ],
 
   providers: [
