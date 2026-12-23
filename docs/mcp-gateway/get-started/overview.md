@@ -65,7 +65,7 @@ Go to **Settings > AI Gateway > MCP Gateway**.
 | **Tool updates** | The queue of tools added or changed upstream, with the gateway default for new-tool approval. See [Tool change watch](../protect/tool-change-watch). |
 | **Allowed Agents** | Which AI clients may connect, and which servers each one sees |
 | **Add MCP server** | The Add MCP drawer. See [Adding MCP Servers](../servers-and-connections/adding-mcp-servers). |
-| **...** | **Connections** (who has connected to which server) and **ZIA integration** (see [Web Search Policy](../protect/web-search-security)) |
+| **...** | **Connections** (who has connected to which server), **ZIA integration** (see [Web Search Policy](../protect/web-search-security)) and **Copy all-MCPs log key**, a read-only key for the [Log Export API](../api-reference/log-export-api#get-a-log-export-key) across every server |
 
 | Summary tile | Shows |
 |--------------|-------|
@@ -98,7 +98,7 @@ Each configured server has a card.
 | Chips | **Tools**, **Guardrails**, **Scoped rules**, **Token saving**, and **Tool list** once a [tool list](../protect/tool-lists) switch is on (for example **Most-used · -91%**). Each opens that section. |
 | Actions | **Show tools**, **Uninstall**, and the enable toggle |
 | Traffic | Calls over time, users, tokens saved, top tools |
-| **Inspect** | **Logs** (the server's activity), **Open in Inventory** |
+| **Inspect** | **Logs** (the server's activity), **Open in Inventory**, **Analytics**, **Copy logs key** (a read-only key for this server's logs) and **Export API docs** |
 | **Configure** | **General**, **API** (API servers only), **Guardrails**, **Token Saving**, **Tool list** (remote servers), **Tools**, **Group & User Rules** |
 
 A server waiting for an administrator OAuth sign-in shows **Connect OAuth** on its card.

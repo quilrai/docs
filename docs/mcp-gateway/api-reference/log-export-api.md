@@ -24,24 +24,42 @@ Content-Type: application/x-ndjson
 
 ## Authentication
 
-Pass a log export key from MCP Gateway:
+Pass a [log export key](#get-a-log-export-key) from MCP Gateway:
 
 ```http
 X-Quilr-Log-Export-Key: sk-export-...
 ```
 
-Do not use your MCP API token or admin API key as the request credential for this endpoint. The log export key is separate from tool-call authentication and management API authentication.
+The log export key is separate from every other key. MCP API tokens, [Management API](./management-api) keys and keys made in the console's **API Keys** page do not work here and return `403`.
 
-MCP Gateway exposes two export scopes:
+MCP Gateway has two log export keys:
 
-| Export key | Scope |
-|------------|-------|
-| `log_export_key` | Exports logs only for the MCP backend it belongs to. |
-| `tenant_log_export_key` | Exports logs for all MCP backends in the tenant. |
+| Export key | Starts with | Scope |
+|------------|-------------|-------|
+| Server key | `sk-export-` | Exports logs only for the MCP server it belongs to. |
+| All-MCPs key | `sk-exportl-` | Exports logs for all MCP servers in the tenant. |
 
 Both scopes use the same endpoint, header, query parameters, pagination model, and response format. In tenant-scoped exports, each `mcpgateway.tool_call` event still includes the concrete backend in `backend.id` and `backend.name`.
 
-Admin backend management responses in the console include `log_export_key` for each backend and `tenant_log_export_key` for the tenant. The Management API never returns these keys. Treat both as bearer secrets. They cannot call MCP tools, but they can read exportable tool call logs for their scope.
+Treat both keys as secrets. They cannot call MCP tools, but they can read exportable tool call logs for their scope.
+
+### Get a log export key
+
+You do not create these keys. MCP Gateway already has them, and you copy the one you need from the console.
+
+1. Go to **Settings > AI Gateway > MCP Gateway**.
+2. Copy the key for the logs you want:
+   - **One server:** on the server's card, in the **Inspect** row, click **Copy logs key**.
+   - **All servers:** at the top right of the page, open the **...** menu and click **Copy all-MCPs log key**.
+3. Store the key in your secret manager and send it in the `X-Quilr-Log-Export-Key` header.
+
+| If | Then |
+|----|------|
+| You do not see **Copy logs key** | Your role cannot reveal secrets or read this server's analytics. Ask an administrator. |
+| You see **Copy logs key** but not **Copy all-MCPs log key** | Your access covers some servers, not all of them. The all-MCPs key needs access to every server. |
+| The API returns `403` with `invalid_export_key` | The key is not a log export key. Copy it again with the steps above. |
+
+The console records each copy in the audit log. The Management API never returns these keys.
 
 ## Query Parameters
 
