@@ -170,6 +170,37 @@ Sarvam serves only its chat models here. Its speech and text models use the [Sar
 
 `/anthropic_messages/v1/messages` takes the native Anthropic request shape. Use it with the Anthropic SDKs and Claude Code. Served natively by `anthropic_messages`, `anthropic_messages_bedrock`, `anthropic_messages_azure`, `anthropic` and Claude models on `bedrock`; DeepSeek through its Anthropic-compatible endpoint. Every other conversational provider (for example GPT on Azure OpenAI) is reached through [any-to-any formats](../api-reference/any-to-any-formats).
 
+### Claude Opus 5.6 and Sonnet 5.6 {#claude-opus-5-6}
+
+Claude Opus 5.6 and Claude Sonnet 5.6 work on the same provider types as Claude Opus 5.5 and Sonnet 5.5. Select the model on the provider and send its name as usual.
+
+| Provider type | Model name |
+|---------------|------------|
+| `anthropic_messages`, `anthropic` | `claude-opus-5-6`, `claude-sonnet-5-6` |
+| `bedrock`, `anthropic_messages_bedrock` | An inference profile ID: `global.anthropic.claude-opus-5-6` or `us.anthropic.claude-opus-5-6` (for Sonnet, `global.anthropic.claude-sonnet-5-6` or `us.anthropic.claude-sonnet-5-6`) |
+| `anthropic_messages_azure` | Your deployment name. Claude Opus 5.6 needs a deployment hosted on Anthropic; Claude Sonnet 5.6 also runs on one hosted on Azure. |
+
+| Topic | Behavior |
+|-------|----------|
+| Cost | Same list prices as the 5.5 models, per million tokens. Opus 5.6: $4 input, $20 output, $0.20 cache read, cache writes $5 (5 minutes) and $8 (1 hour). Sonnet 5.6: $2 input, $10 output, $0.10 cache read, cache writes $2.50 and $4. Regional inference profiles on AWS Bedrock (such as `us.`) cost 1.1 times these prices. |
+| Limits | 1 million tokens of context and up to 128,000 output tokens. |
+| Thinking | Always on. Set the depth with `output_config.effort` (`low`, `medium`, `high`, `xhigh`, `max`; the default is `medium`). A thinking budget or `thinking: {"type": "disabled"}` on a native Messages request returns Anthropic's 400. When a translated request turns reasoning off, the gateway sends effort `low` instead, if the model name shows it is Claude Opus 5.6 or Sonnet 5.6 (a custom Azure deployment name may not). |
+| Sampling | Anthropic rejects non-default `temperature`, `top_p` and `top_k`. Remove them from your requests. |
+| Tool choice | Anthropic rejects a forced tool choice (`any` or a named tool) with a 400. Use `auto` and name the tool in the prompt. |
+| Structured output | Claude can stop with `schema_enforcement_failed` when its output does not match your schema. Discard that response, run none of its tool calls, and send the request again. Anthropic Messages clients receive this stop reason as is. Chat Completions clients receive `content_filter`, and Responses clients receive `incomplete` with the reason `content_filter`. These models reject the `nullable` schema keyword. Use `"type": ["string", "null"]` instead, or for a field with `enum`, `anyOf` with the enum and `{"type": "null"}`. The gateway makes this change for you on translated requests, such as a Responses client calling Claude, when the model name shows it is Claude Opus 5.6 or Sonnet 5.6 (a custom Azure deployment name may not). Chat Completions on the `anthropic_messages*` types does not support structured output. |
+| Conversation history | See [Edited conversation history](#edited-conversation-history). |
+| AWS Bedrock | Served through the Bedrock Runtime endpoint only (InvokeModel and Converse). |
+| Data retention | Claude Opus 5.6 needs 30-day data retention on your provider account. An Anthropic organization with zero data retention gets a 400 unless Anthropic has approved it for this model. Claude Sonnet 5.6 does not have this requirement. |
+
+#### Edited conversation history {#edited-conversation-history}
+
+Claude ties each `thinking` block to the exact conversation before it. If an earlier message changes and your client sends the `thinking` blocks back, Claude 5.6 refuses the request with a 400 (`The block is bound to a different conversation`). Request redaction can cause this: the provider received the redacted message, and your client later sends back its original copy.
+
+When this happens and the request still has time left, the gateway sends it once more and lets Claude drop only the thinking blocks that no longer match. Your messages, text and tool calls stay as they are, and the refused request is not billed. The response then carries the header `x-quilr-thinking-dropped: prefix_mismatch`. If the second request also fails, you receive that error.
+
+- To avoid most extra requests, send each assistant turn back exactly as you received it, and add new messages at the end instead of changing old ones. A conversation with a redacted message still needs the extra request on later turns while it sends those `thinking` blocks back.
+- To receive Anthropic's 400 instead, set `thinking.block_binding.prefix_mismatch_behavior` to `error` in your request, with Anthropic's `thinking-binding-controls-2026-08-01` beta.
+
 ## AWS Bedrock Runtime (boto3)
 
 Point a boto3 `bedrock-runtime` client at `https://guardrails-usa-2.quilr.ai/bedrock-runtime` (or your [region](../get-started/integration-guide#region)) and sign with the Quilr key as both access key ID and secret. Paths: `/model/{model_id}/converse`, `/converse-stream` and `/invoke` (also under `/bedrock-runtime/`).
