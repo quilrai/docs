@@ -10,6 +10,14 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Claude Opus 5.6 and Sonnet 5.6 (2026-12-23)
+
+- **New: `claude-opus-5-6` and `claude-sonnet-5-6`.** Priced from the catalog at the same prices as the 5.5 models: $4 / $20 per million input / output tokens for Opus, $2 / $10 for Sonnet
+- **Changed conversations keep working.** Claude 5.6 refuses a request that sends back `thinking` blocks after an earlier message changed, which redaction can cause. If the request still has time left, the gateway now sends it once more, lets Claude drop the thinking that no longer matches, and adds the header `x-quilr-thinking-dropped`
+- Output that does not match your schema (`schema_enforcement_failed`) is never returned as a finished answer, and its tool calls are never run by the gateway
+- Claude Opus 5.6 needs 30-day data retention on your provider account, unless Anthropic has approved your organization for zero data retention with this model
+- Details: [Claude Opus 5.6 and Sonnet 5.6](../apps-and-providers/provider-support#claude-opus-5-6)
+
 ## Combine budgets for people in several groups (2026-12-22)
 
 - **New: Combine budgets.** Joins separate group budgets into one, so each person counts in only one. Limits and usage so far stay

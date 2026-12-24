@@ -521,6 +521,7 @@ A cooldown routes around a provider; it never refuses a request. A cooling targe
 |---|---|---|
 | `x-quilr-attempts` | More than one send | Number of sends, retries included |
 | `x-quilr-failover` | Served by a backup | The tier that served it: `route`, `fallback`, `same_model` or `app` |
+| `x-quilr-thinking-dropped` | Claude refused earlier thinking because the conversation had changed, and the gateway sent the request again, letting Claude drop the thinking that no longer matched | `prefix_mismatch`. See [Edited conversation history](../apps-and-providers/provider-support#edited-conversation-history). |
 
 The request log lists every try with its provider, model, tier, outcome, status, latency and spend. The failover preview shows where an app's failed requests would go.
 
