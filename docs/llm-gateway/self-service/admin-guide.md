@@ -208,7 +208,7 @@ To decide, open a request and **Approve request** with an **Approved until** dat
 
 A budget increase raises the person's own budget on that app until the end date. If the person has no such budget on that app, the approval is refused and the request stays pending: set a budget up, then approve again.
 
-**Settings changes** lists changes developers asked for to app settings, shared keys and platform providers. Only admins approve these, never app owners. The same list opens from **Approvals** at the top of the LLM Gateway page. See [Audit Log](../monitor/app-audit-log#change-requests).
+**Settings changes** lists changes developers asked for to app settings, shared keys and platform providers. Only admins approve these, never app owners. The same list opens from **Approvals** at the top of the LLM Gateway page. See [Audit Log](../monitor/app-audit-log#change-requests). To hear about new requests by Slack, email or webhook, add a **Self-service settings changes** rule in [Alerts](../monitor/alerts#self-service-settings-changes); its **Review in console** link opens the request here.
 
 ## People
 
