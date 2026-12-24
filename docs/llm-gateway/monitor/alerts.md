@@ -354,7 +354,7 @@ A **Self-service settings changes** rule sends one `POST` per request event. The
 | `data.status` | The request's status in this event: `pending`, `approved` or `rejected`. |
 | `data.decided_at`, `data.decided_by` | On `approved` and `rejected` only. |
 | `data.sequence` | `1` for the new request, `2` for its decision, so a receiver can order the two. |
-| `data.console_url` | Opens the request in the console. Present when your deployment has a console address set. |
+| `data.console_url` | Opens the request in the console it was made in. Present for requests made in the console; for requests made another way (such as the Management API), present when your deployment has a console address set. |
 
 Delivery is at least once: if a send is retried, the receiver can get the same `event_id` twice. A request and its decision have different `event_id` values.
 
