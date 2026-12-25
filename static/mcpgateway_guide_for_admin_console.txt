@@ -15,7 +15,8 @@ WHERE
 
 PAGE LAYOUT (top to bottom)
 - Header buttons: Overall analytics | OneMCP endpoint | Remote Connectors | Library (badge = pending user install requests) |
-  Tool updates | Allowed Agents | Add MCP server | "..." (More MCP Gateway actions) > Connections | ZIA integration
+  Tool updates | Allowed Agents | Add MCP server | "..." (More MCP Gateway actions) > Connections | ZIA integration |
+  Copy all-MCPs log key (Log Export API key for every server; needs access to all servers)
 - Summary tiles (rows are clickable filters/shortcuts):
   TOOL CALLS: People calling, Tools called, Success, "% of them came through OneMCP" -> opens analytics
   ESTATE: Serving / Awaiting / No tools -> filters server list by state; "N enabled - N disabled"
@@ -31,7 +32,8 @@ PAGE LAYOUT (top to bottom)
   endpoint, UPSTREAM (or API base URL), p95/failures, status (SERVING etc.), transport, auth
   Chips: Tools, Guardrails, Scoped rules, Token saving (each opens that Configure section), Show tools,
   Uninstall, enable toggle; usage stats (calls, users, tokens saved, top tools)
-  Rows: Inspect (Logs = activity, Open in Inventory) | Configure (General, Guardrails, Token Saving, Tools,
+  Rows: Inspect (Logs = activity, Open in Inventory, Analytics, Copy logs key = Log Export API key for this server,
+  Export API docs) | Configure (General, Guardrails, Token Saving, Tools,
   Group & User Rules; API on API MCPs)
   Awaiting servers show a "Connect OAuth" button
 
