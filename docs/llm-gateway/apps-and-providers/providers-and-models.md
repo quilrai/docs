@@ -90,6 +90,7 @@ For a model endpoint inside a private network, select a [remote connector](./rem
 | Groq | Chat completions and Responses (`groq`) |
 | DeepInfra | Chat completions and embeddings (`deepinfra`) |
 | Together AI | Chat, speech, images, embeddings and rerank (`together_ai`) |
+| Meta | Chat, Responses, Messages and images (`meta`) |
 | Perplexity | Agent API, decision and embedding models (`perplexity`), Orchestrator (`perplexity_orchestrator`) |
 | Cohere | Chat, embeddings, rerank and speech to text (`cohere`), Rerank only (`cohere_rerank`) |
 | ElevenLabs | Text to speech, speech to text, dialogue, sound effects, music, voice changer, audio isolation, voice design, forced alignment and dubbing (`elevenlabs`) |

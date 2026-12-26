@@ -19,8 +19,8 @@ Mistral OCR and fill-in-the-middle, and xAI images, videos and batches, are serv
 | Family | Default | Endpoints | Providers | Streaming |
 |--------|---------|-----------|-----------|:---------:|
 | `moderations` | On | `POST /moderations` | `openai`, `mistral`, `general` | - |
-| `images` | On | `POST /images/generations` | `openai`, `azureopenai`, `gemini_chatcompletions`, `general` | ✓ (`openai`) |
-| | | `POST /images/edits` | `openai`, `general`, `azureopenai` (multipart) | ✓ (`openai`) |
+| `images` | On | `POST /images/generations` | `openai`, `azureopenai`, `gemini_chatcompletions`, `general`, `meta` | ✓ (`openai`) |
+| | | `POST /images/edits` | `openai`, `general`, `meta`, `azureopenai` (multipart) | ✓ (`openai`) |
 | | | `POST /images/variations` | `openai` (multipart) | - |
 | `completions` | On | `POST /completions` | `openai`, `azureopenai`, `deepseek` (FIM beta), `cerebras`, `general` | ✓ |
 | `files` | Off | `POST`, `GET /files`; `GET`, `DELETE /files/{file_id}`; `GET /files/{file_id}/content` | `openai`, `azureopenai`, `mistral`, `xai` | - |
@@ -42,6 +42,7 @@ Every path also works without `/v1` (for example `/openai_compatible/moderations
 | `deepseek` | completions (FIM through DeepSeek's beta endpoint) |
 | `cerebras` (new) | completions |
 | `together_ai` (new) | images (generations), completions, files, batches |
+| `meta` (new) | images (generations, edits) |
 | `general` | moderations, images (generations, edits), completions |
 
 The new providers also serve existing endpoints: `mistral` serves chat, embeddings and transcription, `xai` serves chat, and `xai_responses` serves the Responses API. See [xAI and Mistral](../apps-and-providers/provider-support#xai-and-mistral).
@@ -74,7 +75,7 @@ A vendor's own APIs have their own route under its prefix. The same family engin
 | `videos` | Off | `POST /xai/v1/videos/generations`, `/xai/v1/videos/edits`, `/xai/v1/videos/extensions`; `GET /xai/v1/videos/{request_id}` | `xai` | - |
 | `batches` | Off | `POST`, `GET /xai/v1/batches`; `GET /xai/v1/batches/{batch_id}`; `POST`, `GET /xai/v1/batches/{batch_id}/requests`; `GET /xai/v1/batches/{batch_id}/results`; `POST /xai/v1/batches/{batch_id}:cancel` | `xai` | - |
 
-A key of another provider type gets `400 unsupported_provider_for_<family>`. On an app with several providers the route uses the vendor's connection for the requested model; batch and video calls, which carry no model, use the app's only connection of that type. xAI's Responses API has its own vendor route too, `/xai/v1/responses`, described in [xAI and Mistral](../apps-and-providers/provider-support#vendor-routes).
+A key of another provider type gets `400 unsupported_provider_for_<family>`. On an app with several providers the route uses the vendor's connection for the requested model; batch and video calls, which carry no model, use the app's only connection of that type. xAI's Responses API has its own vendor route too, `/xai/v1/responses`, described in [xAI and Mistral](../apps-and-providers/provider-support#vendor-routes), and so does Meta's, `/meta/v1/responses`, described in [Meta](../apps-and-providers/provider-support#meta).
 
 ## Examples
 
@@ -130,7 +131,7 @@ The OpenAI SDKs work unchanged: point `base_url` at `https://<region>/openai_com
 Family routes are not scanned for sensitive data. A Policy Engine detection rule on these surfaces reports `unsupported_route_capability`. Use the chat, Responses or embeddings endpoints where content must be scanned, or restrict which models an app can reach.
 :::
 
-**Usage accounting:** `completions` and `images` count tokens and spend like chat and enforce output-token limits. `moderations`, `ocr`, `files`, `batches` and `videos` count requests. Mistral OCR (Mistral and Azure) is also billed per processed page at the catalog's per-page rate. An image response without token counts charges no tokens; the provider's usage is kept on the log.
+**Usage accounting:** `completions` and `images` count tokens and spend like chat and enforce output-token limits. Meta images are billed per image and count no tokens, so the app's and model's output-token limits do not apply to them. `moderations`, `ocr`, `files`, `batches` and `videos` count requests. Mistral OCR (Mistral and Azure) is also billed per processed page at the catalog's per-page rate. An image response without token counts charges no tokens; the provider's usage is kept on the log.
 
 **Image streaming:** OpenAI image generations and edits stream when the request sets `stream: true` (`"true"` as a multipart form field on edits). The gateway relays OpenAI's `partial_image` and `completed` events unchanged. OpenAI may skip partial images when the final image is ready first. The request's tokens and spend come from the usage on the final `image_generation.completed` or `image_edit.completed` event, as on a buffered response. Other image providers refuse a JSON `stream: true` with `400 streaming_not_supported`.
 

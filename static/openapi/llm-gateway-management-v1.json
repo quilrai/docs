@@ -34315,7 +34315,8 @@
               "perplexity_orchestrator",
               "elevenlabs",
               "deepinfra",
-              "together_ai"
+              "together_ai",
+              "meta"
             ],
             "type": "string"
           },
@@ -34945,7 +34946,8 @@
               "perplexity_orchestrator",
               "elevenlabs",
               "deepinfra",
-              "together_ai"
+              "together_ai",
+              "meta"
             ],
             "type": "string"
           },
@@ -36985,7 +36987,8 @@
               "perplexity_orchestrator",
               "elevenlabs",
               "deepinfra",
-              "together_ai"
+              "together_ai",
+              "meta"
             ],
             "type": "string"
           },
@@ -37872,7 +37875,8 @@
               "perplexity_orchestrator",
               "elevenlabs",
               "deepinfra",
-              "together_ai"
+              "together_ai",
+              "meta"
             ],
             "type": "string"
           },

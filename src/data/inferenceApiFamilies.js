@@ -29,6 +29,7 @@ export default {
     {key: 'rerank', anchor: 'rerank', label: 'Rerank', desc: 'Cohere-compatible document reranking for every rerank provider.', tags: ['Rerank']},
     {key: 'mistral', anchor: 'mistral', label: 'Mistral', desc: "Mistral's own OCR and fill-in-the-middle APIs.", tags: ['Mistral']},
     {key: 'xai', anchor: 'xai', label: 'xAI', desc: 'Images, videos, batches and Responses with xAI server-side tools.', tags: ['xAI Images and Videos', 'xAI Batches', 'xAI Responses']},
+    {key: 'meta', anchor: 'meta', label: 'Meta', desc: "Meta's Responses API with its server-side web search.", tags: ['Meta Responses']},
     {key: 'sarvam', anchor: 'sarvam', label: 'Sarvam', desc: 'Speech to text, text to speech, translation, transliteration and language identification.', tags: ['Sarvam']},
     {key: 'typesafe', anchor: 'typesafe', label: 'TypeSafe System One', desc: 'Decision models answering typed questions with probabilities.', tags: ['TypeSafe System One']},
     {key: 'cohere', anchor: 'cohere', label: 'Cohere', desc: 'Cohere embed, rerank, parse, tokenize, batches, embed jobs and datasets in Cohere\'s own format.', tags: ['Cohere Embed and Rerank', 'Cohere Parse and Tokenize', 'Cohere Batches, Embed Jobs and Datasets']},

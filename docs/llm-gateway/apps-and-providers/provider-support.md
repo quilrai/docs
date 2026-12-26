@@ -4,8 +4,8 @@ sidebar_label: "Provider support matrix"
 sidebar_custom_props:
   badge: new
   icon: Handshake
-description: "Supported LLM providers (OpenAI, Anthropic, Azure, Bedrock, Vertex AI, xAI, Mistral, Cerebras, Groq, DeepInfra, Together AI, Perplexity, TypeSafe, DeepSeek, Oracle OCI, Sarvam, Copilot Studio) and their capability matrix with credentials per provider (incl. Oracle OCI auth modes, rerank, embeddings, Realtime, Assistants), including Oracle gateway sign-in, provider-native models through OpenAI-compatible endpoints, and the Sarvam speech and text APIs, and decision models (Microsoft-Decision-1 on Azure AI Foundry and TypeSafe Jev) through the OpenAI Decisions and System One APIs, and the Mistral and xAI vendor routes (/mistral/v1/ocr, /mistral/v1/fim/completions, /xai/v1/responses, /xai/v1/images, videos and batches), and Groq (Chat Completions, native Responses, Whisper speech to text and translation, Orpheus text to speech), and Perplexity (Agent API on the Responses route, the Orchestrator on Chat Completions, Responses and Anthropic Messages, pplx-decider decision models, pplx-embed embeddings), and DeepInfra (Chat Completions and embeddings on open models), and Together AI (Chat Completions on open models)."
-aliases: [mistral, mistral ai, xai, grok, codestral, voxtral, grok imagine, typesafe, jev, system one, perplexity, sonar, agent api, perplexity orchestrator, perplexity_orchestrator, perplexity/auto, pplx-decider, pplx-embed]
+description: "Supported LLM providers (OpenAI, Anthropic, Azure, Bedrock, Vertex AI, xAI, Mistral, Cerebras, Groq, DeepInfra, Together AI, Meta, Perplexity, TypeSafe, DeepSeek, Oracle OCI, Sarvam, Copilot Studio) and their capability matrix with credentials per provider (incl. Oracle OCI auth modes, rerank, embeddings, Realtime, Assistants), including Oracle gateway sign-in, provider-native models through OpenAI-compatible endpoints, and the Sarvam speech and text APIs, and decision models (Microsoft-Decision-1 on Azure AI Foundry and TypeSafe Jev) through the OpenAI Decisions and System One APIs, and the Mistral and xAI vendor routes (/mistral/v1/ocr, /mistral/v1/fim/completions, /xai/v1/responses, /xai/v1/images, videos and batches), and Groq (Chat Completions, native Responses, Whisper speech to text and translation, Orpheus text to speech), and Perplexity (Agent API on the Responses route, the Orchestrator on Chat Completions, Responses and Anthropic Messages, pplx-decider decision models, pplx-embed embeddings), and DeepInfra (Chat Completions and embeddings on open models), and Together AI (Chat Completions on open models), and Meta (Muse models on Chat Completions, Responses and Anthropic Messages, and Muse Image)."
+aliases: [mistral, mistral ai, xai, grok, codestral, voxtral, grok imagine, typesafe, jev, system one, perplexity, sonar, agent api, perplexity orchestrator, perplexity_orchestrator, perplexity/auto, pplx-decider, pplx-embed, meta, muse, muse spark, muse ember, muse wonder, muse image]
 ---
 
 # Provider Support
@@ -47,6 +47,7 @@ One row per provider type. The type is what you select in the console and what y
 | `groq` | Groq | ✓ | ↻ | ✓ | - | - | - | - | ✓ | ✓ |
 | `deepinfra` | DeepInfra | ✓ | ↻ | ↻ | - | - | ✓ | - | - | ✓ |
 | `together_ai` | Together AI | ✓ | ↻ | ↻ | - | - | ✓ | ✓ | ✓ | ✓ |
+| `meta` | Meta | ✓ | ↻ | ✓ | - | - | - | - | - | ✓ |
 | `perplexity` | Perplexity (Agent API) | ↻ | ↻ | ✓ | - | - | ✓ | - | - | ✓ |
 | `perplexity_orchestrator` | Perplexity (Orchestrator) | ✓ | ↻ | ✓ | - | - | - | - | - | ✓ |
 | `cohere` | Cohere | ✓ | ↻ | ↻ | - | - | ✓ | ✓ | ✓ | ✓ |
@@ -65,11 +66,11 @@ One row per provider type. The type is what you select in the console and what y
 
 - **Gemini generateContent and Bedrock Converse / InvokeModel** clients reach the same conversational providers. The [format explorer](../api-reference/any-to-any-formats#format-explorer) shows how each client format reaches each provider, model by model.
 - **Chat** on `vertex_ai` and the `anthropic_messages*` types uses the built-in adapters described in [Chat Completions adapters](../api-reference/any-to-any-formats#chat-completions-adapters).
-- **Speech** on `mistral` is transcription only. xAI and Mistral also serve the extra APIs in [xAI and Mistral](#xai-and-mistral). Cerebras is described in [Cerebras](#cerebras), Groq in [Groq](#groq), DeepInfra in [DeepInfra](#deepinfra), Together AI in [Together AI](#together-ai), Perplexity and its Orchestrator in [Perplexity](#perplexity), Cohere in [Cohere](#cohere), and ElevenLabs in [ElevenLabs](#elevenlabs). **Speech** on `cohere` is transcription only.
+- **Speech** on `mistral` is transcription only. xAI and Mistral also serve the extra APIs in [xAI and Mistral](#xai-and-mistral). Cerebras is described in [Cerebras](#cerebras), Groq in [Groq](#groq), DeepInfra in [DeepInfra](#deepinfra), Together AI in [Together AI](#together-ai), Meta in [Meta](#meta), Perplexity and its Orchestrator in [Perplexity](#perplexity), Cohere in [Cohere](#cohere), and ElevenLabs in [ElevenLabs](#elevenlabs). **Speech** on `cohere` is transcription only.
 - `bedrock` also serves native Bedrock Runtime calls from boto3. `vertex_ai` also serves the native Vertex AI routes.
 - **Speech** is text-to-speech and speech-to-text. Sarvam also serves translation, transliteration and language detection.
 - **Manual**: enter Oracle model IDs yourself.
-- **Endpoint families:** moderations, images, completions (FIM), files, batches and videos are served for several of these types. See [Endpoint families](#endpoint-families). Mistral, xAI and Cohere also have vendor routes ([Mistral and xAI](#vendor-routes), [Cohere](#cohere-routes)).
+- **Endpoint families:** moderations, images, completions (FIM), files, batches and videos are served for several of these types. See [Endpoint families](#endpoint-families). Mistral, xAI, Cohere and Meta also have vendor routes ([Mistral and xAI](#vendor-routes), [Cohere](#cohere-routes), [Meta](#meta)).
 - `azureopenai` also serves Microsoft-Decision-1 deployments on the decision routes, `perplexity` serves its `pplx-decider` models there, and `typesafe` serves only those routes. See [Decision models](#decision-models).
 - `azureopenai` also serves Mistral Document AI deployments on Azure AI Foundry for document OCR, and Claude deployments there use `anthropic_messages_azure`. See [Azure AI Foundry models](#azure-ai-foundry-models).
 - **QuilrAI-provided models** back an app through a `general` provider with base URL `https://models.quilrai.dev/v1`. Direct integration is coming soon. See [QuilrAI-Provided Models](./providers-and-models).
@@ -86,6 +87,7 @@ Combine a [regional base URL](../get-started/integration-guide#region) with a pa
 | Endpoint families | `/openai_compatible/v1/moderations`, `/images/*`, `/completions`, `/files`, `/batches`, `/videos` | `Authorization: Bearer <Quilr key>` |
 | Mistral vendor routes | `/mistral/v1/ocr`, `/mistral/v1/fim/completions` | `Authorization: Bearer <Quilr key>` |
 | xAI vendor routes | `/xai/v1/responses`, `/xai/v1/images/*`, `/xai/v1/videos/*`, `/xai/v1/batches/*` | `Authorization: Bearer <Quilr key>` |
+| Meta vendor route | `/meta/v1/responses` | `Authorization: Bearer <Quilr key>` |
 | Cohere vendor routes | `/cohere/v2/embed`, `/cohere/v2/rerank`, `/cohere/v2/parse`, `/cohere/v1/tokenize`, `/cohere/v1/detokenize`, `/cohere/v2/batches/*`, `/cohere/v1/embed-jobs/*`, `/cohere/v1/datasets/*` | `Authorization: Bearer <Quilr key>` |
 | Anthropic Messages | `/anthropic_messages/v1/messages` | `x-api-key: <Quilr key>` |
 | Responses | `/openai_responses/v1/responses` | `Authorization: Bearer <Quilr key>` |
@@ -113,6 +115,7 @@ Every provider also has a **Provider label** and a **Models** list. Field names 
 | `groq` | API key | API key | - (the endpoint is fixed: `https://api.groq.com/openai/v1`) | Console, API |
 | `deepinfra` | API key | API key | - (the endpoint is fixed: `https://api.deepinfra.com/v1/openai`) | Console, API |
 | `together_ai` | API key | API key | - (the endpoint is fixed: `https://api.together.ai/v1`) | Console, API |
+| `meta` | API key | API key | - (the endpoint is fixed: `https://api.meta.ai/v1`) | Console, API |
 | `perplexity` | API key | API key | - (the endpoint is fixed: `https://api.perplexity.ai`) | Console, API |
 | `perplexity_orchestrator` | API key (the same Perplexity key) | API key | - (the endpoint is fixed: `https://api.perplexity.ai/orchestrator/v1`) | Console, API |
 | `cohere` | API key | API key | - (the endpoint is fixed: `https://api.cohere.com`) | Console, API |
@@ -355,7 +358,7 @@ Chat models (`sarvam-105b`, `sarvam-105b-conversations`, and the beta `glm5.2`, 
 
 ## Responses API
 
-`/openai_responses/v1/responses` is a native passthrough for `openai`, `openai_responses`, `azureopenai`, `openai_responses_azure`, `xai_responses`, `oracle_responses`, `bedrock`, `groq`, `perplexity` (its Agent API), `perplexity_orchestrator` and `general` endpoints that serve `/responses`; `xai` switches to xAI's Responses endpoint with the same key. Create, retrieve, cancel, delete and list input items are supported; Groq's Responses API and Perplexity's Orchestrator are stateless and Perplexity's Agent API serves no stored-response routes, so `groq`, `perplexity` and `perplexity_orchestrator` serve create only. Azure-style paths work too: `/openai_responses/openai/deployments/{deployment}/responses`. The deployment goes in `body.model`.
+`/openai_responses/v1/responses` is a native passthrough for `openai`, `openai_responses`, `azureopenai`, `openai_responses_azure`, `xai_responses`, `oracle_responses`, `bedrock`, `groq`, `perplexity` (its Agent API), `perplexity_orchestrator`, `meta` and `general` endpoints that serve `/responses`; `xai` switches to xAI's Responses endpoint with the same key. Create, retrieve, cancel, delete and list input items are supported; Groq's Responses API and Perplexity's Orchestrator are stateless and Perplexity's Agent API serves no stored-response routes, so `groq`, `perplexity` and `perplexity_orchestrator` serve create only. Meta serves everything except listing input items, and `tool_choice` `none` goes to its Messages API (see [Meta](#meta)). Azure-style paths work too: `/openai_responses/openai/deployments/{deployment}/responses`. The deployment goes in `body.model`.
 
 Guardrails scan `input_text` parts and `instructions` on the request, and `output_text` on non-streaming responses. On native providers, `previous_response_id` and built-in tools pass through.
 
@@ -672,6 +675,74 @@ curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/audio/transcriptions
 | Files and batches | Served on the shared file and batch routes, which are off by default (see [endpoint families](../api-reference/endpoint-families)). Upload a batch input file in OpenAI's form with `purpose` `batch`; the gateway sends it to Together AI as `batch-api` and adds the file name Together AI requires. Batches come back in OpenAI's shape with OpenAI's statuses, and Together AI's own status is kept in `provider_status`. Each line of a batch file follows Together AI's format (`custom_id` and `body`). |
 | Errors | Together AI's own errors come back in the OpenAI error shape, for example `401` `invalid_api_key` and `404` `model_not_available`. |
 | Pricing | Open models are hosted by several vendors at different prices. Set the prices you pay Together AI under the provider's model costs so cost reports match your invoice. |
+
+## Meta
+
+`meta` calls Meta's Model API at `https://api.meta.ai/v1`. It takes one API key; the base URL is fixed by QuilrAI, and any `base_url` sent through the Management API is ignored.
+
+| Provider type | Console tile and API | What one key serves |
+|---------------|----------------------|---------------------|
+| `meta` | **Meta** › Chat, Responses, Messages & images | Muse text models (Wonder, Spark and Ember) on Chat Completions, Responses and Anthropic Messages, and Muse Image generation and edits. |
+
+### Add the provider {#add-meta-provider}
+
+1. Open **Settings > AI Gateway > Models > Models** and click **Add your own models** (the same picker appears when you create or edit an app).
+2. Search for `meta` and select the **Meta** tile.
+3. Keep or edit the **Provider label**, paste the **API key**, click **Check key and list models**, then select the models and save. See [Providers and Models](./providers-and-models#add-a-provider).
+
+Meta lists models from `/v1/models`. The gateway lists the chat and image models, each with its type, and leaves out the video, voice and segmentation models, which it does not route. Checking an image model does not generate an image. Enable every model you call. On an app whose main provider is not Meta, a request reaches Meta when its model is enabled only on the Meta connection, or when it names that connection with `X-Provider-Label`. Adding Meta does not change where your other requests go.
+
+| API | Path | Meta | Example model |
+|-----|------|:----:|---------------|
+| Chat Completions | `/openai_compatible/v1/chat/completions` | ✓ | `muse-ember-1.1` |
+| Responses | `/openai_responses/v1/responses` | ✓ | `muse-ember-1.1` |
+| Responses, Meta's own route | `/meta/v1/responses`; `GET`, `DELETE /meta/v1/responses/{response_id}`; `POST /meta/v1/responses/{response_id}/cancel` | ✓ | `muse-ember-1.1` |
+| Anthropic Messages, Bedrock InvokeModel (Claude body) | Their native paths | ✓ (sent to Meta's Messages API) | `muse-ember-1.1` |
+| Gemini generateContent, Bedrock Converse | Their native paths | Translated to Chat | `muse-ember-1.1` |
+| Image generation | `/openai_compatible/v1/images/generations` | ✓ | `muse-image-2.0` |
+| Image edits | `/openai_compatible/v1/images/edits` (JSON or multipart) | ✓ | `muse-image-2.0` |
+| Embeddings, rerank, speech, video, files, batches | - | - (not routed to Meta) | - |
+
+`/meta/v1/responses` serves only `meta` connections: another provider is refused with `400` `provider_not_supported_on_route`. Creating a response there gets the same guardrails, limits and logging as on the shared Responses route; reading, deleting and cancelling one check access only (see Stored responses below).
+
+### Meta examples
+
+```bash
+# Chat Completions (streaming and tool calls work too)
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/chat/completions \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "muse-ember-1.1", "messages": [{"role": "user", "content": "Say hello."}], "max_completion_tokens": 1024}'
+
+# Responses on Meta's own route, with Meta's web search
+curl https://guardrails-usa-2.quilr.ai/meta/v1/responses \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "muse-ember-1.1", "input": "What changed in the news today?", "tools": [{"type": "web_search"}]}'
+
+# Anthropic Messages client
+curl https://guardrails-usa-2.quilr.ai/anthropic_messages/v1/messages \
+  -H "x-api-key: <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "muse-ember-1.1", "max_tokens": 1024, "messages": [{"role": "user", "content": "Say hello."}]}'
+
+# Image generation
+curl https://guardrails-usa-2.quilr.ai/openai_compatible/v1/images/generations \
+  -H "Authorization: Bearer <Quilr key>" -H "Content-Type: application/json" \
+  -d '{"model": "muse-image-2.0", "prompt": "A red bicycle on a beach", "n": 1}'
+```
+
+### Meta behavior
+
+| Topic | Meta |
+|-------|------|
+| Tool choice | Meta's Chat and Responses APIs take only `tool_choice` `auto`. A request with `none` (also Gemini `NONE`) is sent to Meta's Messages API instead and answered in your format. If you set no output limit, that call uses 32,768 tokens. Three cases stay on Meta's own API and return its `400`: a Responses request with `previous_response_id` or another stored reference, a Responses request with `background: true`, and a request that also declares a tool Meta runs itself, such as `web_search`. No Meta API forces a tool call, so `required`, `any` or one named function returns Meta's `400` on every route: use `auto` and tell the model in the prompt to call the tool. |
+| Unsupported parameters | Meta answers `400` to `stop`, `logprobs`, `logit_bias` and `n` above 1 on Chat, and to `stop_sequences` on Messages. The gateway passes that error on, except that a Chat request sent to Messages because of its `tool_choice` `none` goes without `logprobs` and `logit_bias`. `top_k` is left out of Messages requests, because Meta refuses it. |
+| Web search | Meta runs the `web_search` tool itself on Responses and Messages. Each search is billed ($2.50 per 1,000). |
+| Stored responses | Create, retrieve, delete and cancel. `input_items` returns `400 operation_not_supported` on the shared route; `/meta/v1` has no such route. Meta stores a response by default, under your Meta account; send `store: false` to turn that off. A response answered through Messages (see Tool choice) is not stored: its id starts with `resp_qtx_` and cannot be retrieved or used as `previous_response_id`. On an app whose main provider is not Meta, send the Meta connection's label in the `X-Provider-Label` header on retrieve, delete and cancel, and leave `X-Provider-Name` out: the gateway reads that one first. Apps that share one Meta key can read, cancel and delete each other's stored responses by id; give an app its own Meta key to keep them apart. |
+| Background responses | `background: true` works, but the gateway records only an estimate when the response is created. The tokens and web searches Meta bills when it finishes are not added to spend or limits, and the answer, which you fetch later, is not scanned by guardrails. Leave it off where you rely on budgets or on scanning answers. |
+| Reasoning | Reasoning comes back as `reasoning_content` on Chat Completions. It counts toward the output limit, so leave room (for example 1024 tokens). |
+| Images | Billed per image returned ($0.01), not by the token counts in the answer. `muse-image-2.0` returns `b64_json` only. Streaming image generation is not supported. |
+| Guardrails | Text requests and answers are scanned like any other provider's. A stored response is returned as Meta stored it, so retrieving one does not redact it again. Image requests are not scanned by DLP, as on every image provider. |
+| Errors | Meta's own errors come back in the OpenAI error shape, for example `401` `invalid_api_key` and `402` `billing_error`. |
+| Pricing | Priced from the catalog. `muse-ember-1.0` costs more for the whole request above 200,000 input tokens. |
 
 ## Groq
 
@@ -1047,7 +1118,7 @@ Moderations, images, completions (including DeepSeek fill-in-the-middle), files,
 | Family | Providers |
 |--------|-----------|
 | Moderations | `openai`, `mistral`, `general` |
-| Images | `openai`, `azureopenai`, `gemini_chatcompletions`, `general` |
+| Images | `openai`, `azureopenai`, `gemini_chatcompletions`, `general`, `meta` |
 | Completions | `openai`, `azureopenai`, `deepseek`, `cerebras`, `general` |
 | Files (off by default) | `openai`, `azureopenai`, `mistral`, `xai` |
 | Batches (off by default) | `openai`, `azureopenai`, `mistral` |

@@ -263,7 +263,7 @@ The table below describes the text guardrails. [Attachment scanning](./attachmen
 |---------|---------|----------|
 | Chat completions, including Bedrock Converse, Vertex Gemini and Anthropic models reached through translation | Yes | Yes |
 | Native Anthropic Messages | Yes | Yes |
-| OpenAI Responses (including xAI's `/xai/v1/responses`) | Yes | Yes |
+| OpenAI Responses (including `/xai/v1/responses` and `/meta/v1/responses`) | Yes | Yes. On Meta, a stored response is not scanned again when it is retrieved: it comes back as Meta holds it, including text that was redacted in the original answer (send `store: false` to avoid keeping it). The answer of a `background: true` request on Meta is not scanned at all. |
 | Bedrock Runtime (boto3) | Yes | Yes. `converse_stream` is request only. |
 | Native Vertex / Gemini `generateContent` | Yes | Yes |
 | Embeddings, text-to-speech | Input | - |
