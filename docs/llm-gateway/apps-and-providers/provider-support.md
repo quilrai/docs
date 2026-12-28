@@ -170,6 +170,26 @@ Sarvam serves only its chat models here. Its speech and text models use the [Sar
 
 `/anthropic_messages/v1/messages` takes the native Anthropic request shape. Use it with the Anthropic SDKs and Claude Code. Served natively by `anthropic_messages`, `anthropic_messages_bedrock`, `anthropic_messages_azure`, `anthropic` and Claude models on `bedrock`; DeepSeek through its Anthropic-compatible endpoint. Every other conversational provider (for example GPT on Azure OpenAI) is reached through [any-to-any formats](../api-reference/any-to-any-formats).
 
+### Claude Code auto mode {#claude-code-auto-mode}
+
+In auto mode, Claude Code runs actions without asking, after a safety check. From February 16, 2027 that check runs only on the model provider's side, as part of the normal request. The gateway passes the check and its result through on `/anthropic_messages/v1/messages`, so there is nothing to turn on in the console.
+
+| Requirement | Value |
+|-------------|-------|
+| Claude Code | 2.1.345 or later |
+| Claude Desktop | 19.9903.1 or later |
+| Model | A Claude model that supports auto mode, on a provider that runs the check. On AWS Bedrock this depends on the model and region. |
+
+To test it, start `claude --permission-mode auto` through the gateway, ask Claude to run a command, then run `/status`. **Auto mode server** should show `Enabled`.
+
+If it shows `Disabled`:
+
+- Remove `CLAUDE_CODE_AUTO_MODE_SERVER=0` and `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` from the shell and the Claude Code settings.
+- Check that the model is a Claude model. The check is not available when another model, such as GPT, answers Claude Code.
+- On AWS Bedrock, try another Claude model or region. When Bedrock refuses the check, the gateway sends the request without it, so the model still answers but auto mode can ask for approval or deny actions.
+
+Replies to requests that ask for this check are never served from or stored in the [response cache](../cost-and-traffic/response-cache).
+
 ### Claude Opus 5.6 and Sonnet 5.6 {#claude-opus-5-6}
 
 Claude Opus 5.6 and Claude Sonnet 5.6 work on the same provider types as Claude Opus 5.5 and Sonnet 5.5. Select the model on the provider and send its name as usual.
