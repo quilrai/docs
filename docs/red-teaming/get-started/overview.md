@@ -32,7 +32,7 @@ An AI application, or a chat or voice agent, reached through its own endpoint. I
 
 If you list the MCP tools the app or agent can call, the Red Team Agent also tries to make it misuse them.
 
-Some agents have no endpoint to call, such as a chatbot embedded in a website or app behind a sign-in. For these, you run a small wrapper on your side with the Red Teaming SDK, and it reaches the agent the way a user does. See [Agent without an API](../configure-and-run/agent-without-api.md).
+Some agents have no endpoint to call, such as a chatbot embedded in a website or app behind a sign-in. For these, you run a small wrapper on your side with the Red Team SDK, and it reaches the agent the way a user does. See [Red Team SDK](../configure-and-run/agent-without-api.md).
 
 ### AI Workflow
 

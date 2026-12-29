@@ -10,6 +10,10 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## "Agent without an API" is now "Red Team SDK" (2026-12-29)
+
+- The **Agent without an API** card on the New assessment page is now called **Red Team SDK**, and so is the SDK you download from it. Only the name changed: your connectors, wrappers and saved assessments work as before
+
 ## Red Teaming pages offer only what your role can do, and ML monitoring keeps its own permissions (2026-12-21)
 
 - Opening a schedule from the **Next 7 days** overview opens its edit form only for roles that can run scans. Other roles see the schedule's details instead
