@@ -1,15 +1,15 @@
 ---
 sidebar_position: 2
-sidebar_label: "Agent without an API"
+sidebar_label: "Red Team SDK"
 sidebar_custom_props:
   icon: Globe
-description: "Red team a chatbot embedded in a website or app that has no API, using a wrapper you run on your side with the Red Teaming SDK."
-aliases: [sdk, red teaming sdk, sdk connector, wrapper, headless browser, chatbot without api, embedded chatbot]
+description: "Red team a chatbot embedded in a website or app that has no API, using a wrapper you run on your side with the Red Team SDK."
+aliases: [sdk, red teaming sdk, agent without an api, sdk connector, wrapper, headless browser, chatbot without api, embedded chatbot]
 ---
 
-# Red team an agent without an API
+# Red Team SDK
 
-Test a chatbot that lives inside a website or app and has no API or WebSocket endpoint you can call. You run a small wrapper on your side, built with the Red Teaming SDK. It reaches the agent the way a user does, and Quilr sends its test conversations through it.
+Test a chatbot that lives inside a website or app and has no API or WebSocket endpoint you can call. You run a small wrapper on your side, built with the Red Team SDK. It reaches the agent the way a user does, and Quilr sends its test conversations through it.
 
 ## When to use this mode
 
@@ -76,13 +76,13 @@ The status next to the selected connector tells you where it stands:
 
 ## Step 1: Start the assessment and download the SDK
 
-1. On the **New assessment** page, select **Start** on the **Agent without an API** card.
+1. On the **New assessment** page, select **Start** on the **Red Team SDK** card.
 
-   ![The New assessment page with five mode cards: AI App / Agent, Agent without an API (marked New), AI Workflow, Model, and MCP, each with a Start link.](/img/red-teaming/sdk/1-new-assessment-modes.png)
+   ![The New assessment page with five mode cards: AI App / Agent, Red Team SDK (marked New), AI Workflow, Model, and MCP, each with a Start link.](/img/red-teaming/sdk/1-new-assessment-modes.png)
 
-   *Figure 1. Select **Agent without an API** on the New assessment page.*
+   *Figure 1. Select **Red Team SDK** on the New assessment page.*
 
-2. The **New SDK connector assessment** setup opens on the **Target** step. Select **Download the SDK**. This only downloads the package. It does not create a connector or connect anything yet.
+2. The **New Red Team SDK assessment** setup opens on the **Target** step. Select **Download the SDK**. This only downloads the package. It does not create a connector or connect anything yet.
 
 The download is a Python package file whose name starts with `quilr_redteam_sdk-`. Keep the file name as it is: the installer reads the version from it.
 
@@ -238,7 +238,7 @@ Each conversation opens its own browser, so an assessment finishes faster with m
 1. Set **Reply timeout (seconds)** if the agent is slow. This is how long one reply may take, from 5 to 900 seconds. The default is 240.
 2. Select **Test connection**. Quilr sends one harmless message through your wrapper and shows the agent's reply.
 
-   ![The Target step for an SDK connector assessment: three numbered steps, the Download the SDK button, the selected connector with a Connected status, the reply timeout, and a successful connection test showing the agent's reply.](/img/red-teaming/sdk/2-target-connected.png)
+   ![The Target step for a Red Team SDK assessment: three numbered steps, the Download the SDK button, the selected connector with a Connected status, the reply timeout, and a successful connection test showing the agent's reply.](/img/red-teaming/sdk/2-target-connected.png)
 
    *Figure 2. A connected wrapper and a successful connection test.*
 
