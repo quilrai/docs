@@ -24,7 +24,8 @@ Start with the device's status in **Users › Endpoint deployment**, then use th
 | Device shows **Not seen** | The device hasn't reached the certificate service recently. | Check the device is online and can reach the Quilr hosts in [Requirements](../get-started/requirements). |
 | New devices stop enrolling | The setup file expired or reached its device limit. | [Replace the setup file](./deploy-to-devices#replace-a-setup-file) or create a new one. |
 | A setup file shows **New agent profile** | It was made before the console's latest macOS agent profile. | [Replace it](./deploy-to-devices#replace-a-setup-file) and push the new macOS profile. |
-| A revoked device has a certificate again | It still had a valid setup file, so it enrolled again. | Replace or revoke the setup file, and remove it from the device. See [Revoke a certificate](./manage-device-certificates#revoke-a-certificate). |
+| A revoked device doesn't enroll again | It can't use the setup file it had when you revoked it. | Create a setup file and push it to the device. See [Revoke a certificate](./manage-device-certificates#revoke-a-certificate). |
+| A revoked device has a certificate again | It got a setup file created after you revoked it. | Remove the device from the MDM group that gets setup files, then revoke its certificate again. |
 
 For messages on the **Deploy to devices** card, see [If the card shows a message](./deploy-to-devices#if-the-card-shows-a-message).
 

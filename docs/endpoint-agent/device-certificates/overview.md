@@ -49,7 +49,7 @@ Device certificates give each device its own certificate authority (CA) for insp
 
 ## Important notes
 
-- **The enrollment token is the only gate.** Any device with a valid setup file enrolls and gets a certificate straight away. There is no approval step. Treat setup files like passwords, and set a device limit and expiry that fit each rollout.
+- **The enrollment token is the only gate.** Any device with a valid setup file enrolls and gets a certificate straight away. A device you revoked is the exception: it needs a setup file created after the revoke. There is no approval step. Treat setup files like passwords, and set a device limit and expiry that fit each rollout.
 - **Turning it off is safe.** While device certificates are off, devices keep their key and use the shared Quilr certificate. Turning it back on lets them continue with their own.
 - **Virtual machines and key protection are set by Quilr.** The console no longer shows these settings. To let virtual machines enroll, contact Quilr support.
 
