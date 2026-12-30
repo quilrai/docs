@@ -61,7 +61,7 @@ The examples use **India**. For another region, replace both addresses with the 
 
 ### Amazon Bedrock
 
-Use a dedicated AWS Identity and Access Management (IAM) role for Quilr. This policy restricts Bedrock calls made with that role, including calls using temporary credentials. Other roles and users keep their own permissions.
+Use a dedicated AWS Identity and Access Management (IAM) role for Quilr. This policy restricts Bedrock calls made with that role, including calls using temporary credentials. Other roles and users keep their own permissions. The policy includes both service prefixes because [Bedrock Mantle](https://docs.aws.amazon.com/service-authorization/latest/reference/list_bedrock-mantle.html) uses separate IAM actions.
 
 1. In the AWS console, open **IAM > Roles** and select the role Quilr assumes.
 2. Check existing source IP restrictions in the role's permissions and trust policy. Include both Quilr addresses wherever required, including for `sts:AssumeRole`. Keep the trusted principal and external ID checks.
@@ -74,7 +74,7 @@ Use a dedicated AWS Identity and Access Management (IAM) role for Quilr. This po
     {
       "Sid": "DenyBedrockOutsideQuilrOutboundIPs",
       "Effect": "Deny",
-      "Action": "bedrock:*",
+      "Action": ["bedrock:*", "bedrock-mantle:*"],
       "Resource": "*",
       "Condition": {
         "NotIpAddress": {
@@ -116,7 +116,7 @@ See [OpenAI API IP allowlisting](https://help.openai.com/en/articles/20001201-ip
 ### Anthropic Claude API
 
 :::warning Protect administrator access
-The Claude Platform allowlist also restricts Claude Console access across the organization. Plan administrator recovery before saving. Any office or VPN range you keep can also reach the covered APIs with valid credentials.
+The Claude Platform allowlist also restricts Claude Console access across the organization. Claude checks your current IP when you save. To let administrators recover access, you can select **Allow admins to access this settings page from any IP address**. This lets them edit the list from outside the approved networks. Any office or VPN range you keep can also reach the covered APIs with valid credentials.
 :::
 
 1. In Claude Console, open the organization's **Security** settings and turn on **IP allowlist** if available.
