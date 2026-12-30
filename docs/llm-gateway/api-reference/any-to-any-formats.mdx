@@ -95,9 +95,9 @@ This applies to every client format and provider on an adapter or translated pai
 
 When a request is translated, each parameter is mapped to the target API's field, or dropped when the target has no equivalent. A dropped parameter is removed and the request still runs. Columns are the API the request is sent to (the explorer's wire line shows it for each pair):
 
-- **Chat Completions targets:** OpenAI, Azure OpenAI, Gemini API, xAI, Mistral, Cerebras, Groq, DeepInfra, Together AI, Cohere, Perplexity Orchestrator, DeepSeek, custom OpenAI-compatible, Bedrock OpenAI models, Vertex AI Model Garden.
+- **Chat Completions targets:** OpenAI, Azure OpenAI, Gemini API, xAI, Mistral, Cerebras, Groq, DeepInfra, Together AI, Meta, Cohere, Perplexity Orchestrator, DeepSeek, custom OpenAI-compatible, Bedrock OpenAI models, Vertex AI Model Garden.
 - **Responses targets:** OpenAI and Azure OpenAI Responses-type keys and Responses-only models, xAI Responses, the Perplexity Agent API.
-- **Anthropic targets:** Anthropic, Azure AI Foundry Anthropic, Claude on Bedrock InvokeModel.
+- **Anthropic targets:** Anthropic, Azure AI Foundry Anthropic, Claude on Bedrock InvokeModel, and Meta when the request sets the tool choice to `none`.
 - **Gemini targets:** Gemini models on Vertex AI.
 - **Converse targets:** non-Claude models on AWS Bedrock (such as Nova).
 
@@ -129,6 +129,7 @@ Per-model rules, applied only to translated requests:
 - **(a) Claude:** combinations a Claude model rejects are dropped: `temperature` with `top_p` (`top_p` dropped), `temperature` other than 1 or `top_k` with thinking, and `temperature`, `top_p` and `top_k` on models that deprecate them.
 - **(b) OpenAI reasoning models:** sampling parameters, penalties and `logprobs` are dropped (unless reasoning is off), `stop` and `logit_bias` are dropped on Chat Completions, and the effort is fitted to what the model accepts.
 - **(b) xAI:** `logit_bias` is dropped on every model; reasoning models drop penalties and `stop`. Efforts: grok-4.3 takes `none` to `xhigh`, grok-4.5 and later `minimal` to `xhigh`, grok-4.20 and grok-build none.
+- **Meta:** on the Messages API, the output limit is 32,768 tokens when none is set (not 4096), `top_k` is dropped, and no cache breakpoints are added automatically. A `none` tool choice stays on Meta's own API, which returns a `400`, when it comes with a stored reference (`previous_response_id`), `background: true` or a tool Meta runs itself (`web_search`). Forcing a tool call (`required`, `any` or one named function) always returns Meta's `400`. A Chat request that goes to the Messages API with `n` above 1 gets a `400` instead of one choice.
 - **Mistral:** `seed` is sent as `random_seed`; `user`, `logit_bias`, `store`, `verbosity` and `safety_identifier` are dropped; `developer` messages become `system`; tool call ids are rewritten to Mistral's 9-character format; inline PDF parts are sent as Mistral documents. Codestral, Ministral and Voxtral models drop reasoning effort and `logprobs`.
 - **Cerebras:** reasoning effort is fitted to `low` to `high`. Reasoning returned by the model reaches the client as its own reasoning format, and earlier reasoning in a multi-turn conversation is sent back in Cerebras' `reasoning` field; an assistant `refusal` is sent as the message text.
 - **Groq:** the same rules as Cerebras, with Groq's `reasoning` field. Groq is translated to Chat Completions only; its native Responses API serves Responses clients directly.

@@ -10,6 +10,16 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Meta provider (2026-12-25)
+
+- New provider type `meta` on a **Meta** tile, with an API key and a fixed endpoint (`https://api.meta.ai/v1`)
+- Muse text models (Wonder, Spark, Ember) on Chat Completions, Responses and Anthropic Messages, including streaming, tool calls and Meta's web search
+- `/meta/v1/responses`: Meta's Responses API on its own route; retrieve, delete and cancel by id
+- Image generation and edits with `muse-image-2.0` and `muse-image-1.0`, billed per image returned
+- Gemini and Bedrock clients reach it through any-to-any formats
+- Priced from the catalog, including web searches
+- Details: [Meta](../apps-and-providers/provider-support#meta)
+
 ## Claude Opus 5.6 and Sonnet 5.6 (2026-12-23)
 
 - **New: `claude-opus-5-6` and `claude-sonnet-5-6`.** Priced from the catalog at the same prices as the 5.5 models: $4 / $20 per million input / output tokens for Opus, $2 / $10 for Sonnet

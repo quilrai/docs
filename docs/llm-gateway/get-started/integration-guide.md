@@ -391,7 +391,7 @@ curl https://guardrails-usa-2.quilr.ai/rerank/v2/rerank \
 
 ### Mistral and xAI APIs
 
-Mistral's and xAI's own APIs have their own routes, in each vendor's own format: `/mistral/v1/ocr`, `/mistral/v1/fim/completions`, `/xai/v1/responses`, `/xai/v1/images/generations` and more. Their chat goes through the OpenAI-compatible path like any provider. See [Vendor routes](../apps-and-providers/provider-support#vendor-routes).
+Mistral's and xAI's own APIs have their own routes, in each vendor's own format: `/mistral/v1/ocr`, `/mistral/v1/fim/completions`, `/xai/v1/responses`, `/xai/v1/images/generations` and more. Their chat goes through the OpenAI-compatible path like any provider. See [Vendor routes](../apps-and-providers/provider-support#vendor-routes). Meta's Responses API has one too, `/meta/v1/responses`; see [Meta](../apps-and-providers/provider-support#meta).
 
 <Tabs groupId="lang">
 <TabItem value="python" label="Python">

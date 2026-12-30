@@ -10089,6 +10089,141 @@
           }
         },
         "type": "object"
+      },
+      "MetaResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "created_at": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "object": {
+            "const": "response",
+            "type": "string"
+          },
+          "output": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          },
+          "usage": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "MetaResponseDeleted": {
+        "additionalProperties": true,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MetaResponseRequest": {
+        "additionalProperties": true,
+        "properties": {
+          "background": {
+            "description": "Cannot be combined with `stream`. The tokens and searches of a background response are not added to spend: the gateway records only an estimate when it is created. The finished answer is returned on retrieve and is not scanned by guardrails.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "input": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": [
+              "string",
+              "array"
+            ]
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_output_tokens": {
+            "minimum": 16,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "model": {
+            "example": "muse-spark-1.3",
+            "type": "string"
+          },
+          "previous_response_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "store": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": true,
+            "description": "Meta stores the response unless this is `false`. Apps that share the Meta key can read, cancel or delete it by id, and a retrieved answer is not scanned by guardrails."
+          },
+          "stream": {
+            "description": "Return a server-sent event stream.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "temperature": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tools": {
+            "description": "Function tools and Meta server-side tools.",
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "type": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "input"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -15720,6 +15855,7 @@
                 "rerank",
                 "mistral",
                 "xai",
+                "meta",
                 "sarvam",
                 "elevenlabs",
                 "typesafe",
@@ -57712,6 +57848,685 @@
         ]
       }
     },
+    "/meta/v1/responses": {
+      "post": {
+        "description": "Creates a model response with Meta's Responses API, including Meta server-side tools. Input is scanned by guardrails before forwarding. With `stream: true` the response is a server-sent event stream of Responses events.\n\n**Gateway features on this route:** request guardrails, response guardrails (non-streaming), Guardian checks, hallucination check (non-streaming), attachment scanning, model access rules, routing groups, content routing, failover, limits, quotas and budgets, token saving, Prompt Store, universal system prompt, conversation compaction.",
+        "operationId": "Meta_create_response",
+        "parameters": [
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "JSON object of Prompt Store variable values keyed by prompt reference, e.g. `{\"<prompt reference>\": {\"tone\": \"formal\"}}`. Fills `{{variable}}` placeholders of stored prompts.",
+            "in": "header",
+            "name": "X-Prompt-Variables",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaResponseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "Server-sent events.",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success; a server-sent event stream when the request asks to stream.",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/OpenAIError409"
+          },
+          "413": {
+            "$ref": "#/components/responses/OpenAIError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/OpenAIError415"
+          },
+          "422": {
+            "$ref": "#/components/responses/OpenAIError422"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "503": {
+            "$ref": "#/components/responses/OpenAIError503"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Create a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": [
+          "request_dlp",
+          "response_dlp",
+          "guardian",
+          "hallucination",
+          "attachments",
+          "model_access",
+          "group_routing",
+          "context_routing",
+          "failover",
+          "limits",
+          "token_saving",
+          "prompt_store",
+          "universal_system_prompt"
+        ]
+      }
+    },
+    "/meta/v1/responses/{response_id}": {
+      "delete": {
+        "description": "Deletes a stored response.\n\n**Gateway features on this route:** none. Guardrails do not scan this route.",
+        "operationId": "Meta_delete_response",
+        "parameters": [
+          {
+            "name": "response_id",
+            "in": "path",
+            "required": true,
+            "description": "Response id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponseDeleted"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Delete a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": []
+      },
+      "get": {
+        "description": "Retrieves a stored response as Meta holds it: text a guardrail redacted when the response was created is returned in full.\n\n**Gateway features on this route:** none. Guardrails do not scan this route.",
+        "operationId": "Meta_get_response",
+        "parameters": [
+          {
+            "name": "response_id",
+            "in": "path",
+            "required": true,
+            "description": "Response id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Get a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": []
+      }
+    },
+    "/meta/v1/responses/{response_id}/cancel": {
+      "post": {
+        "description": "Cancels a background response that is still running. No request body.\n\n**Gateway features on this route:** none. Guardrails do not scan this route.",
+        "operationId": "Meta_cancel_response",
+        "parameters": [
+          {
+            "name": "response_id",
+            "in": "path",
+            "required": true,
+            "description": "Response id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Cancel a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": []
+      }
+    },
     "/elevenlabs/v1/audio-isolation": {
       "post": {
         "description": "Removes background noise from uploaded audio.\n\n**Gateway features on this route:** request guardrails, model access rules, limits, quotas and budgets.",
@@ -64390,6 +65205,10 @@
     {
       "description": "xAI's Responses API, including xAI server-side tools.",
       "name": "xAI Responses"
+    },
+    {
+      "description": "Meta's Responses API, including Meta server-side tools.",
+      "name": "Meta Responses"
     },
     {
       "description": "Sarvam's own speech-to-text, text-to-speech, translation, transliteration and language identification APIs, in Sarvam's request and response format, served for the app's Sarvam provider. Point the Sarvam SDK at `<gateway>/sarvam`; its `api-subscription-key` header carries the Quilr API key. Text and transcripts are scanned by guardrails; a blocked request answers 400.",

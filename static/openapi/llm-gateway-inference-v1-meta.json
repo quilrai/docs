@@ -1,0 +1,5027 @@
+{
+  "components": {
+    "headers": {
+      "Age": {
+        "description": "Seconds since the cached response was stored (cache hits only).",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "Link": {
+        "description": "`<url>; rel=\"help\"`: help link an administrator attached to this error (buffered responses only).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RateLimit": {
+        "description": "IETF RateLimit for the tightest quota: `limit=<n>, remaining=<n>, reset=<seconds>` (`reset` omitted for lifetime windows). Present when a quota or budget applies to the request (on success, on later errors and on streams). Values are a snapshot taken before the upstream call: this request's request count is included, its tokens and spend are not.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RateLimit-Policy": {
+        "description": "IETF RateLimit-Policy: one item per enforced quota, `<limit>;w=<window seconds>;qu=\"<metric>\";id=\"<quota id>\"` (`w` omitted for lifetime windows; spend in USD). Present when a quota or budget applies to the request (on success, on later errors and on streams). Values are a snapshot taken before the upstream call: this request's request count is included, its tokens and spend are not.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying (quota and limit refusals, no available target, or relayed from the provider).",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-Quilr-Attempts": {
+        "description": "Number of upstream sends made, same-target retries included. Only sent when greater than 1; also on errors.",
+        "schema": {
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "X-Quilr-Budget-Overflow": {
+        "description": "`true` when a quota admitted this request inside its overflow band (at or over its limit but under the hard stop).",
+        "schema": {
+          "enum": [
+            "true"
+          ],
+          "type": "string"
+        }
+      },
+      "X-Quilr-Cache": {
+        "description": "`HIT` or `MISS` when the app's response cache is on and the request was eligible (non-streaming Chat Completions, Anthropic Messages, Embeddings). `BYPASS` when the cache is on but this request was not looked up (for example a Prompt Store reference or `Cache-Control: no-store`). Absent when the app's response cache is off. Send `Cache-Control: no-cache` to skip the lookup (the response is still stored) or `no-store` to skip both.",
+        "schema": {
+          "enum": [
+            "HIT",
+            "MISS",
+            "BYPASS"
+          ],
+          "type": "string"
+        }
+      },
+      "X-Quilr-Error-Code": {
+        "description": "The error code (see `x-quilr-error-codes`). Sent on upstream failures, routing and translation errors, and Bedrock and Google-format errors that carry a gateway code; elsewhere the code is in the body.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Error-Source": {
+        "description": "`upstream` when the provider failed (status and scrubbed reason relayed), `gateway` for the gateway's own routing refusals.",
+        "schema": {
+          "enum": [
+            "upstream",
+            "gateway"
+          ],
+          "type": "string"
+        }
+      },
+      "X-Quilr-Failover": {
+        "description": "Failover tier of the target that served, when it was not the first choice: `route` (another member of the route), `fallback` (an explicit fallback), `same_model` (the same model on another provider) or `app` (another target of the app). Also on errors.",
+        "schema": {
+          "enum": [
+            "route",
+            "fallback",
+            "same_model",
+            "app"
+          ],
+          "type": "string"
+        }
+      },
+      "X-Quilr-Quota-Blocked-By": {
+        "description": "Comma-separated ids of every quota that refused the request (429).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Quota-Id": {
+        "description": "Id of the primary exhausted quota (429 `quota_exceeded`).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Quota-Remaining": {
+        "description": "Remaining allowance of the tightest quota (USD for spend). Present when a quota or budget applies to the request (on success, on later errors and on streams). Values are a snapshot taken before the upstream call: this request's request count is included, its tokens and spend are not.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Quota-Reset": {
+        "description": "Reset time of the tightest quota (ISO 8601 UTC); omitted for lifetime windows. Present when a quota or budget applies to the request (on success, on later errors and on streams). Values are a snapshot taken before the upstream call: this request's request count is included, its tokens and spend are not.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Quota-Scope": {
+        "description": "`node`: quota counters are kept per gateway node; `shared`: counters are shared by every gateway node in the region. Sent whenever any quota header is.",
+        "schema": {
+          "enum": [
+            "node",
+            "shared"
+          ],
+          "type": "string"
+        }
+      },
+      "X-Quilr-Quota-Warning": {
+        "description": "`id=<quota id>; pct=<used percent>`: the most-used quota at or past one of its alert thresholds.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Request-ID": {
+        "description": "Gateway request id (UUID). Quote it to support. Sent on every response of Chat Completions, Anthropic Messages, Embeddings and Bedrock Runtime, and on streams the gateway had to commit early; on other APIs only on errors rewritten by an administrator's friendly-error rule.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Route": {
+        "description": "Opaque, stable id of the routing rule that chose the upstream: `r_` plus 16 hex digits, or `default`. Never a rule name; administrators map it to a rule in the routing summary. Sent on successful responses (status below 400) that reached routing, cached responses included.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Served-Model": {
+        "description": "Upstream model id the gateway actually called (on a cache hit, the model of the cached response). Same condition as `X-Quilr-Route`; omitted when the deployment hides model identity, and on streams the gateway had to commit early.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Quilr-Token-Count-Source": {
+        "description": "`estimate` when the gateway counted tokens itself instead of the provider (the provider has no counting endpoint, or the model is served through another API).",
+        "schema": {
+          "enum": [
+            "estimate"
+          ],
+          "type": "string"
+        }
+      },
+      "X-RateLimit-Limit": {
+        "description": "Limit of the exhausted quota or app limit (429).",
+        "schema": {
+          "type": "number"
+        }
+      },
+      "X-RateLimit-Remaining": {
+        "description": "Remaining allowance of the exhausted quota or app limit (429).",
+        "schema": {
+          "type": "number"
+        }
+      },
+      "X-RateLimit-Reset": {
+        "description": "Unix time (seconds) the exhausted quota or limit resets (429).",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-Should-Retry": {
+        "description": "`false` when retrying cannot help (a budget is exhausted, a zero allowance, or the administrator chose so). OpenAI and Anthropic SDKs honour it.",
+        "schema": {
+          "enum": [
+            "false"
+          ],
+          "type": "string"
+        }
+      },
+      "x-amzn-ErrorType": {
+        "description": "Bedrock APIs: AWS exception name of the error, e.g. `ThrottlingException`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "x-amzn-RequestId": {
+        "description": "Bedrock APIs: request id (the gateway's on gateway errors, AWS's on success).",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "AnthropicError400": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Invalid request, a request the target provider cannot serve, or blocked by a guardrail (sensitive data, prompt attack, custom intent, language, task adherence, hallucination).",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Missing or invalid Quilr credential, or a required user identity could not be verified.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Denied by gateway policy or access rules (model, tool, source IP, routing constraints), or an attachment was blocked.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Unknown model, deployment or resource.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError408": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Timed out.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "The request depends on state held by an upstream it may not use.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Request body or attachment too large.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError415": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Unsupported media type, content encoding or attachment type.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Request is well formed but cannot be processed, e.g. an attachment cannot be scanned.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Rate limit, budget or quota exceeded (gateway or provider). Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Blocked-By": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Blocked-By"
+          },
+          "X-Quilr-Quota-Id": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Id"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "X-Should-Retry": {
+            "$ref": "#/components/headers/X-Should-Retry"
+          }
+        }
+      },
+      "AnthropicError500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Gateway error or configuration problem.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError502": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Upstream provider error, or a provider response the gateway could not read. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "No upstream target is available, or a required check could not complete. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError504": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Upstream provider timed out. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "AnthropicError529": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AnthropicError"
+            }
+          }
+        },
+        "description": "Upstream provider overloaded. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "BedrockError400": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Invalid request, a request the target provider cannot serve, or blocked by a guardrail (sensitive data, prompt attack, custom intent, language, task adherence, hallucination).",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Missing or invalid Quilr credential, or a required user identity could not be verified.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Denied by gateway policy or access rules (model, tool, source IP, routing constraints), or an attachment was blocked.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Unknown model, deployment or resource.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError408": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Timed out.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "The request depends on state held by an upstream it may not use.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Request body or attachment too large.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError415": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Unsupported media type, content encoding or attachment type.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Request is well formed but cannot be processed, e.g. an attachment cannot be scanned.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Rate limit, budget or quota exceeded (gateway or provider). Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Blocked-By": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Blocked-By"
+          },
+          "X-Quilr-Quota-Id": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Id"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "X-Should-Retry": {
+            "$ref": "#/components/headers/X-Should-Retry"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Gateway error or configuration problem.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError502": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Upstream provider error, or a provider response the gateway could not read. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "No upstream target is available, or a required check could not complete. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError504": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Upstream provider timed out. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "BedrockError529": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BedrockError"
+            }
+          }
+        },
+        "description": "Upstream provider overloaded. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "x-amzn-ErrorType": {
+            "$ref": "#/components/headers/x-amzn-ErrorType"
+          },
+          "x-amzn-RequestId": {
+            "$ref": "#/components/headers/x-amzn-RequestId"
+          }
+        }
+      },
+      "GoogleError400": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Invalid request, a request the target provider cannot serve, or blocked by a guardrail (sensitive data, prompt attack, custom intent, language, task adherence, hallucination).",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Missing or invalid Quilr credential, or a required user identity could not be verified.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Denied by gateway policy or access rules (model, tool, source IP, routing constraints), or an attachment was blocked.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Unknown model, deployment or resource.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError408": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Timed out.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "The request depends on state held by an upstream it may not use.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Request body or attachment too large.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError415": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Unsupported media type, content encoding or attachment type.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Request is well formed but cannot be processed, e.g. an attachment cannot be scanned.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Rate limit, budget or quota exceeded (gateway or provider). Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Blocked-By": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Blocked-By"
+          },
+          "X-Quilr-Quota-Id": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Id"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "X-Should-Retry": {
+            "$ref": "#/components/headers/X-Should-Retry"
+          }
+        }
+      },
+      "GoogleError500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Gateway error or configuration problem.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError502": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Upstream provider error, or a provider response the gateway could not read. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "No upstream target is available, or a required check could not complete. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError504": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Upstream provider timed out. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "GoogleError529": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoogleError"
+            }
+          }
+        },
+        "description": "Upstream provider overloaded. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError400": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Invalid request, a request the target provider cannot serve, or blocked by a guardrail (sensitive data, prompt attack, custom intent, language, task adherence, hallucination).",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Missing or invalid Quilr credential, or a required user identity could not be verified.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Denied by gateway policy or access rules (model, tool, source IP, routing constraints), or an attachment was blocked.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Unknown model, deployment or resource.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError408": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Timed out.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "The request depends on state held by an upstream it may not use.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Request body or attachment too large.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError415": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Unsupported media type, content encoding or attachment type.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Request is well formed but cannot be processed, e.g. an attachment cannot be scanned.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Rate limit, budget or quota exceeded (gateway or provider). Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Blocked-By": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Blocked-By"
+          },
+          "X-Quilr-Quota-Id": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Id"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "X-Should-Retry": {
+            "$ref": "#/components/headers/X-Should-Retry"
+          }
+        }
+      },
+      "OpenAIError500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Gateway error or configuration problem.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError502": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Upstream provider error, or a provider response the gateway could not read. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "No upstream target is available, or a required check could not complete. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError504": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Upstream provider timed out. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      },
+      "OpenAIError529": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OpenAIError"
+            }
+          }
+        },
+        "description": "Upstream provider overloaded. Upstream errors also relay the provider's retry hints when it sent them: `retry-after`, `retry-after-ms`, `x-should-retry`, `x-ratelimit-{limit,remaining,reset}-{requests,tokens}` and `anthropic-ratelimit-*`.",
+        "headers": {
+          "Link": {
+            "$ref": "#/components/headers/Link"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "X-Quilr-Attempts": {
+            "$ref": "#/components/headers/X-Quilr-Attempts"
+          },
+          "X-Quilr-Error-Code": {
+            "$ref": "#/components/headers/X-Quilr-Error-Code"
+          },
+          "X-Quilr-Error-Source": {
+            "$ref": "#/components/headers/X-Quilr-Error-Source"
+          },
+          "X-Quilr-Failover": {
+            "$ref": "#/components/headers/X-Quilr-Failover"
+          },
+          "X-Quilr-Quota-Remaining": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+          },
+          "X-Quilr-Quota-Reset": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+          },
+          "X-Quilr-Quota-Scope": {
+            "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+          },
+          "X-Quilr-Request-ID": {
+            "$ref": "#/components/headers/X-Quilr-Request-ID"
+          }
+        }
+      }
+    },
+    "schemas": {
+      "AnthropicError": {
+        "additionalProperties": true,
+        "description": "Anthropic-style error envelope. The gateway adds `code` (and the other fields listed) inside `error`; guardrail blocks keep `code` but not `details`.",
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "properties": {
+              "blocked_by": {
+                "description": "Every quota that refused the request.",
+                "items": {
+                  "$ref": "#/components/schemas/QuotaInfo"
+                },
+                "type": "array"
+              },
+              "code": {
+                "description": "Error code: a gateway or provider code from the catalog in `x-quilr-error-codes` (codes are only ever added, never renamed), or a provider's own code passed through. Adapter-specific codes not in the catalog may also appear.",
+                "type": "string"
+              },
+              "help_url": {
+                "description": "Help link an administrator attached to this error (also appended to `message`).",
+                "format": "uri",
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "provider": {
+                "description": "Provider the gateway called (upstream errors).",
+                "type": "string"
+              },
+              "quota": {
+                "$ref": "#/components/schemas/QuotaInfo",
+                "description": "The exhausted quota (`quota_exceeded`)."
+              },
+              "source": {
+                "description": "Present when the provider failed; the gateway relays its status and a scrubbed reason.",
+                "enum": [
+                  "upstream"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "upstream_request_id": {
+                "description": "The provider's request id, when it sent one.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "message"
+            ],
+            "type": "object"
+          },
+          "type": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "type",
+          "error"
+        ],
+        "type": "object"
+      },
+      "BedrockError": {
+        "additionalProperties": true,
+        "description": "AWS-style error body; the error type is also in the `x-amzn-ErrorType` header. Gateway decisions that have a code put it in `reason` and `X-Quilr-Error-Code`, and append `(reason: <code>)` to the message. Guardrail blocks of request or response text carry no code.",
+        "properties": {
+          "__type": {
+            "description": "Error type, e.g. `ValidationException`.",
+            "type": "string"
+          },
+          "blocked_by": {
+            "description": "Every quota that refused the request.",
+            "items": {
+              "$ref": "#/components/schemas/QuotaInfo"
+            },
+            "type": "array"
+          },
+          "code": {
+            "description": "Quota errors: `quota_exceeded`.",
+            "type": "string"
+          },
+          "help_url": {
+            "description": "Help link an administrator attached to this error (also appended to `message`).",
+            "format": "uri",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/QuotaInfo",
+            "description": "The exhausted quota (`quota_exceeded`)."
+          },
+          "reason": {
+            "description": "Error code: a gateway or provider code from the catalog in `x-quilr-error-codes` (codes are only ever added, never renamed), or a provider's own code passed through. Adapter-specific codes not in the catalog may also appear.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GoogleError": {
+        "additionalProperties": true,
+        "description": "Google API-style error envelope. Gateway decisions that have a code put it in `details[].reason` and `X-Quilr-Error-Code`; guardrail blocks of request or response text carry no code.",
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "details": {
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "@type": {
+                      "type": "string"
+                    },
+                    "blocked_by": {
+                      "description": "Every quota that refused the request.",
+                      "items": {
+                        "$ref": "#/components/schemas/QuotaInfo"
+                      },
+                      "type": "array"
+                    },
+                    "domain": {
+                      "description": "`quilr.ai` on gateway errors.",
+                      "type": "string"
+                    },
+                    "help_url": {
+                      "description": "Help link an administrator attached to this error (also appended to `message`).",
+                      "format": "uri",
+                      "type": "string"
+                    },
+                    "quota": {
+                      "$ref": "#/components/schemas/QuotaInfo",
+                      "description": "The exhausted quota (`quota_exceeded`)."
+                    },
+                    "reason": {
+                      "description": "Error code: a gateway or provider code from the catalog in `x-quilr-error-codes` (codes are only ever added, never renamed), or a provider's own code passed through. Adapter-specific codes not in the catalog may also appear.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "message": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "MetaResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "created_at": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "object": {
+            "const": "response",
+            "type": "string"
+          },
+          "output": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          },
+          "usage": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "MetaResponseDeleted": {
+        "additionalProperties": true,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MetaResponseRequest": {
+        "additionalProperties": true,
+        "properties": {
+          "background": {
+            "description": "Cannot be combined with `stream`. The tokens and searches of a background response are not added to spend: the gateway records only an estimate when it is created. The finished answer is returned on retrieve and is not scanned by guardrails.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "input": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": [
+              "string",
+              "array"
+            ]
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_output_tokens": {
+            "minimum": 16,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "model": {
+            "example": "muse-spark-1.3",
+            "type": "string"
+          },
+          "previous_response_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "store": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": true,
+            "description": "Meta stores the response unless this is `false`. Apps that share the Meta key can read, cancel or delete it by id, and a retrieved answer is not scanned by guardrails."
+          },
+          "stream": {
+            "description": "Return a server-sent event stream.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "temperature": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tools": {
+            "description": "Function tools and Meta server-side tools.",
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "type": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "input"
+        ],
+        "type": "object"
+      },
+      "OpenAIError": {
+        "additionalProperties": true,
+        "description": "OpenAI-style error envelope, with the gateway's additional fields.",
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "properties": {
+              "blocked_by": {
+                "description": "Every quota that refused the request.",
+                "items": {
+                  "$ref": "#/components/schemas/QuotaInfo"
+                },
+                "type": "array"
+              },
+              "code": {
+                "description": "Error code: a gateway or provider code from the catalog in `x-quilr-error-codes` (codes are only ever added, never renamed), or a provider's own code passed through. Adapter-specific codes not in the catalog may also appear.",
+                "type": [
+                  "string",
+                  "integer",
+                  "null"
+                ]
+              },
+              "details": {
+                "description": "Guardrail blocks: a short reason (never the detected values). Legacy limits: an object.",
+                "type": [
+                  "string",
+                  "object"
+                ]
+              },
+              "help_url": {
+                "description": "Help link an administrator attached to this error (also appended to `message`).",
+                "format": "uri",
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "param": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "provider": {
+                "description": "Provider the gateway called (upstream errors).",
+                "type": "string"
+              },
+              "quota": {
+                "$ref": "#/components/schemas/QuotaInfo",
+                "description": "The exhausted quota (`quota_exceeded`)."
+              },
+              "source": {
+                "description": "Present when the provider failed; the gateway relays its status and a scrubbed reason.",
+                "enum": [
+                  "upstream"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "Provider error type, or a gateway type: `content_policy_violation` (guardrail block), `policy_error` (policy or routing denial), `quota_exceeded`, `policy_accounting_error`.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "upstream_request_id": {
+                "description": "The provider's request id, when it sent one.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "QuotaInfo": {
+        "additionalProperties": true,
+        "description": "A usage quota or budget as reported in quota errors.",
+        "properties": {
+          "current_usage": {
+            "type": "number"
+          },
+          "current_usage_micro_usd": {
+            "type": "integer"
+          },
+          "estimated_request_amount": {
+            "description": "This request's estimated charge, when it tipped the quota over.",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": "number"
+          },
+          "limit_micro_usd": {
+            "type": "integer"
+          },
+          "metric": {
+            "description": "What is counted, e.g. requests, tokens or spend.",
+            "type": "string"
+          },
+          "reset_at": {
+            "description": "Null for lifetime windows or a zero allowance.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "description": "`usd` for spend quotas.",
+            "type": "string"
+          },
+          "window": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ApigeeApiKey": {
+        "description": "Apigee style `x-apikey` header with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "x-apikey",
+        "type": "apiKey"
+      },
+      "ApimSubscriptionKey": {
+        "description": "Azure API Management style header with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "ocp-apim-subscription-key",
+        "type": "apiKey"
+      },
+      "AwsSigV4": {
+        "description": "AWS Signature Version 4 (`AWS4-HMAC-SHA256 ...`) computed by an AWS SDK configured with the gateway as its endpoint; the access key id is the Quilr API key. A Bearer Quilr API key is accepted instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "KongApiKey": {
+        "description": "Kong key-auth style `apikey` header with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "apikey",
+        "type": "apiKey"
+      },
+      "QuilrApiKeyHeader": {
+        "description": "Azure OpenAI style `api-key` with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "api-key",
+        "type": "apiKey"
+      },
+      "QuilrBearer": {
+        "description": "`Authorization: Bearer` with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT. When present, this header decides: a malformed value is rejected and no other header is tried.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "QuilrElevenLabsKey": {
+        "description": "ElevenLabs SDK style `xi-api-key` with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "xi-api-key",
+        "type": "apiKey"
+      },
+      "QuilrGoogApiKey": {
+        "description": "Gemini SDK style `x-goog-api-key` with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "x-goog-api-key",
+        "type": "apiKey"
+      },
+      "QuilrSarvamKey": {
+        "description": "Sarvam SDK style `api-subscription-key` with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "api-subscription-key",
+        "type": "apiKey"
+      },
+      "QuilrXApiKey": {
+        "description": "`x-api-key` with a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT.",
+        "in": "header",
+        "name": "x-api-key",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Meta's own Responses API, in Meta's request and response format, served for the app's Meta provider. Point an OpenAI SDK at `<gateway>/meta/v1`. Request bodies are forwarded as sent, so Meta's server-side tools (for example `web_search`) are available. The exception is `tool_choice` `none` with function tools: Meta's Responses API refuses it, so the gateway answers through Meta's Messages API and the response is not stored. Combined with `previous_response_id`, `background` or a server-side tool, such a request stays on the Responses API and returns Meta's `400`. So does `required` or a named function: no Meta API forces a tool call. Response ids belong to the Meta account that created them: every app that uses the same Meta key can read, cancel or delete them, so give apps their own keys to keep them apart. When Meta is not the app's main provider, name its connection in `X-Provider-Label` (optional when creating a response with a model enabled only on that connection). Muse models are also served on the shared Chat Completions, Responses, Messages and image routes.\n\nClient-facing model APIs of the Quilr LLM Gateway. Each API family speaks a provider's own wire format (OpenAI, Azure OpenAI, Anthropic, AWS Bedrock Runtime, Google Gemini and Vertex AI, and others), so an existing SDK works by pointing its base URL at the gateway. Requests pass through the gateway features that apply to their route (see below), then reach the configured upstream provider.\n\n**Authentication.** Send a Quilr API key (`sk-quilr-...`) or a Quilr-verified JWT. Every family accepts `Authorization: Bearer`, plus the header its provider's SDK uses (listed per operation) and the key headers common API gateways use (`apikey`, `ocp-apim-subscription-key`, `x-apikey`). When `Authorization` is present it decides; send one credential header only. The credential header is never forwarded upstream.\n\n**Bodies.** Request and response schemas document the main fields only and allow additional fields: the gateway forwards provider options it does not know. Do not enable strict body validation that rejects unknown fields.\n\n**Streaming.** Operations that stream return `text/event-stream` (Bedrock streaming operations return `application/vnd.amazon.eventstream`). Disable response buffering for these paths.\n\n**Aliases.** Several paths are aliases of a canonical path (marked with `x-quilr-alias-of`), kept so every SDK base-URL convention resolves. Route all of them.\n\n**Gateway features per route.** Not every route runs every gateway feature. Each model-call operation lists what applies to it in `x-quilr-gateway-features` and in its description: guardrails, Guardian, attachment scanning, model access, routing, failover, limits and quotas, token saving, Prompt Store, response cache. Guardrails do not scan the moderations, images, OCR, completions, files, batches and videos routes (and the Mistral and xAI image, video, batch and fill-in-the-middle routes).\n\n**Gateway response headers.** Most model-call routes relay the provider's own response headers (the endpoint-family routes above do not). The gateway adds: `X-Quilr-Request-ID` (correlation), `X-Quilr-Route` (opaque id of the routing rule that chose the upstream), `X-Quilr-Served-Model` (model actually called), `X-Quilr-Attempts` and `X-Quilr-Failover` (retries and failover), `X-Quilr-Cache` and `Age` (response cache), and the quota headers `RateLimit-Policy`, `RateLimit`, `X-Quilr-Quota-Remaining`, `X-Quilr-Quota-Reset`, `X-Quilr-Quota-Warning`, `X-Quilr-Budget-Overflow` and `X-Quilr-Quota-Scope`. Errors add `X-Quilr-Error-Source`, `X-Quilr-Error-Code`, `Retry-After`, `Link` (help) and, on 429, `X-RateLimit-*`, `X-Quilr-Quota-Id`, `X-Quilr-Quota-Blocked-By` and `X-Should-Retry`. Each header's exact format and condition is under `components.headers`. A provider can never set an `x-quilr-*` header: they are removed from upstream responses. Browsers cannot read these headers from cross-origin JavaScript (they are not CORS-exposed); server-side clients can.\n\n**Guardrail blocks.** A request or response stopped by a guardrail returns 400 with error type `content_policy_violation` and a code: `sensitive_data_blocked` (details give only a count, never the values), `adversarial_content_blocked`, `custom_intent_blocked`, `language_blocked`, `guardian_task_adherence_blocked` or `hallucination_blocked`. Policy and access denials return 403 (`policy_error`). Administrators may replace the message and attach a help link (`help_url`, `Link`). Anthropic-format errors keep the code but not `details`; Bedrock and Google-format guardrail blocks carry no code. Response checks run on non-streaming responses only.\n\n**Redaction.** When a guardrail redacts instead of blocking, detected values are masked in place: fully with `X` characters of the same length (text to speech uses `REDACTED`), or partially, keeping the first and last characters. Request-side redaction changes what the model receives; response-side redaction (non-streaming) changes what the client receives. No field marks a redaction.\n\n**Advisories.** When coding-helper checks are on, a non-streaming response may end with an appended paragraph starting `Guardian note:` about dependency vulnerabilities or newer versions.\n\n**Streams.** While a stream is idle for 15 seconds the gateway writes SSE comment lines (`: ` prefix); SSE parsers ignore them. If the gateway has not answered 15 seconds after admitting a request it starts a `200` event stream early; a later failure then arrives as an in-stream error event carrying an added `status_code` field instead of an HTTP status. Bedrock streams end with an exception frame (`modelStreamErrorException` or `internalServerException`) when the upstream stream is interrupted.\n\n**Error codes.** `x-quilr-error-codes` lists every gateway code (`source: gateway`) and the gateway's names for provider failures (`source: provider`) with their usual status. Codes are only ever added, never renamed. A code marked `also_sent_by_providers` does not by itself say who raised the error: read `X-Quilr-Error-Source` or `error.source`. Responses API ids starting `resp_qtx_` were issued by the gateway for a translated provider and are valid only against the gateway.",
+    "title": "Quilr LLM Gateway: Meta",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/meta/v1/responses": {
+      "post": {
+        "description": "Creates a model response with Meta's Responses API, including Meta server-side tools. Input is scanned by guardrails before forwarding. With `stream: true` the response is a server-sent event stream of Responses events.\n\n**Gateway features on this route:** request guardrails, response guardrails (non-streaming), Guardian checks, hallucination check (non-streaming), attachment scanning, model access rules, routing groups, content routing, failover, limits, quotas and budgets, token saving, Prompt Store, universal system prompt, conversation compaction.",
+        "operationId": "Meta_create_response",
+        "parameters": [
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "JSON object of Prompt Store variable values keyed by prompt reference, e.g. `{\"<prompt reference>\": {\"tone\": \"formal\"}}`. Fills `{{variable}}` placeholders of stored prompts.",
+            "in": "header",
+            "name": "X-Prompt-Variables",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaResponseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "Server-sent events.",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success; a server-sent event stream when the request asks to stream.",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/OpenAIError409"
+          },
+          "413": {
+            "$ref": "#/components/responses/OpenAIError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/OpenAIError415"
+          },
+          "422": {
+            "$ref": "#/components/responses/OpenAIError422"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "503": {
+            "$ref": "#/components/responses/OpenAIError503"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Create a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": [
+          "request_dlp",
+          "response_dlp",
+          "guardian",
+          "hallucination",
+          "attachments",
+          "model_access",
+          "group_routing",
+          "context_routing",
+          "failover",
+          "limits",
+          "token_saving",
+          "prompt_store",
+          "universal_system_prompt",
+          "context_compaction"
+        ]
+      }
+    },
+    "/meta/v1/responses/{response_id}": {
+      "delete": {
+        "description": "Deletes a stored response.\n\n**Gateway features on this route:** none. Guardrails do not scan this route.",
+        "operationId": "Meta_delete_response",
+        "parameters": [
+          {
+            "name": "response_id",
+            "in": "path",
+            "required": true,
+            "description": "Response id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponseDeleted"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Delete a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": []
+      },
+      "get": {
+        "description": "Retrieves a stored response as Meta holds it: text a guardrail redacted when the response was created is returned in full.\n\n**Gateway features on this route:** none. Guardrails do not scan this route.",
+        "operationId": "Meta_get_response",
+        "parameters": [
+          {
+            "name": "response_id",
+            "in": "path",
+            "required": true,
+            "description": "Response id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Get a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": []
+      }
+    },
+    "/meta/v1/responses/{response_id}/cancel": {
+      "post": {
+        "description": "Cancels a background response that is still running. No request body.\n\n**Gateway features on this route:** none. Guardrails do not scan this route.",
+        "operationId": "Meta_cancel_response",
+        "parameters": [
+          {
+            "name": "response_id",
+            "in": "path",
+            "required": true,
+            "description": "Response id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Email",
+            "in": "header",
+            "required": false,
+            "description": "Email of the end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`); the app may restrict its domain. A verified JWT or a named self-service key carries its own identity, which this header never replaces.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "X-Conversation-Id",
+            "in": "header",
+            "required": false,
+            "description": "Groups related requests into one conversation for logs, routing and session pinning (also read from `conversation-id` / `conversation_id`). Required when the app enforces conversation ids (400 `conversation_id_required`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Label",
+            "in": "header",
+            "required": false,
+            "description": "The label of the app's Meta connection to use. Needed when Meta is not the app's main provider, except to create a response with a model enabled only on the Meta connection. Do not send `X-Provider-Name` with it: that header is read first.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Provider-Name",
+            "in": "header",
+            "required": false,
+            "description": "`meta`, to use the app's only Meta connection. Read before `X-Provider-Label`. With several Meta connections, leave it out and send the label.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            },
+            "description": "Success",
+            "headers": {
+              "Age": {
+                "$ref": "#/components/headers/Age"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Quilr-Attempts": {
+                "$ref": "#/components/headers/X-Quilr-Attempts"
+              },
+              "X-Quilr-Budget-Overflow": {
+                "$ref": "#/components/headers/X-Quilr-Budget-Overflow"
+              },
+              "X-Quilr-Cache": {
+                "$ref": "#/components/headers/X-Quilr-Cache"
+              },
+              "X-Quilr-Failover": {
+                "$ref": "#/components/headers/X-Quilr-Failover"
+              },
+              "X-Quilr-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Remaining"
+              },
+              "X-Quilr-Quota-Reset": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Reset"
+              },
+              "X-Quilr-Quota-Scope": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Scope"
+              },
+              "X-Quilr-Quota-Warning": {
+                "$ref": "#/components/headers/X-Quilr-Quota-Warning"
+              },
+              "X-Quilr-Request-ID": {
+                "$ref": "#/components/headers/X-Quilr-Request-ID"
+              },
+              "X-Quilr-Route": {
+                "$ref": "#/components/headers/X-Quilr-Route"
+              },
+              "X-Quilr-Served-Model": {
+                "$ref": "#/components/headers/X-Quilr-Served-Model"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OpenAIError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/OpenAIError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/OpenAIError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/OpenAIError404"
+          },
+          "429": {
+            "$ref": "#/components/responses/OpenAIError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/OpenAIError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/OpenAIError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/OpenAIError504"
+          }
+        },
+        "security": [
+          {
+            "QuilrBearer": []
+          },
+          {
+            "QuilrApiKeyHeader": []
+          },
+          {
+            "QuilrXApiKey": []
+          },
+          {
+            "KongApiKey": []
+          },
+          {
+            "ApimSubscriptionKey": []
+          },
+          {
+            "ApigeeApiKey": []
+          }
+        ],
+        "summary": "Cancel a response",
+        "tags": [
+          "Meta Responses"
+        ],
+        "x-quilr-gateway-features": []
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Quilr-hosted gateway. Set `region` to the region your organization uses before importing (or request the document with `region`). For a dedicated or on-premises gateway, replace the URL with your gateway's.",
+      "url": "https://{region}.quilr.ai",
+      "variables": {
+        "region": {
+          "default": "guardrails-usa-1",
+          "description": "`guardrails-usa-1`: USA 1 (US Central West); `guardrails-usa-2`: USA 2 (US East); `guardrails-europe-1`: Europe; `guardrails-india-1`: India 1 (Mumbai); `guardrails-india-2`: India 2 (Mumbai); `guardrails-jp-1`: Japan (Tokyo); `guardrails`: Global",
+          "enum": [
+            "guardrails-usa-1",
+            "guardrails-usa-2",
+            "guardrails-europe-1",
+            "guardrails-india-1",
+            "guardrails-india-2",
+            "guardrails-jp-1",
+            "guardrails"
+          ]
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Meta Responses",
+      "description": "Meta's Responses API, including Meta server-side tools."
+    }
+  ],
+  "x-quilr-error-codes": [
+    {
+      "code": "missing_api_key",
+      "source": "gateway",
+      "status": 401,
+      "group": "authentication",
+      "description": "No gateway API key was sent."
+    },
+    {
+      "code": "invalid_api_key",
+      "source": "gateway",
+      "status": 401,
+      "group": "authentication",
+      "description": "The gateway API key is unknown or revoked.",
+      "also_sent_by_providers": true
+    },
+    {
+      "code": "expired_api_key",
+      "source": "gateway",
+      "status": 401,
+      "group": "authentication",
+      "description": "The self-service API key has expired."
+    },
+    {
+      "code": "jwt_auth_failed",
+      "source": "gateway",
+      "status": 401,
+      "group": "authentication",
+      "description": "The bearer token could not be verified."
+    },
+    {
+      "code": "self_service_identity_required",
+      "source": "gateway",
+      "status": 401,
+      "group": "authentication",
+      "description": "The self-service API key could not be verified for this app."
+    },
+    {
+      "code": "app_disabled",
+      "source": "gateway",
+      "status": 401,
+      "group": "authentication",
+      "description": "The gateway API key's app is disabled."
+    },
+    {
+      "code": "missing_provider",
+      "source": "gateway",
+      "status": 500,
+      "group": "configuration",
+      "description": "The app has no provider configured."
+    },
+    {
+      "code": "missing_provider_key",
+      "source": "gateway",
+      "status": 500,
+      "group": "configuration",
+      "description": "The provider has no credential configured."
+    },
+    {
+      "code": "unsupported_provider",
+      "source": "gateway",
+      "status": 400,
+      "group": "configuration",
+      "description": "The app's provider cannot serve this API."
+    },
+    {
+      "code": "provider_not_configured",
+      "source": "gateway",
+      "status": 400,
+      "group": "configuration",
+      "description": "The requested provider is not configured for this app."
+    },
+    {
+      "code": "sdk_mode_required",
+      "source": "gateway",
+      "status": 403,
+      "group": "configuration",
+      "description": "This endpoint requires a Quilr SDK app key."
+    },
+    {
+      "code": "internal_error",
+      "source": "gateway",
+      "status": 500,
+      "group": "configuration",
+      "description": "An unexpected gateway error."
+    },
+    {
+      "code": "policy_access_denied",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "A Policy Engine rule denied the request."
+    },
+    {
+      "code": "policy_model_denied",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The model is on a rejected-models list."
+    },
+    {
+      "code": "policy_model_not_allowed",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The model is outside the allowed-models list that applies."
+    },
+    {
+      "code": "model_access_denied",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The model is not enabled for this app."
+    },
+    {
+      "code": "policy_tool_access_denied",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "A Policy Engine rule denied a tool call."
+    },
+    {
+      "code": "source_ip_not_allowed",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The client IP address is not allowed."
+    },
+    {
+      "code": "policy_source_ip_denied",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "A Policy Engine rule denied the client IP address."
+    },
+    {
+      "code": "policy_provider_unsupported",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The routed provider cannot serve this request."
+    },
+    {
+      "code": "policy_routing_group_wrong_surface",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The routing group cannot serve this API."
+    },
+    {
+      "code": "policy_routing_group_not_defined",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The requested routing group is not defined."
+    },
+    {
+      "code": "policy_configuration_error",
+      "source": "gateway",
+      "status": 500,
+      "group": "access",
+      "description": "The published policy cannot be applied."
+    },
+    {
+      "code": "policy_evaluation_error",
+      "source": "gateway",
+      "status": 500,
+      "group": "access",
+      "description": "The policy could not be evaluated."
+    },
+    {
+      "code": "user_access_denied",
+      "source": "gateway",
+      "status": 403,
+      "group": "access",
+      "description": "The app's access lists do not allow this user."
+    },
+    {
+      "code": "identity_check_failed",
+      "source": "gateway",
+      "status": 401,
+      "group": "identity",
+      "description": "The user identity could not be verified."
+    },
+    {
+      "code": "identity_required",
+      "source": "gateway",
+      "status": 401,
+      "group": "identity",
+      "description": "The app requires a user identity."
+    },
+    {
+      "code": "conversation_id_required",
+      "source": "gateway",
+      "status": 400,
+      "group": "identity",
+      "description": "The app requires a conversation id."
+    },
+    {
+      "code": "system_prompt_not_from_store",
+      "source": "gateway",
+      "status": 400,
+      "group": "prompt_store",
+      "description": "The system prompt does not come from the Prompt Store."
+    },
+    {
+      "code": "prompt_store_not_configured",
+      "source": "gateway",
+      "status": 400,
+      "group": "prompt_store",
+      "description": "The Prompt Store is not configured for this app."
+    },
+    {
+      "code": "prompt_store_error",
+      "source": "gateway",
+      "status": 400,
+      "group": "prompt_store",
+      "description": "The Prompt Store prompt could not be used."
+    },
+    {
+      "code": "invalid_prompt_variables",
+      "source": "gateway",
+      "status": 400,
+      "group": "prompt_store",
+      "description": "The Prompt Store variables are invalid."
+    },
+    {
+      "code": "invalid_json",
+      "source": "gateway",
+      "status": 400,
+      "group": "request",
+      "description": "The request body is not valid JSON."
+    },
+    {
+      "code": "missing_required_parameter",
+      "source": "gateway",
+      "status": 400,
+      "group": "request",
+      "description": "A required request parameter is missing."
+    },
+    {
+      "code": "invalid_extra_body",
+      "source": "gateway",
+      "status": 400,
+      "group": "request",
+      "description": "The extra_body parameter is invalid."
+    },
+    {
+      "code": "invalid_request",
+      "source": "gateway",
+      "status": 400,
+      "group": "request",
+      "description": "The request is invalid for the provider adapter."
+    },
+    {
+      "code": "model_not_found",
+      "source": "gateway",
+      "status": 404,
+      "group": "request",
+      "description": "The app does not offer the requested model.",
+      "also_sent_by_providers": true
+    },
+    {
+      "code": "rate_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The app's request rate limit was reached.",
+      "also_sent_by_providers": true
+    },
+    {
+      "code": "concurrency_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The app's concurrency limit was reached."
+    },
+    {
+      "code": "input_token_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The app's input-token limit was reached."
+    },
+    {
+      "code": "output_token_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The app's output-token limit was reached."
+    },
+    {
+      "code": "max_tokens_per_request_exceeded",
+      "source": "gateway",
+      "status": 400,
+      "group": "limits",
+      "description": "The request asks for more tokens than one request may use."
+    },
+    {
+      "code": "max_tokens_exceeded",
+      "source": "gateway",
+      "status": 400,
+      "group": "limits",
+      "description": "The request asks for more tokens than one request may use (Messages)."
+    },
+    {
+      "code": "model_rate_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The model's request rate limit was reached."
+    },
+    {
+      "code": "model_concurrency_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The model's concurrency limit was reached."
+    },
+    {
+      "code": "model_input_token_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The model's input-token limit was reached."
+    },
+    {
+      "code": "model_output_token_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "The model's output-token limit was reached."
+    },
+    {
+      "code": "model_max_tokens_per_request_exceeded",
+      "source": "gateway",
+      "status": 400,
+      "group": "limits",
+      "description": "The request asks for more tokens than the model allows per request."
+    },
+    {
+      "code": "rate_or_token_limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "A rate or token limit was reached (Bedrock)."
+    },
+    {
+      "code": "limit_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "limits",
+      "description": "A usage limit was reached."
+    },
+    {
+      "code": "quota_exceeded",
+      "source": "gateway",
+      "status": 429,
+      "group": "quota",
+      "description": "A usage quota or budget is exhausted."
+    },
+    {
+      "code": "quota_price_unavailable",
+      "source": "gateway",
+      "status": 403,
+      "group": "quota",
+      "description": "The model has no price for a spend budget."
+    },
+    {
+      "code": "quota_id_required",
+      "source": "gateway",
+      "status": 400,
+      "group": "quota",
+      "description": "A per-conversation or per-agent budget needs an id the request did not send."
+    },
+    {
+      "code": "quota_usage_unavailable",
+      "source": "gateway",
+      "status": 503,
+      "group": "quota",
+      "description": "The route cannot measure a quota's usage."
+    },
+    {
+      "code": "quota_accounting_error",
+      "source": "gateway",
+      "status": 503,
+      "group": "quota",
+      "description": "Quota usage could not be recorded."
+    },
+    {
+      "code": "sensitive_data_blocked",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "Sensitive data was detected and blocked."
+    },
+    {
+      "code": "adversarial_content_blocked",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "Adversarial content (prompt attack) was blocked."
+    },
+    {
+      "code": "custom_intent_blocked",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "A custom intent was detected and blocked."
+    },
+    {
+      "code": "language_blocked",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "The language of the content is blocked."
+    },
+    {
+      "code": "guardian_task_adherence_blocked",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "Guardian blocked a request outside the app's task."
+    },
+    {
+      "code": "hallucination_blocked",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "The response was blocked as a likely hallucination."
+    },
+    {
+      "code": "external_hook_blocked",
+      "source": "gateway",
+      "status": 403,
+      "group": "guardrails",
+      "description": "A customer external hook blocked the request."
+    },
+    {
+      "code": "function_blocked",
+      "source": "gateway",
+      "status": 403,
+      "group": "guardrails",
+      "description": "A gateway function blocked the request."
+    },
+    {
+      "code": "function_failed",
+      "source": "gateway",
+      "status": 503,
+      "group": "guardrails",
+      "description": "A required gateway function could not run."
+    },
+    {
+      "code": "function_unsupported_request",
+      "source": "gateway",
+      "status": 400,
+      "group": "guardrails",
+      "description": "A required gateway function cannot review this request shape."
+    },
+    {
+      "code": "all_targets_unavailable",
+      "source": "gateway",
+      "status": 503,
+      "group": "routing",
+      "description": "No provider target could take the request."
+    },
+    {
+      "code": "embedding_dimension_mismatch",
+      "source": "gateway",
+      "status": 502,
+      "group": "routing",
+      "description": "A failover target returned embeddings of a different size."
+    },
+    {
+      "code": "routing_constraint_unsatisfied",
+      "source": "gateway",
+      "status": 403,
+      "group": "routing",
+      "description": "No allowed target satisfies the request's routing constraints."
+    },
+    {
+      "code": "routing_state_bound_conflict",
+      "source": "gateway",
+      "status": 409,
+      "group": "routing",
+      "description": "The request's provider-bound state lives on a target its routing constraints exclude."
+    },
+    {
+      "code": "routing_constraint_check_unavailable",
+      "source": "gateway",
+      "status": 503,
+      "group": "routing",
+      "description": "A routing-constraint check could not be completed."
+    },
+    {
+      "code": "translation_unconvertible_request",
+      "source": "gateway",
+      "status": 400,
+      "group": "translation",
+      "description": "The request cannot be converted to the provider's API."
+    },
+    {
+      "code": "translation_unsupported_state",
+      "source": "gateway",
+      "status": 400,
+      "group": "translation",
+      "description": "The request depends on state the provider cannot use."
+    },
+    {
+      "code": "upstream_api_unsupported",
+      "source": "gateway",
+      "status": 400,
+      "group": "translation",
+      "description": "The provider cannot serve this client API."
+    },
+    {
+      "code": "state_not_portable",
+      "source": "gateway",
+      "status": 400,
+      "group": "translation",
+      "description": "Conversation state cannot move to this provider."
+    },
+    {
+      "code": "provider_not_conversational",
+      "source": "gateway",
+      "status": 400,
+      "group": "translation",
+      "description": "The provider does not serve conversational requests."
+    },
+    {
+      "code": "unsupported_client_api",
+      "source": "gateway",
+      "status": 400,
+      "group": "translation",
+      "description": "The client API is not supported."
+    },
+    {
+      "code": "translation_internal_error",
+      "source": "gateway",
+      "status": 500,
+      "group": "translation",
+      "description": "The request could not be converted."
+    },
+    {
+      "code": "translation_response_failed",
+      "source": "gateway",
+      "status": 502,
+      "group": "translation",
+      "description": "The provider's response could not be converted."
+    },
+    {
+      "code": "translation_target_configuration_error",
+      "source": "gateway",
+      "status": 500,
+      "group": "translation",
+      "description": "The translated provider target is misconfigured."
+    },
+    {
+      "code": "attachment_type_not_allowed",
+      "source": "gateway",
+      "status": 415,
+      "group": "attachments",
+      "description": "An attachment's detected file type is not allowed."
+    },
+    {
+      "code": "attachment_too_large",
+      "source": "gateway",
+      "status": 413,
+      "group": "attachments",
+      "description": "An attachment is larger than the allowed size."
+    },
+    {
+      "code": "attachment_request_too_large",
+      "source": "gateway",
+      "status": 413,
+      "group": "attachments",
+      "description": "The request's attachments are larger in total than allowed."
+    },
+    {
+      "code": "attachment_too_many",
+      "source": "gateway",
+      "status": 413,
+      "group": "attachments",
+      "description": "The request carries more new attachments than allowed."
+    },
+    {
+      "code": "attachment_too_many_pages",
+      "source": "gateway",
+      "status": 413,
+      "group": "attachments",
+      "description": "A document has more pages than allowed."
+    },
+    {
+      "code": "attachment_unscannable",
+      "source": "gateway",
+      "status": 422,
+      "group": "attachments",
+      "description": "An attachment is encrypted, unparseable or a remote reference, and the policy blocks unscannable files."
+    },
+    {
+      "code": "attachment_blocked",
+      "source": "gateway",
+      "status": 403,
+      "group": "attachments",
+      "description": "An attachment was blocked: a DLP finding in its text (sent with the surface's DLP block status, 400) or macros / an attachment that cannot be removed (403)."
+    },
+    {
+      "code": "upstream_bad_request",
+      "source": "provider",
+      "status": 400,
+      "group": "upstream",
+      "description": "The provider rejected the request."
+    },
+    {
+      "code": "upstream_unauthorized",
+      "source": "provider",
+      "status": 401,
+      "group": "upstream",
+      "description": "The provider rejected the gateway's credentials.",
+      "failover_class": "auth"
+    },
+    {
+      "code": "upstream_forbidden",
+      "source": "provider",
+      "status": 403,
+      "group": "upstream",
+      "description": "The provider denied access.",
+      "failover_class": "auth"
+    },
+    {
+      "code": "upstream_not_found",
+      "source": "provider",
+      "status": 404,
+      "group": "upstream",
+      "description": "The provider did not find the model or resource.",
+      "failover_class": "model_not_found"
+    },
+    {
+      "code": "upstream_timeout",
+      "source": "provider",
+      "status": 504,
+      "group": "upstream",
+      "description": "The provider timed out.",
+      "failover_class": "timeout"
+    },
+    {
+      "code": "upstream_conflict",
+      "source": "provider",
+      "status": 409,
+      "group": "upstream",
+      "description": "The provider rejected the request as a conflict."
+    },
+    {
+      "code": "upstream_request_too_large",
+      "source": "provider",
+      "status": 413,
+      "group": "upstream",
+      "description": "The provider rejected the request as too large."
+    },
+    {
+      "code": "upstream_rate_limited",
+      "source": "provider",
+      "status": 429,
+      "group": "upstream",
+      "description": "The provider rate-limited the request.",
+      "failover_class": "rate_limit"
+    },
+    {
+      "code": "upstream_overloaded",
+      "source": "provider",
+      "status": 529,
+      "group": "upstream",
+      "description": "The provider is overloaded.",
+      "failover_class": "server_error"
+    },
+    {
+      "code": "upstream_error",
+      "source": "provider",
+      "status": 502,
+      "group": "upstream",
+      "description": "The provider returned an error."
+    },
+    {
+      "code": "upstream_unreachable",
+      "source": "provider",
+      "status": 502,
+      "group": "upstream",
+      "description": "The provider could not be reached.",
+      "failover_class": "connection"
+    },
+    {
+      "code": "upstream_stream_truncated",
+      "source": "provider",
+      "status": 502,
+      "group": "upstream",
+      "description": "The provider's stream ended early."
+    },
+    {
+      "code": "upstream_stream_malformed",
+      "source": "provider",
+      "status": 502,
+      "group": "upstream",
+      "description": "The provider's stream could not be read."
+    },
+    {
+      "code": "upstream_stream_error",
+      "source": "provider",
+      "status": 502,
+      "group": "upstream",
+      "description": "The provider's stream reported an error."
+    },
+    {
+      "code": "remote_connector_unreachable",
+      "source": "provider",
+      "status": 503,
+      "group": "upstream",
+      "description": "The provider could not be reached through its remote connector.",
+      "failover_class": "connection"
+    },
+    {
+      "code": "outbound_ips_unreachable",
+      "source": "provider",
+      "status": 503,
+      "group": "upstream",
+      "description": "The provider could not be reached from the Quilr outbound IPs.",
+      "failover_class": "connection"
+    }
+  ]
+}

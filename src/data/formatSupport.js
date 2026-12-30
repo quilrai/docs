@@ -79,8 +79,8 @@ const soon = (wire, ...notes) => ({ mode: 'soon', soon: true, wire, notes });
 // Converse / InvokeModel clients to a non-Bedrock provider.
 const trConverse = (wire, ...notes) => tr(wire, ...notes, BEDROCK_PICK);
 const trInvoke = (wire, ...notes) => tr(wire, ...notes, INVOKE_BODIES, INVOKE_PICK);
-const swInvoke = (wire) =>
-  sw(wire, '✓ Only the Bedrock envelope changes; streams come back as Bedrock chunk events', INVOKE_BODIES, INVOKE_PICK);
+const swInvoke = (wire, ...notes) =>
+  sw(wire, '✓ Only the Bedrock envelope changes; streams come back as Bedrock chunk events', INVOKE_BODIES, INVOKE_PICK, ...notes);
 
 // A model-dependent cell: the matrix shows the first variant's mode.
 const byModel = (variants) => {
@@ -115,8 +115,13 @@ const DEEPINFRA_GEMINI =
   'DeepInfra model ids carry a publisher prefix (openai/..., meta-llama/...) that does not fit the Gemini request path; call these models from another format.';
 const TOGETHER_AI_GEMINI =
   'Together AI model ids carry a publisher prefix (Qwen/..., MiniMaxAI/...) that does not fit the Gemini request path; call these models from another format.';
+const META_TOOL_CHOICE =
+  'Meta’s Chat and Responses take only tool_choice auto, so the gateway sends none to its Messages API. Combined with a stored reference, background mode or a tool Meta runs itself (web_search), it stays on Meta’s own API and returns its 400. No Meta API forces a tool call: required, any and a named function return its 400 too.';
 const COHERE_RULES = 'reasoning effort other than none is sent as high, the only other value Cohere accepts.';
 const MANTLE_SOON = 'Claude models served only through Bedrock Mantle (such as Claude Mythos) are coming soon.';
+
+// These requests carry no hosted tool or stored state (META_TOOL_CHOICE), so LIMITS does not apply.
+const trMetaToolChoice = { ...tr('Meta Messages'), notes: [KEPT, BILLING, META_TOOL_CHOICE, PARAMS] };
 
 export default {
   formats: [
@@ -147,6 +152,7 @@ export default {
     { id: 'groq', label: 'Groq', group: 'More providers' },
     { id: 'deepinfra', label: 'DeepInfra', group: 'More providers' },
     { id: 'together_ai', label: 'Together AI', group: 'More providers' },
+    { id: 'meta', label: 'Meta', group: 'More providers' },
     { id: 'perplexity', label: 'Perplexity', group: 'More providers' },
     { id: 'perplexity_orchestrator', label: 'Perplexity Orchestrator', group: 'More providers' },
     { id: 'cohere', label: 'Cohere', group: 'More providers' },
@@ -489,6 +495,23 @@ export default {
       gemini: { mode: 'none', wire: 'Together AI Chat Completions', notes: [TOGETHER_AI_GEMINI] },
       converse: trConverse('Together AI Chat Completions'),
       invoke: trInvoke('Together AI Chat Completions'),
+    },
+    meta: {
+      chat: byModel([
+        { when: 'Most requests', ...native('Meta Chat Completions') },
+        { when: 'tool_choice is none, with function tools only', ...trMetaToolChoice },
+      ]),
+      responses: byModel([
+        { when: 'Most requests', ...native('Meta Responses') },
+        { when: 'tool_choice is none, with function tools only and no stored state or background', ...trMetaToolChoice },
+      ]),
+      messages: sw('Meta Messages', '✓ The same Meta key serves Messages', '✗ top_k is left out, because Meta refuses it'),
+      gemini: byModel([
+        { when: 'Most requests', ...tr('Meta Chat Completions') },
+        { when: 'function calling mode is NONE', ...tr('Meta Messages', META_TOOL_CHOICE) },
+      ]),
+      converse: trConverse('Meta Chat Completions', '✗ No Meta API forces a tool call: toolChoice any or tool returns Meta’s 400'),
+      invoke: swInvoke('Meta Messages', '✗ top_k is left out, because Meta refuses it'),
     },
     groq: {
       chat: {

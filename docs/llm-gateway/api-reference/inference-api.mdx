@@ -5,7 +5,7 @@ sidebar_label: "Inference API"
 sidebar_custom_props:
   badge: new
   icon: Plug
-description: "OpenAPI reference for the LLM Gateway's client-facing model APIs (OpenAI-compatible, Responses, Azure OpenAI, Realtime, Assistants, Anthropic Messages, Bedrock Runtime, Gemini and Vertex AI, rerank, Mistral, xAI, Sarvam, TypeSafe, Perplexity, Cohere, ElevenLabs), with the headers, error codes and guardrail responses the gateway adds, and how to import it into Kong."
+description: "OpenAPI reference for the LLM Gateway's client-facing model APIs (OpenAI-compatible, Responses, Azure OpenAI, Realtime, Assistants, Anthropic Messages, Bedrock Runtime, Gemini and Vertex AI, rerank, Mistral, xAI, Meta, Sarvam, TypeSafe, Perplexity, Cohere, ElevenLabs), with the headers, error codes and guardrail responses the gateway adds, and how to import it into Kong."
 aliases: [inference api, openapi, openapi spec, kong, api gateway import, deck openapi2kong, gateway response headers, error codes, x-quilr headers]
 ---
 
@@ -50,7 +50,7 @@ Model-call operations also take these optional request headers. Each appears und
 | `X-User-Email` | The end user behind the request, for identity-aware policy, limits and logs. Required when the app enforces identity (401 `identity_required`). A verified JWT or a named self-service key carries its own identity, which this header never replaces. | [Identity and network trust](../protect/identity-and-network-trust#enforce-identity) |
 | `X-Conversation-Id` | Groups related requests into one conversation for logs, routing and session pinning. Required when the app enforces conversation ids (400 `conversation_id_required`). | [Conversation grouping](../monitor/conversation-grouping) |
 | `X-Provider-Label` | Sends the request to one provider configured on the app (by its label) instead of the app's routing. Also accepted as `provider_label` in the body. An explicitly selected provider is never moved by failover. | [Provider support](../apps-and-providers/provider-support) |
-| `X-Provider-Name` | Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. `X-Provider-Label` wins when both are sent; never moved by failover. | [Provider support](../apps-and-providers/provider-support) for provider type names |
+| `X-Provider-Name` | Sends the request to the app's provider of this type (for example `openai` or `bedrock`) instead of the app's routing. Also accepted as `provider` in the body. Send only one of the two headers: the Responses routes (including `/xai/v1` and `/meta/v1`) read `X-Provider-Name` first. Never moved by failover. | [Provider support](../apps-and-providers/provider-support) for provider type names |
 | `X-Prompt-Variables` | JSON values for `{{variable}}` placeholders in stored prompts, keyed by prompt reference. Chat, Messages, Responses and generateContent. | [Prompt Store template variables](../cost-and-traffic/prompt-store#template-variables) |
 
 ## Gateway features by route {#gateway-features-by-route}
@@ -91,7 +91,7 @@ Errors come back in the calling family's own format, so your SDK raises its usua
 
 | Error schema | Families | Where the gateway code goes |
 | --- | --- | --- |
-| `OpenAIError` | OpenAI-compatible, Responses, Azure OpenAI, Assistants, rerank, Mistral, xAI, Sarvam, TypeSafe, Perplexity, Cohere, ElevenLabs | `error.code`, with `error.type`, `error.source`, `error.help_url` and, for quotas, `error.quota` / `error.blocked_by` |
+| `OpenAIError` | OpenAI-compatible, Responses, Azure OpenAI, Assistants, rerank, Mistral, xAI, Meta, Sarvam, TypeSafe, Perplexity, Cohere, ElevenLabs | `error.code`, with `error.type`, `error.source`, `error.help_url` and, for quotas, `error.quota` / `error.blocked_by` |
 | `AnthropicError` | Anthropic Messages | `error.code` (guardrail blocks keep the code but not `details`) |
 | `BedrockError` | AWS Bedrock Runtime | `reason` and `X-Quilr-Error-Code`, appended to the message as `(reason: <code>)`; the type is in `__type` and `x-amzn-ErrorType` |
 | `GoogleError` | Gemini and Vertex AI | `error.details[].reason` and `X-Quilr-Error-Code` |
@@ -235,6 +235,10 @@ Point the OpenAI SDK at `<gateway>/openai_compatible/v1`. Which providers serve 
 ### xAI {#xai}
 
 <ApiReference family="xai" />
+
+### Meta {#meta}
+
+<ApiReference family="meta" />
 
 ### Sarvam {#sarvam}
 
