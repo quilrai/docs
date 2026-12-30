@@ -22,6 +22,7 @@ export default {
     {key: 'openai_responses', anchor: 'openai-responses', label: 'OpenAI Responses', desc: 'Create, stream, retrieve, cancel and delete model responses.', tags: ['OpenAI Responses']},
     {key: 'azure_openai', anchor: 'azure-openai', label: 'Azure OpenAI', desc: 'Deployment-style paths for the Azure OpenAI SDK.', tags: ['Azure OpenAI']},
     {key: 'openai_realtime', anchor: 'openai-realtime', label: 'OpenAI Realtime', desc: 'WebSocket sessions relayed to an OpenAI or Azure OpenAI realtime upstream.', tags: ['OpenAI Realtime']},
+    {key: 'gemini_live', anchor: 'gemini-live', label: 'Gemini Live', desc: 'Gemini Live API (BidiGenerateContent) WebSocket sessions relayed to Vertex AI or the Gemini API.', tags: ['Gemini Live']},
     {key: 'openai_assistants', anchor: 'openai-assistants', label: 'OpenAI Assistants', desc: 'Assistants v2: assistants, threads, messages, runs and run steps.', tags: ['OpenAI Assistants']},
     {key: 'anthropic_messages', anchor: 'anthropic-messages', label: 'Anthropic Messages', desc: 'Messages, token counting and models for the Anthropic SDK and Claude Code.', tags: ['Anthropic Messages']},
     {key: 'bedrock_runtime', anchor: 'bedrock-runtime', label: 'AWS Bedrock Runtime', desc: 'Converse, ConverseStream, InvokeModel and InvokeModelWithResponseStream.', tags: ['AWS Bedrock Runtime']},
