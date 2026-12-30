@@ -10,6 +10,13 @@ description: "Recent interface improvements - tagging, filtering, and quality-of
 
 Recent interface improvements and quality-of-life changes.
 
+## Claude Code auto mode (2026-12-30)
+
+- **Claude Code auto mode safety checks work through the gateway.** The provider's check and its result pass through on `/anthropic_messages/v1/messages`, with nothing to turn on
+- From February 16, 2027 this check runs only on the provider's side. Use Claude Code 2.1.345 or later, or Claude Desktop 19.9903.1 or later
+- If AWS Bedrock refuses the check, the gateway sends the request without it, so the model still answers
+- Details: [Claude Code auto mode](../apps-and-providers/provider-support#claude-code-auto-mode)
+
 ## Claude Opus 5.6 and Sonnet 5.6 (2026-12-23)
 
 - **New: `claude-opus-5-6` and `claude-sonnet-5-6`.** Priced from the catalog at the same prices as the 5.5 models: $4 / $20 per million input / output tokens for Opus, $2 / $10 for Sonnet
