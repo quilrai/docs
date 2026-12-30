@@ -188,6 +188,8 @@ If it shows `Disabled`:
 - Check that the model is a Claude model. The check is not available when another model, such as GPT, answers Claude Code.
 - On AWS Bedrock, try another Claude model or region. When Bedrock refuses the check, the gateway sends the request without it, so the model still answers but auto mode can ask for approval or deny actions.
 
+When [Tokenize](../protect/security-guardrails#tokenize) puts a real value back inside a command, an all-clear result for that command is removed, because the provider checked the text with the placeholder in it. Claude Code then refuses that one command. Other commands in the same reply keep their result.
+
 Replies to requests that ask for this check are never served from or stored in the [response cache](../cost-and-traffic/response-cache).
 
 ### Claude Opus 5.6 and Sonnet 5.6 {#claude-opus-5-6}
