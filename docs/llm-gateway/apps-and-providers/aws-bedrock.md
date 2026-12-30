@@ -25,6 +25,12 @@ With assume role, you hand QuilrAI an IAM **role ARN** plus an **ExternalId**. A
 
 ExternalId is required. AWS recommends it for any cross-account role assumption scenario to prevent the [confused-deputy problem](https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html), and a multi-tenant gateway assuming a customer-owned role is exactly that scenario.
 
+### Restrict only the role used by Quilr
+
+If other applications call Bedrock directly, leave their roles and policies in place. Create a dedicated role in your AWS account for Quilr. This guide calls it `quilr-gateway-bedrock`. If you already have a dedicated role, use the **Role ARN** saved on your Bedrock provider to find it in **IAM > Roles**.
+
+To limit where temporary credentials can be used, attach the [Quilr outbound IP restriction](./outbound-ips#amazon-bedrock) as an inline permissions policy on that role only. Every application sharing the role would inherit the restriction. A source IP check in the trust policy alone only limits where the role can be assumed. See [AWS guidance on role trust policies](https://aws.amazon.com/blogs/security/how-to-use-trust-policies-with-iam-roles/).
+
 ### What QuilrAI gives you
 
 QuilrAI's gateway runs under a dedicated IAM user whose only permission is `sts:AssumeRole`. Copy its ARN - you will paste it into the trust policy of the IAM role you create in step 2.
@@ -108,13 +114,16 @@ Exact steps in the Create role wizard:
   action="Create inline policy"
 />
 
-Exact steps:
+Choose the policy for your **Bedrock endpoint**. If you use both endpoints, attach both policies to the same role.
 
-1. In the policy editor, switch to the **JSON** tab
-2. Replace the contents with the policy below
-3. Click **Next**, name it `quilr-gateway-bedrock-invoke`, then click **Create policy**
+1. In the policy editor, select **JSON**.
+2. Paste the [Runtime policy](#bedrock-runtime-permissions) or the [Mantle policy](#bedrock-mantle-permissions). Update the resources for your deployment.
+3. Select **Next**. Name the policy `quilr-gateway-bedrock-invoke` for Runtime or `quilr-gateway-bedrock-mantle` for Mantle.
+4. Select **Create policy**.
 
-Use this policy for on-demand foundation-model chat and **Get available models** in the QuilrAI console:
+#### Bedrock Runtime permissions
+
+Use this policy for on-demand foundation-model chat and **Get available models** on Bedrock Runtime.
 
 ```json
 {
@@ -142,7 +151,7 @@ Use this policy for on-demand foundation-model chat and **Get available models**
 }
 ```
 
-The same `bedrock:InvokeModel` action also covers OpenAI-compatible chat through Bedrock `Converse`, boto3 Runtime `converse` / `invoke_model`, Titan embeddings, and Cohere / Amazon rerank models, so one role can serve all Bedrock provider types.
+The same `bedrock:InvokeModel` action also covers OpenAI-compatible chat through Bedrock `Converse`, boto3 Runtime `converse` / `invoke_model`, Titan embeddings, and Cohere / Amazon rerank models.
 
 **Get available models** needs both listing actions: `bedrock:ListFoundationModels` discovers foundation models, and `bedrock:ListInferenceProfiles` discovers inference profiles such as cross-region Claude models. Keep these actions in a separate statement with `"Resource": "*"`; the invocation statement's `foundation-model/*` restriction does not cover listing. See the [AWS permissions reference](https://docs.aws.amazon.com/service-authorization/latest/reference/list_bedrock.html).
 
@@ -175,7 +184,34 @@ For inference-profile validation and inference, also append this statement to th
 
 You can scope these ARN patterns to the specific profiles and models you allow. For cross-region profiles, retain invocation access to the underlying foundation model in every destination region. The foundation-model ARN pattern in the example already covers all regions. See [AWS inference permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-prereq.html) and [inference-profile requirements](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html).
 
-Then copy the role ARN from the role's **Summary** panel - the copy icon sits next to the ARN at the top of the page.
+#### Bedrock Mantle permissions
+
+For chat with **Bedrock endpoint** set to **Bedrock Mantle**, Quilr uses the [Mantle model catalog](https://docs.aws.amazon.com/bedrock/latest/userguide/models-get-info.html). Use `bedrock-mantle:ListModels` for discovery and `bedrock-mantle:CreateInference` for validation and inference. The same trust policy and ExternalId work for both endpoints.
+
+Replace the example resource with the [project ARN](https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam-projects.html) used by your requests in the selected AWS Region. If the request omits the project ID, use the account's [default project](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-projects.html).
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowMantleDiscoveryAndInference",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-mantle:ListModels",
+        "bedrock-mantle:CreateInference"
+      ],
+      "Resource": "arn:aws:bedrock-mantle:us-east-1:123456789012:project/proj_abc123"
+    }
+  ]
+}
+```
+
+This grants inference across the project's available models. To limit inference to specific models, put `CreateInference` in a separate statement and apply the [`bedrock-mantle:Model` condition](https://docs.aws.amazon.com/service-authorization/latest/reference/list_bedrock-mantle.html) there. For Converse, choose **Bedrock Runtime**.
+
+#### Copy the role ARN
+
+Copy the role ARN from the role's **Summary** panel - the copy icon sits next to the ARN at the top of the page.
 
 <ConsolePath
   tone="aws"
@@ -213,11 +249,17 @@ Select the **Amazon Bedrock** tile, set **Authentication** to **Assume Role**, a
 | `aws_external_id` | UUID from step 1 | `7f3c2b1e-acme-2026` |
 | `aws_region` | Your Bedrock region | `us-east-1` (default - check [Bedrock model availability](https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html); newer models often land in `us-west-2` first) |
 
+#### Choose the AWS Region and outbound IPs
+
+For a US deployment, set `aws_region` to a supported source Region such as `us-east-1`. For a US cross-Region inference profile on Runtime, select the exact `us.` profile ID that Bedrock lists for that Region. Check that IAM and your organization's service control policies allow inference in every [destination Region for the profile](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html).
+
+The [network route](./outbound-ips#use-outbound-ips-for-one-provider) controls the source IP AWS sees. Choose **United States** if you allowlisted Quilr's US addresses. Selecting a US Bedrock Region alone does not change the outbound IPs.
+
 #### Optional
 
 | Field | Default | Notes |
 |-------|---------|-------|
-| `aws_role_session_name` | `quilr-gateway-<timestamp>` | 2–64 chars, pattern `[\w+=,.@-]`. Shows up in CloudTrail and in the assumed-role `aws:PrincipalArn`. |
+| `aws_role_session_name` | `quilr-gateway-<timestamp>` | 2–64 chars, pattern `[\w+=,.@-]`. Appears in the assumed-role session ARN in CloudTrail. |
 | `aws_session_duration_seconds` | `3600` | Integer between `900` (15 min) and `43200` (12 hr). Must be ≤ the role's `MaxSessionDuration`. |
 
 #### Fields to **not** send in assume-role mode
@@ -266,7 +308,7 @@ If the first call succeeds, the trust policy is missing the ExternalId condition
 
 ### How the gateway uses these values at runtime
 
-1. For each Bedrock request, the gateway calls `sts:AssumeRole` on your role using its own base IAM user, passing your `aws_role_arn`, `aws_external_id`, `aws_role_session_name`, and `aws_session_duration_seconds`.
+1. When it needs temporary credentials, the gateway calls `sts:AssumeRole` on your role using its own base IAM user, passing your `aws_role_arn`, `aws_external_id`, `aws_role_session_name`, and `aws_session_duration_seconds`.
 2. The resulting temporary credentials are cached in-process and auto-refreshed before expiry, so the STS call cost is amortized across many requests.
 3. The Bedrock client is built with those temporary credentials and makes the actual boto3 Runtime / Anthropic Messages / embeddings / rerank call.
 
@@ -279,7 +321,8 @@ If the first call succeeds, the trust policy is missing the ExternalId condition
 | `sts:AssumeRole failed: The requested DurationSeconds exceeds the MaxSessionDuration set for this role` | Lower `aws_session_duration_seconds` or raise the role's `MaxSessionDuration` in the AWS console. |
 | `aws_session_duration_seconds must be between 900 and 43200` | AWS limits. Use an integer in that range. |
 | `aws_role_session_name must be 2-64 characters matching [\w+=,.@-]` | Stick to alphanumerics, `_`, `+`, `=`, `,`, `.`, `@`, `-`. |
-| **Get available models** returns no models or an incomplete list | Check `bedrock:ListFoundationModels` and `bedrock:ListInferenceProfiles` on `"Resource": "*"` in the role's permissions policy. Missing listing permissions can omit candidates; failed inference validation can also remove models from the final list. |
+| Mantle model discovery or validation returns `AccessDeniedException` | Check the [Mantle permissions](#bedrock-mantle-permissions) and verify that the project ARN matches the request account, Region, and project. |
+| **Get available models** returns no models or an incomplete list on Runtime | Check `bedrock:ListFoundationModels` and `bedrock:ListInferenceProfiles` on `"Resource": "*"` in the role's permissions policy. Missing listing permissions can omit candidates; failed inference validation can also remove models from the final list. |
 | An inference-profile model fails validation with `AccessDeniedException` | Allow `bedrock:GetInferenceProfile` and `bedrock:InvokeModel` on the profile, plus `bedrock:InvokeModel` on its underlying foundation models in all destination regions. See step 3. |
 | `AccessDeniedException` on `InvokeModel` | The role's permissions policy (step 3) doesn't allow the Bedrock action or the specific model. |
 
