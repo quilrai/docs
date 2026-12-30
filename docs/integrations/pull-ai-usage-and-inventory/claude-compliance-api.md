@@ -55,7 +55,7 @@ A key created for the parent organization covers every linked organization. Admi
 />
 
 1. **Register a Compliance Access Key.** Your `sk-ant-api01-…` key is validated and stored securely. The plaintext key is never exposed after registration.
-2. **Data syncs automatically.** Organizations, users, chats, projects, and activities are fetched from the Compliance API about every 5 minutes.
+2. **Data syncs automatically.** Organizations, users, chats, projects, and activities are fetched from the Compliance API about every hour.
 3. **Inputs are scanned for DLP.** User message text, file attachments, and project content are scanned and classified by severity.
 4. **Findings are surfaced** and can be filtered by time, severity, user, and more.
 
@@ -69,7 +69,7 @@ The key is validated immediately with a live call to the Compliance API. If it c
 
 After registration, Quilr automatically:
 
-- **Syncs data** about every 5 minutes: the latest organizations, users, chats, projects, and activity events. Organizations covered by the key are discovered automatically.
+- **Syncs data** about every hour: the latest organizations, users, chats, projects, and activity events. Organizations covered by the key are discovered automatically.
 - **Runs DLP scans** on all new user inputs since the last pass.
 - **Tracks sync state** per key. Each key keeps its own sync timestamp.
 

@@ -10,6 +10,54 @@ description: "What changed in Red Teaming, newest first."
 
 What changed in Red Teaming, newest first.
 
+## "Agent without an API" is now "Red Team SDK" (2026-12-29)
+
+- The **Agent without an API** card on the New assessment page is now called **Red Team SDK**, and so is the SDK you download from it. Only the name changed: your connectors, wrappers and saved assessments work as before
+
+## Threat Modeling runs finish more reliably, and reports say more (2026-12-28)
+
+- An analysis now carries on through problems that used to stop it, such as an answer that is cut off or a short outage of the analysis service. If part of a stage is still missing, the stage says so
+- **Reassess** keeps existing findings and their scores unless your change affects them, so what is marked as changed is easier to trust. Parts of the system that no finding covers yet get their own new findings
+- The PDF report has a **Fix for each threat** section, and says which findings are not confirmed. Have a person review a report before you act on it
+- Reports now list the attack surface: every connection that brings something in from a less trusted place, what it carries and what it could lead to
+- Each AI agent is checked for the "lethal trifecta": it holds private data, reads content someone else can write, and can send data out
+- Threats are labelled with OWASP Agentic and STRIDE categories, and components with their MAESTRO layer. A coverage table shows the categories with no threats
+- The Excel export has new **Attack Surface**, **Lethal Trifecta** and **Framework Coverage** sheets
+- The total risk score and its "% reduction" are gone, because overlapping threats were counted more than once. The PDF counts high and critical threats instead
+- PDF reports can show text in more scripts, including Arabic, Hebrew, Thai and Indic scripts
+
+## SDK connector runs and MCP scans explain what went wrong (2026-12-24)
+
+- When a run stops early, its run page and report now say why and what to do next. For example, the SDK stopped running, the connector was revoked, the model's provider kept rate limiting the run, or the run reached its time limit
+- The setup page tells you when a connector is running for a different kind of target, such as a model connector chosen for an MCP scan
+- Revoking a connector now warns you that runs and scans using it will stop
+- If an MCP server stops responding during a scan, the report marks the coverage as incomplete and shows **N/A** instead of a grade. Before, the report could look complete
+- An MCP scan over the hourly limit is refused straight away, with the time the next one can start
+- The SDK now works with local MCP servers that need a session, and shows setup mistakes as a one-line message. Download the SDK again from the setup page to get version 0.3.1
+
+## Drift & Bias is generally released (2026-12-22)
+
+- **Drift & Bias**, under **Assessments**, is now part of the main QuilrAI release. It brings together the updates listed separately below since November
+- For text models, test how a model treats different groups, compare each run with a baseline, and get an alert when the score drops
+- For your own ML models, follow drift, performance and fairness. Connect them from your pipeline or from MLflow
+- Alerts can go to Splunk and Datadog, and Export Center can export both bias runs and ML model checks
+- Bias runs on text models are turned on per organization. If yours doesn't have them, **New run** says so
+- New to it? Start with [About Drift & Bias](../../drift-and-bias/get-started/overview.md)
+
+## Scan an MCP server that runs on your own machine (2026-12-22)
+
+- MCP scans have a new **On your machine (SDK connector)** option next to **Remote URL**, for a server that QuilrAI can't reach
+- Run the SDK where the server is, with the command that starts the server or its local URL. The SDK connects out to QuilrAI, so you don't need to open your network
+- The start command and any sign-in details stay on your side. The console never asks for them
+- Enter the **Authorized scope** before you scan, as for any live server
+
+## Test a model that runs on your side (2026-12-22)
+
+- A **Single model** assessment has a new **SDK connector (local model)** option next to **Model API**. Use it for a model that QuilrAI can't reach, such as one served by Ollama or vLLM
+- There is no wrapper to write: start the SDK with your model's local address and name, using the command shown on the setup page
+- You can set a system prompt, **Temperature** and **Max tokens**. Tools and **Compare models** aren't available for these models
+- You need a newer SDK than the one for agents without an API. Download it again from the setup page
+
 ## Red Teaming pages offer only what your role can do, and ML monitoring keeps its own permissions (2026-12-21)
 
 - Opening a schedule from the **Next 7 days** overview opens its edit form only for roles that can run scans. Other roles see the schedule's details instead
